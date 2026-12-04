@@ -1,1852 +1,810 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>3D Thar Racing — Per-Tournament Leaderboard, Stars & Badges</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { overflow: hidden; background: #070b14; color: #fff; user-select: none; touch-action: none; }
-
-    /* LARGE STYLISH HOMEPAGE */
-    #homepage {
-      position: fixed; inset: 0; z-index: 40;
-      background:
-        radial-gradient(circle at 15% 15%, rgba(250, 204, 21, 0.16), transparent 35%),
-        radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.2), transparent 40%),
-        linear-gradient(160deg, #060a14 0%, #0d1526 55%, #070b14 100%);
-      backdrop-filter: blur(12px);
-      display: flex; align-items: flex-start; justify-content: center;
-      padding: 20px 18px 34px; overflow-y: auto;
-    }
-    .home-shell {
-      width: 100%; max-width: 1080px;
-      background: rgba(15, 23, 42, 0.88);
-      border: 1.5px solid rgba(125, 211, 252, 0.28);
-      border-radius: 24px; padding: 24px;
-      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.82);
-    }
-    .hero-banner {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 16px; padding-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.1);
-    }
-    .hero-copy h1 {
-      font-size: 27px; font-weight: 900; letter-spacing: 0.4px;
-      background: linear-gradient(90deg, #4ade80, #38bdf8, #facc15);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    }
-    .hero-copy p { font-size: 13px; color: #cbd5e1; margin-top: 4px; }
-
-    .hero-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    .star-summary-pill {
-      background: rgba(250, 204, 21, 0.14); border: 1.5px solid #facc15;
-      color: #fef08a; padding: 7px 12px; border-radius: 12px; font-size: 12.5px; font-weight: 800;
-    }
-    .name-pill {
-      display: flex; align-items: center; gap: 6px;
-      background: #090e1a; border: 1.5px solid rgba(56, 189, 248, 0.45);
-      border-radius: 12px; padding: 6px 10px;
-    }
-    .name-pill span { font-size: 11px; font-weight: 800; color: #38bdf8; }
-    #homeNameInput {
-      background: transparent; border: none; color: #fff; font-size: 13px; font-weight: 700;
-      outline: none; width: 150px; user-select: text;
-    }
-
-    .top-strip {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 14px; margin-top: 16px;
-    }
-    .setup-box {
-      background: rgba(9, 14, 26, 0.82); border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 16px; padding: 14px;
-    }
-    .box-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.7px; color: #94a3b8; margin-bottom: 10px; display: block; }
-
-    .lb-track-pills { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
-    .lb-pill-btn {
-      padding: 4px 7px; font-size: 10px; border-radius: 7px;
-      background: #162036; border: 1px solid rgba(255,255,255,0.14); color: #cbd5e1;
-    }
-    .lb-pill-btn.active { background: #0284c7; border-color: #7dd3fc; color: #fff; font-weight: 800; }
-
-    .car-picker { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .car-pick-btn {
-      padding: 10px 8px; border-radius: 12px; background: #162036;
-      border: 1.5px solid rgba(255,255,255,0.12); color: #e2e8f0;
-      display: flex; flex-direction: column; align-items: center; gap: 3px; font-weight: 800; font-size: 12px;
-    }
-    .car-pick-btn .c-ico { font-size: 20px; }
-    .car-pick-btn .c-sub { font-size: 10px; color: #94a3b8; font-weight: 600; }
-    .car-pick-btn.active { background: linear-gradient(145deg, #0369a1, #0284c7); border-color: #7dd3fc; color: #fff; }
-
-    .paint-row { display: flex; gap: 8px; margin-top: 10px; align-items: center; }
-    .paint-dot { width: 22px; height: 22px; border-radius: 50%; cursor: pointer; border: 2px solid rgba(255,255,255,0.45); }
-    .paint-dot.selected { border-color: #facc15; transform: scale(1.15); }
-
-    .home-lb-list { display: flex; flex-direction: column; gap: 5px; }
-    .home-lb-row {
-      display: flex; justify-content: space-between; align-items: center;
-      background: rgba(30, 41, 59, 0.55); padding: 6px 10px; border-radius: 9px; font-size: 12px;
-    }
-    .home-lb-row .rank { color: #facc15; font-weight: 800; margin-right: 6px; }
-    .home-lb-row .sc { color: #4ade80; font-weight: 800; }
-
-    .badges-strip { margin-top: 14px; background: rgba(9, 14, 26, 0.82); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 12px 14px; }
-    .badges-grid { display: flex; flex-wrap: wrap; gap: 8px; }
-    .badge-chip {
-      padding: 6px 10px; border-radius: 99px; font-size: 11px; font-weight: 700;
-      display: flex; align-items: center; gap: 5px;
-    }
-    .badge-chip.unlocked {
-      background: rgba(250, 204, 21, 0.16); border: 1px solid #facc15; color: #fef08a;
-    }
-    .badge-chip.locked {
-      background: rgba(30, 41, 59, 0.45); border: 1px solid rgba(255,255,255,0.1); color: #64748b;
-    }
-
-    .tourn-heading { margin: 18px 0 10px; display: flex; justify-content: space-between; align-items: center; }
-    .tourn-heading h2 { font-size: 16px; font-weight: 800; color: #f8fafc; }
-    .tourn-heading span { font-size: 11.5px; color: #94a3b8; }
-
-    .stylish-tourn-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px;
-    }
-    .style-card {
-      position: relative; text-align: left; padding: 14px 15px; border-radius: 16px;
-      background: linear-gradient(145deg, rgba(17, 26, 46, 0.96), rgba(9, 14, 26, 0.98));
-      border: 1.5px solid rgba(255,255,255,0.14);
-      display: flex; align-items: center; gap: 13px; cursor: pointer;
-      transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
-    }
-    .style-card:hover {
-      transform: translateY(-3px);
-      border-color: #facc15;
-      box-shadow: 0 12px 28px rgba(250, 204, 21, 0.16);
-    }
-    .style-avatar {
-      width: 48px; height: 48px; border-radius: 14px; flex-shrink: 0;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 23px; font-weight: 900; color: #090d16;
-      box-shadow: 0 6px 16px rgba(0,0,0,0.4);
-    }
-    .style-info { flex: 1; min-width: 0; }
-    .style-meta { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 3px; }
-    .style-tag { font-size: 10px; font-weight: 800; letter-spacing: 0.6px; color: #38bdf8; text-transform: uppercase; }
-    .style-stars { font-size: 12px; font-weight: 800; color: #facc15; letter-spacing: 1px; }
-    .style-title { font-size: 15px; font-weight: 800; color: #fff; }
-    .style-sub { font-size: 11.5px; color: #94a3b8; margin-top: 2px; line-height: 1.35; }
-    .style-go {
-      padding: 7px 11px; border-radius: 10px; background: #16a34a; color: #fff;
-      font-size: 11px; font-weight: 800; flex-shrink: 0;
-    }
-
-    /* HUD & GARAGE */
-    #hud {
-      position: fixed; top: 10px; left: 10px; display: flex; flex-direction: column; gap: 5px;
-      background: rgba(10, 15, 28, 0.86); backdrop-filter: blur(8px);
-      padding: 10px 13px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.14);
-      min-width: 248px; z-index: 10;
-    }
-    .stat-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-    .label { font-size: 10px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.6px; }
-    .val { font-size: 16px; font-weight: 700; color: #38bdf8; }
-    .val.km { color: #4ade80; font-size: 18px; }
-    .bar-bg { width: 100%; height: 6px; background: rgba(255,255,255,0.12); border-radius: 99px; overflow: hidden; }
-    .bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #22c55e, #38bdf8); transition: width 0.12s; }
-    .bar-fill.dmg { width: 100%; background: linear-gradient(90deg, #ef4444, #22c55e); }
-    .bar-fill.fuel { width: 100%; background: linear-gradient(90deg, #ef4444, #facc15, #22c55e); }
-    .bar-fill.nos { width: 100%; background: linear-gradient(90deg, #f97316, #facc15); }
-
-    #mode-pill {
-      padding: 4px 8px; border-radius: 8px; background: rgba(56, 189, 248, 0.16);
-      border: 1px solid rgba(56, 189, 248, 0.45); font-size: 11px; font-weight: 800; color: #7dd3fc;
-      display: flex; justify-content: space-between; align-items: center;
-    }
-
-    #leaderboard-box {
-      margin-top: 4px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.12);
-      font-size: 11px;
-    }
-    .lb-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; }
-    #leaderboard-box .lb-title { font-weight: 800; color: #facc15; font-size: 10.5px; letter-spacing: 0.4px; }
-    #hudLbCycleBtn { padding: 2px 6px; font-size: 9.5px; border-radius: 6px; background: #1e293b; }
-    .lb-item { display: flex; justify-content: space-between; color: #e2e8f0; padding: 1px 0; }
-    .lb-item span.pts { color: #4ade80; font-weight: 700; }
-
-    .name-row { display: flex; gap: 4px; margin-top: 5px; }
-    #playerNameInput {
-      flex: 1; padding: 4px 7px; border-radius: 7px; font-size: 11px;
-      background: rgba(15, 23, 42, 0.95); color: #fff; border: 1px solid rgba(255,255,255,0.22);
-      user-select: text;
-    }
-    #saveNameBtn { padding: 4px 8px; font-size: 10.5px; background: #0284c7; border-color: #38bdf8; }
-
-    #garage {
-      position: fixed; top: 10px; right: 10px; width: 256px;
-      background: rgba(10, 15, 28, 0.86); backdrop-filter: blur(8px);
-      padding: 10px 13px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.14); z-index: 10;
-      max-height: 66vh; overflow-y: auto;
-    }
-    #garage h3 { font-size: 12px; margin-bottom: 6px; color: #f8fafc; display: flex; justify-content: space-between; align-items: center; }
-    .car-tabs { display: flex; gap: 4px; margin-bottom: 6px; }
-    .car-tabs button { flex: 1; padding: 5px 3px; font-size: 10.5px; }
-    .car-tabs button.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
-
-    .colors { display: flex; gap: 5px; margin-bottom: 7px; }
-    .swatch {
-      width: 19px; height: 19px; border-radius: 50%; cursor: pointer;
-      border: 2px solid rgba(255,255,255,0.45);
-    }
-    .ctrl { margin-bottom: 5px; }
-    .ctrl label { display: flex; justify-content: space-between; font-size: 10.5px; color: #cbd5e1; margin-bottom: 2px; }
-    .ctrl input[type=range] { width: 100%; accent-color: #38bdf8; cursor: pointer; }
-
-    .music-track-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; margin: 5px 0; }
-    .music-track-row button { padding: 4px 2px; font-size: 10px; }
-    .music-track-row button.active-track { background: #d97706; border-color: #fde047; color: #fff; font-weight: 800; }
-
-    .btn-row { display: flex; gap: 5px; margin-top: 5px; }
-    button {
-      flex: 1; padding: 6px 6px; border: none; border-radius: 8px; font-size: 11px; font-weight: 600;
-      cursor: pointer; background: #1e293b; color: #f8fafc; border: 1px solid rgba(255,255,255,0.16);
-    }
-    button:hover { background: #334155; }
-    button.service { background: #15803d; border-color: #4ade80; }
-    button.petrol-btn { background: #ca8a04; border-color: #fde047; color: #090d16; font-weight: 800; }
-    button.home-btn { background: #4338ca; border-color: #818cf8; color: #fff; font-weight: 700; }
-    button.siren-on { background: #dc2626; border-color: #fca5a5; animation: pulseSiren 0.45s infinite alternate; }
-    @keyframes pulseSiren { from { box-shadow: 0 0 8px #ef4444; } to { box-shadow: 0 0 14px #3b82f6; } }
-
-    #bottom-controls {
-      position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
-      display: flex; flex-direction: column; align-items: center; gap: 7px; z-index: 20;
-    }
-    .top-fx-row { display: flex; gap: 7px; flex-wrap: wrap; justify-content: center; }
-    .fx-btn {
-      padding: 8px 11px; border-radius: 11px; font-size: 11px; font-weight: 800;
-      background: rgba(15, 23, 42, 0.92); border: 1.5px solid rgba(255,255,255,0.28); color: #fef08a;
-      box-shadow: 0 6px 16px rgba(0,0,0,0.45);
-    }
-    .fx-btn.pump { background: rgba(161, 98, 7, 0.94); border-color: #fde047; color: #fff; }
-    .fx-btn:active, .fx-btn.pressed { background: #eab308; color: #090d16; transform: scale(0.95); }
-
-    .steer-row { display: flex; gap: 8px; align-items: center; }
-    .steer-btn {
-      width: 88px; height: 60px; border-radius: 14px;
-      background: rgba(15, 23, 42, 0.92); border: 2px solid rgba(56, 189, 248, 0.78);
-      color: #fff; font-size: 14px; font-weight: 800;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.55); cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .steer-btn:active, .steer-btn.pressed { background: #0284c7; border-color: #7dd3fc; transform: scale(0.95); }
-
-    .gas-btn {
-      width: 74px; height: 60px; border-radius: 14px;
-      background: rgba(21, 128, 61, 0.92); border: 2px solid #4ade80;
-      color: #fff; font-size: 12.5px; font-weight: 800; cursor: pointer;
-    }
-    .gas-btn:active, .gas-btn.pressed { background: #16a34a; transform: scale(0.95); }
-
-    .rev-btn {
-      width: 72px; height: 60px; border-radius: 14px;
-      background: rgba(185, 28, 28, 0.9); border: 2px solid #f87171;
-      color: #fff; font-size: 12px; font-weight: 800; cursor: pointer;
-    }
-    .rev-btn:active, .rev-btn.pressed { background: #dc2626; transform: scale(0.95); }
-
-    .nitro-btn {
-      width: 72px; height: 60px; border-radius: 14px;
-      background: rgba(124, 45, 18, 0.92); border: 2px solid #fb923c;
-      color: #fef08a; font-size: 12px; font-weight: 800; cursor: pointer;
-    }
-    .nitro-btn:active, .nitro-btn.pressed { background: #ea580c; transform: scale(0.95); }
-
-    #toast {
-      position: fixed; top: 20%; left: 50%; transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.94); border: 1px solid #facc15; color: #fef08a;
-      padding: 8px 18px; border-radius: 99px; font-weight: 700; font-size: 13px;
-      opacity: 0; transition: opacity 0.25s; pointer-events: none; z-index: 25;
-    }
-
-    #banner {
-      position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
-      background: rgba(5, 10, 20, 0.88); z-index: 35; text-align: center; padding: 24px;
-    }
-    .card {
-      background: #0f172a; border: 1px solid #38bdf8; border-radius: 18px;
-      padding: 26px 34px; max-width: 450px; box-shadow: 0 20px 50px rgba(0,0,0,0.7);
-    }
-    .card h1 { font-size: 24px; margin-bottom: 10px; color: #4ade80; }
-    .card p { color: #cbd5e1; margin-bottom: 12px; line-height: 1.5; font-size: 14px; }
-    .reward-box {
-      background: rgba(250, 204, 21, 0.12); border: 1px solid rgba(250, 204, 21, 0.45);
-      border-radius: 12px; padding: 10px 12px; margin-bottom: 16px; font-size: 13px; color: #fef08a;
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Thar 7-Tournament • Real Petrol Pump • 50 Cars</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;user-select:none}
+  body{overflow:hidden;background:#090d16;font-family:system-ui,-apple-system,sans-serif;color:#f8fafc}
+  #homepage{position:fixed;inset:0;z-index:50;overflow-y:auto;padding:18px;background:radial-gradient(circle at top,#1e293b 0%,#090d16 70%);display:flex;justify-content:center;align-items:flex-start}
+  .home-wrap{width:100%;max-width:1080px;display:flex;flex-direction:column;gap:14px}
+  .home-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;background:rgba(15,23,42,.88);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:14px 18px}
+  .home-title{font-size:21px;font-weight:900;background:linear-gradient(90deg,#facc15,#38bdf8,#4ade80);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .home-sub{font-size:12px;color:#cbd5e1;margin-top:2px}
+  .home-stats{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .stat-pill{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800;color:#fde047}
+  .home-grid-main{display:grid;grid-template-columns:1.5fr 1fr;gap:14px}
+  @media(max-width:860px){.home-grid-main{grid-template-columns:1fr}}
+  .home-card{background:rgba(15,23,42,.88);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:14px}
+  .home-card h2{font-size:13px;letter-spacing:.7px;text-transform:uppercase;color:#94a3b8;margin-bottom:10px}
+  .tourn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+  .t-card{display:flex;align-items:center;gap:10px;text-align:left;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px;color:#fff;cursor:pointer;transition:.15s}
+  .t-card:hover{transform:translateY(-2px);border-color:#facc15;background:rgba(255,255,255,.1)}
+  .t-icon{width:42px;height:42px;border-radius:10px;display:grid;place-items:center;font-size:20px;color:#090d16;font-weight:900;flex-shrink:0}
+  .t-name{font-size:13px;font-weight:800}
+  .t-desc{font-size:11px;color:#cbd5e1;margin-top:2px}
+  .t-meta{display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:#facc15;margin-top:4px}
+  .car-box{display:flex;flex-direction:column;gap:8px}
+  .car-row{display:flex;gap:6px}
+  select,input[type=text]{background:#0f172a;color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:8px;padding:7px 9px;font-size:12px;font-weight:700;outline:none}
+  select{flex:1}
+  .btn{border:none;border-radius:8px;padding:7px 11px;font-size:12px;font-weight:800;cursor:pointer;color:#090d16;background:#facc15}
+  .btn.sec{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.18)}
+  .btn.go{background:linear-gradient(135deg,#22c55e,#16a34a);color:#041309}
+  .paint-row{display:flex;gap:7px;flex-wrap:wrap}
+  .p-dot{width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.35);cursor:pointer}
+  .p-dot.sel{border-color:#fff;transform:scale(1.12)}
+  .car-quick{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;max-height:118px;overflow-y:auto}
+  .c-mini{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:7px;padding:5px 4px;font-size:10px;font-weight:800;color:#e2e8f0;cursor:pointer;display:flex;flex-direction:column;align-items:center}
+  .c-mini.act{border-color:#4ade80;background:rgba(74,222,128,.18)}
+  .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .badge{font-size:11px;font-weight:700;padding:4px 8px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);opacity:.5}
+  .badge.on{opacity:1;border-color:#facc15;background:rgba(250,204,21,.16);color:#fef08a}
+  .lb-pills{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+  .lb-pill{font-size:10px;font-weight:800;padding:4px 8px;border-radius:999px;background:rgba(255,255,255,.08);color:#cbd5e1;border:1px solid transparent;cursor:pointer}
+  .lb-pill.act{background:rgba(56,189,248,.22);border-color:#38bdf8;color:#fff}
+  .lb-row{display:flex;justify-content:space-between;font-size:12px;padding:5px 8px;border-radius:7px;background:rgba(255,255,255,.04);margin-bottom:4px}
+  #hud{position:fixed;top:12px;left:12px;z-index:20;display:flex;flex-direction:column;gap:6px;pointer-events:none;min-width:255px}
+  .panel{background:rgba(15,23,42,.78);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.14);border-radius:11px;padding:8px 11px}
+  .row{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:700;gap:8px}
+  .bar{width:100%;height:7px;background:rgba(255,255,255,.14);border-radius:999px;overflow:hidden;margin-top:4px}
+  .fill{height:100%;width:100%;transition:width .1s}
+  .spd{font-size:25px;font-weight:900;font-variant-numeric:tabular-nums}
+  .hud-lb{pointer-events:auto}
+  #garage{position:fixed;top:12px;right:12px;z-index:20;width:248px;max-height:72vh;overflow-y:auto;background:rgba(15,23,42,.82);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:7px;font-size:11px}
+  .ctrl label{display:flex;justify-content:space-between;font-weight:700;color:#cbd5e1;margin-bottom:2px}
+  .ctrl input[type=range]{width:100%;accent-color:#facc15;cursor:pointer}
+  .g-row{display:flex;gap:5px;flex-wrap:wrap}
+  .g-row button{flex:1;min-width:58px;padding:6px 5px;border-radius:7px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.1);color:#fff;font-weight:800;font-size:10.5px;cursor:pointer}
+  .g-row button.act{background:#facc15;color:#090d16}
+  .g-row button.svc{background:#22c55e;color:#052e16;border:none}
+  .g-row button.pmp{background:#eab308;color:#090d16;border:none}
+  .g-row button.hm{background:#38bdf8;color:#082f49;border:none}
+  .g-row button.mt.on{background:#ef4444;color:#fff}
+  #pumpBar{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:25;display:none;background:rgba(20,83,45,.95);border:2px solid #4ade80;color:#fef08a;padding:7px 16px;border-radius:999px;font-size:12.5px;font-weight:900}
+  #bottom{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:20;display:flex;flex-direction:column;align-items:center;gap:7px}
+  .fx-row,.drive-row{display:flex;gap:7px;align-items:center;flex-wrap:wrap;justify-content:center}
+  .fx-b{padding:7px 11px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(15,23,42,.86);color:#f8fafc;font-weight:900;font-size:11px;cursor:pointer}
+  .fx-b.pmp{background:rgba(234,179,8,.92);color:#090d16}
+  .fx-b.on{background:#ef4444;color:#fff}
+  .d-b{width:66px;height:52px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(15,23,42,.86);color:#fff;font-weight:900;font-size:12px;cursor:pointer}
+  .d-b.gas{width:76px;background:rgba(34,197,94,.9);color:#052e16}
+  .d-b.rev{width:64px;background:rgba(249,115,22,.9);color:#fff}
+  .d-b.nos{width:70px;background:rgba(56,189,248,.9);color:#082f49}
+  .d-b.pr,.fx-b.pr{transform:scale(.94);filter:brightness(1.25)}
+  #toast{position:fixed;top:20%;left:50%;transform:translateX(-50%);z-index:30;background:rgba(15,23,42,.92);border:2px solid #facc15;padding:8px 16px;border-radius:999px;font-weight:900;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s}
+  #banner{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(2,6,23,.74)}
+  .b-card{background:#0f172a;border:2px solid #facc15;border-radius:16px;padding:22px;text-align:center;max-width:440px;width:92%}
+  .b-card h1{font-size:24px;color:#facc15;margin-bottom:8px}
+  .b-card p{font-size:13px;color:#e2e8f0;margin-bottom:10px}
+  .b-rew{background:rgba(250,204,21,.15);border:1px solid rgba(250,204,21,.45);border-radius:10px;padding:8px;font-size:12px;font-weight:800;color:#fef08a;margin-bottom:14px}
+</style>
 </head>
 <body>
 
-<!-- LARGE STYLISH HOMEPAGE WITH STARS & BADGES -->
 <div id="homepage">
-  <div class="home-shell">
-    <div class="hero-banner">
-      <div class="hero-copy">
-        <h1>🏎️ 3D THAR TOURNAMENT ARENA</h1>
-        <p>हर टूर्नामेंट का अलग लीडरबोर्ड, ⭐ स्टार्स, 🏅 बैजेस और 6 म्यूजिक ट्रैक्स के साथ रेस करें</p>
+  <div class="home-wrap">
+    <div class="home-top">
+      <div>
+        <div class="home-title">THAR 7-TOURNAMENT • REAL PETROL PUMP • 50 CARS</div>
+        <div class="home-sub">Side Coin Lane (1000 / 2000 / 10000) • Real Petrol Pump • Game Jeetne Par +2000 Coins</div>
       </div>
-      <div class="hero-controls">
-        <div class="star-summary-pill" id="homeStarSummary">⭐ 0 / 21 Stars • 🏅 0 Badges</div>
-        <div class="name-pill">
-          <span>DRIVER</span>
-          <input id="homeNameInput" type="text" maxlength="16" placeholder="Apna Name likhein..." />
+      <div class="home-stats">
+        <span class="stat-pill" id="walletPill">🪙 0 Coins</span>
+        <span class="stat-pill" id="starPill">⭐ 0 / 21 Stars • 🏅 0 / 6 Badges</span>
+      </div>
+    </div>
+
+    <div class="home-grid-main">
+      <div class="home-card">
+        <h2>7 Tournaments (Jeetne Par +2000 Coin Bonus)</h2>
+        <div class="tourn-grid" id="tournGrid"></div>
+      </div>
+
+      <div class="home-card">
+        <h2>Player, 50 Cars & Track Leaderboard</h2>
+        <div class="car-box">
+          <div class="car-row">
+            <input id="homeName" type="text" placeholder="Apna Naam..." style="flex:1" />
+            <button class="btn sec" id="homeSaveName">Save</button>
+          </div>
+          <div class="row" style="margin-top:2px"><span id="homeCarInfo">50 Cars</span></div>
+          <div class="car-row">
+            <button class="btn sec" id="prevCar">◀</button>
+            <select id="homeCarSel"></select>
+            <button class="btn sec" id="nextCar">▶</button>
+          </div>
+          <div class="paint-row" id="homePaint"></div>
+          <div class="car-quick" id="homeCarQuick"></div>
+          <div class="badges" id="badgeBox"></div>
+        </div>
+
+        <div style="margin-top:12px">
+          <h2 id="homeLbTitle">Leaderboard</h2>
+          <div class="lb-pills" id="homeLbPills"></div>
+          <div id="homeLbList"></div>
         </div>
       </div>
     </div>
-
-    <div class="top-strip">
-      <div class="setup-box">
-        <span class="box-label">गाड़ी और रंग चुनें (Vehicle & Paint)</span>
-        <div class="car-picker">
-          <button class="car-pick-btn active" data-car="0">
-            <span class="c-ico">🚙</span>
-            <span>Thar 4x4</span>
-            <span class="c-sub">310 KM/H</span>
-          </button>
-          <button class="car-pick-btn" data-car="1">
-            <span class="c-ico">🏎️</span>
-            <span>Hyper GT</span>
-            <span class="c-sub">380 KM/H</span>
-          </button>
-          <button class="car-pick-btn" data-car="2">
-            <span class="c-ico">💪</span>
-            <span>Muscle V8</span>
-            <span class="c-sub">350 KM/H</span>
-          </button>
-        </div>
-        <div class="paint-row" id="homePaintRow"></div>
-      </div>
-
-      <div class="setup-box">
-        <span class="box-label" id="homeLbTitle">🏅 लीडरबोर्ड — HIGHWAY 100 KM CUP</span>
-        <div class="lb-track-pills" id="homeLbTrackPills"></div>
-        <div class="home-lb-list" id="homeLbList"></div>
-      </div>
-    </div>
-
-    <div class="badges-strip">
-      <span class="box-label">🏅 अनलॉक बैजेस (Achievement Badges)</span>
-      <div class="badges-grid" id="badgesGrid"></div>
-    </div>
-
-    <div class="tourn-heading">
-      <h2>🏆 7 स्टाइलिश टूर्नामेंट और ट्रैक्स</h2>
-      <span>हर टूर्नामेंट में 3★ तक अनलॉक करें</span>
-    </div>
-    <div class="stylish-tourn-grid" id="tournamentGrid"></div>
   </div>
 </div>
 
 <div id="hud">
-  <div id="mode-pill">
-    <span id="activeModeName">T1: HIGHWAY 100 KM</span>
-    <span id="modeTimerTag">--</span>
+  <div class="panel">
+    <div class="row"><span id="hudMode">T1: Highway 100 KM</span><span id="hudTimer">FREE</span></div>
+    <div class="row" style="margin-top:4px"><span>100 KM Race</span><span><span id="distVal">0.00</span> / 100 KM</span></div>
+    <div class="bar"><div class="fill" id="distBar" style="background:#38bdf8;width:0%"></div></div>
   </div>
-
-  <div class="stat-row">
-    <span class="label">100 KM Goal</span>
-    <span class="val km"><span id="distVal">0.00</span> / 100 KM</span>
-  </div>
-  <div class="bar-bg"><div id="distBar" class="bar-fill"></div></div>
-
-  <div class="stat-row">
-    <span class="label">Speed & Gear</span>
-    <span class="val"><span id="speedVal">0</span> KM/H <span id="gearTag" style="font-size:12.5px;color:#4ade80">[N]</span></span>
-  </div>
-
-  <div class="stat-row">
-    <span class="label">Petrol / Fuel</span>
-    <span class="val" style="font-size:12.5px;color:#fde047"><span id="fuelVal">100</span>%</span>
-  </div>
-  <div class="bar-bg"><div id="fuelBar" class="bar-fill fuel"></div></div>
-
-  <div class="stat-row">
-    <span class="label">Engine & Body</span>
-    <span class="val" style="font-size:12.5px;color:#f87171"><span id="hpVal">100</span>% <span id="engStatus" style="color:#4ade80">[OK]</span></span>
-  </div>
-  <div class="bar-bg"><div id="hpBar" class="bar-fill dmg"></div></div>
-
-  <div class="stat-row">
-    <span class="label">Nitro & Score</span>
-    <span class="val" style="font-size:12.5px;color:#facc15"><span id="nosVal">100</span>% | <span id="scoreVal">0</span> pts</span>
-  </div>
-  <div class="bar-bg"><div id="nosBar" class="bar-fill nos"></div></div>
-
-  <div id="leaderboard-box">
-    <div class="lb-header-row">
-      <div class="lb-title" id="hudLbTitle">🏅 LB: HIGHWAY</div>
-      <button id="hudLbCycleBtn" title="Switch Tournament Leaderboard">Next Track ↻</button>
+  <div class="panel">
+    <div class="row">
+      <div><span class="spd" id="spdVal">0</span> <span style="font-size:11px;color:#94a3b8">KM/H</span> <span id="gearTag" style="font-weight:900;color:#4ade80">[N]</span></div>
+      <div style="text-align:right">🪙 <span id="runCoins">0</span> • ⭐ <span id="scoreVal">0</span></div>
     </div>
-    <div id="lbList"></div>
-    <div class="name-row">
-      <input id="playerNameInput" type="text" maxlength="16" placeholder="Apna Name likhein..." />
-      <button id="saveNameBtn">Save</button>
-    </div>
+    <div class="row" style="margin-top:5px"><span>⛽ Petrol</span><span><span id="fuelVal">100</span>%</span></div>
+    <div class="bar"><div class="fill" id="fuelBar" style="background:#facc15"></div></div>
+    <div class="row" style="margin-top:5px"><span>🛠️ Health <span id="engTag" style="color:#4ade80">[OK]</span></span><span><span id="hpVal">100</span>%</span></div>
+    <div class="bar"><div class="fill" id="hpBar" style="background:#22c55e"></div></div>
+    <div class="row" style="margin-top:5px"><span>⚡ Nitro</span><span><span id="nosVal">100</span>%</span></div>
+    <div class="bar"><div class="fill" id="nosBar" style="background:#38bdf8"></div></div>
+  </div>
+  <div class="panel hud-lb">
+    <div class="row"><span id="hudLbTitle">LB: T1</span><button class="btn sec" id="hudLbNext" style="padding:2px 7px;font-size:10px">Switch</button></div>
+    <div id="hudLbList" style="margin-top:4px"></div>
   </div>
 </div>
 
 <div id="garage">
-  <h3><span>GARAGE & SOUND</span> <span id="weatherTag" style="color:#38bdf8;font-size:11px">DAY</span></h3>
-
-  <div class="car-tabs">
-    <button id="car0" class="active">Thar 4x4</button>
-    <button id="car1">Hyper GT</button>
-    <button id="car2">Muscle V8</button>
+  <div class="row"><b>GARAGE & TUNING</b><span id="wxTag" style="color:#38bdf8">DAY</span></div>
+  <div class="g-row"><select id="garCarSel" style="width:100%"></select></div>
+  <div class="g-row" id="garPaint"></div>
+  <div class="ctrl"><label><span>Volume</span><span id="volLbl">165%</span></label><input id="volSl" type="range" min="40" max="240" value="165" /></div>
+  <div class="ctrl"><label><span>Top Speed</span><span id="spdLbl">285 KM/H</span></label><input id="spdSl" type="range" min="220" max="480" value="285" /></div>
+  <div class="ctrl"><label><span>Grip</span><span id="grpLbl">62%</span></label><input id="grpSl" type="range" min="25" max="100" value="62" /></div>
+  <div class="ctrl"><label><span>Suspension</span><span id="susLbl">45%</span></label><input id="susSl" type="range" min="15" max="100" value="45" /></div>
+  <div class="ctrl"><label><span>Nitro</span><span id="nosLbl">1.50x</span></label><input id="nosSl" type="range" min="115" max="200" value="150" /></div>
+  <div class="g-row" id="trackBtns"></div>
+  <div class="g-row">
+    <button class="svc" id="svcBtn">Service (R)</button>
+    <button class="pmp" id="garPumpBtn">⛽ PETROL</button>
+    <button class="mt" id="muteBtn">🔊 AWAAJ</button>
   </div>
-
-  <div class="colors" id="colorSwatches"></div>
-
-  <div class="ctrl">
-    <label><span>Master Sound Volume</span><span id="volLbl">150%</span></label>
-    <input id="volSlider" type="range" min="40" max="220" value="150" />
-  </div>
-  <div class="ctrl">
-    <label><span>Engine Top Speed</span><span id="tSpeedLbl">310 KM/H</span></label>
-    <input id="tSpeed" type="range" min="220" max="460" value="310" />
-  </div>
-  <div class="ctrl">
-    <label><span>Tire Grip</span><span id="tGripLbl">80%</span></label>
-    <input id="tGrip" type="range" min="25" max="100" value="80" />
-  </div>
-  <div class="ctrl">
-    <label><span>Suspension</span><span id="tSuspLbl">85%</span></label>
-    <input id="tSusp" type="range" min="15" max="100" value="85" />
-  </div>
-  <div class="ctrl">
-    <label><span>Nitro Boost</span><span id="tNosLbl">1.50x</span></label>
-    <input id="tNos" type="range" min="115" max="200" value="150" />
-  </div>
-
-  <div class="music-track-row" id="musicTrackRow"></div>
-
-  <div class="btn-row">
-    <button id="serviceBtn" class="service">Service (R)</button>
-    <button id="petrolGarageBtn" class="petrol-btn">⛽ PETROL</button>
-  </div>
-  <div class="btn-row">
-    <button id="openHomeBtn" class="home-btn">🏠 HOMEPAGE</button>
-    <button id="musicBtn">Music 1: OFF</button>
-    <button id="weatherBtn">Sky (N)</button>
+  <div class="g-row">
+    <button class="hm" id="openHomeBtn">🏠 HOME</button>
+    <button id="musToggleBtn">M1: OFF</button>
+    <button id="wxBtn">Sky (N)</button>
   </div>
 </div>
 
-<div id="bottom-controls">
-  <div class="top-fx-row">
-    <button id="btnPetrolPump" class="fx-btn pump">⛽ PETROL PUMP</button>
-    <button id="btnHorn" class="fx-btn">📢 HORN</button>
-    <button id="btnCiti" class="fx-btn">📯 CITI</button>
-    <button id="btnSiren" class="fx-btn">🚨 SIREN</button>
+<div id="pumpBar">⛽ REAL PETROL PUMP FILLING...</div>
+
+<div id="bottom">
+  <div class="fx-row">
+    <button class="fx-b pmp" id="botPumpBtn">⛽ PETROL PUMP</button>
+    <button class="fx-b" id="hornBtn">📢 HORN</button>
+    <button class="fx-b" id="citiBtn">📯 CITI</button>
+    <button class="fx-b" id="sirenBtn">🚨 SIREN</button>
   </div>
-  <div class="steer-row">
-    <button id="btnLeft" class="steer-btn">◄ LEFT</button>
-    <button id="btnRev" class="rev-btn">REV ▼</button>
-    <button id="btnGas" class="gas-btn">GAS ▲</button>
-    <button id="btnNitro" class="nitro-btn">NITRO</button>
-    <button id="btnRight" class="steer-btn">RIGHT ►</button>
+  <div class="drive-row">
+    <button class="d-b" id="bLeft">◄ LEFT</button>
+    <button class="d-b rev" id="bRev">REV ▼</button>
+    <button class="d-b gas" id="bGas">GAS ▲</button>
+    <button class="d-b nos" id="bNos">NITRO</button>
+    <button class="d-b" id="bRight">RIGHT ►</button>
   </div>
 </div>
 
-<div id="toast">NEAR MISS! +250 PTS</div>
+<div id="toast">TOAST</div>
 
 <div id="banner">
-  <div class="card">
-    <h1 id="bannerTitle">100 KM COMPLETED!</h1>
-    <p id="bannerText">शानदार ड्राइविंग! आपकी Thar ने रेस पूरी कर ली है।</p>
-    <div class="reward-box" id="bannerReward">⭐ +1 Star Unlocked!</div>
-    <div style="display:flex;gap:8px;justify-content:center;">
-      <button id="restartBtn" class="service" style="padding:10px 18px;font-size:13.5px;">Play Again</button>
-      <button id="bannerHomeBtn" class="home-btn" style="padding:10px 18px;font-size:13.5px;">Homepage</button>
+  <div class="b-card">
+    <h1 id="banTitle">RACE OVER</h1>
+    <p id="banText"></p>
+    <div class="b-rew" id="banRew"></div>
+    <div style="display:flex;gap:8px;justify-content:center">
+      <button class="btn go" id="replayBtn">Play Again</button>
+      <button class="btn sec" id="banHomeBtn">Homepage</button>
     </div>
   </div>
 </div>
 
 <script type="importmap">
-{
-  "imports": {
-    "three": "https://unpkg.com/three@0.164.1/build/three.module.js"
-  }
-}
+{"imports":{"three":"https://unpkg.com/three@0.164.1/build/three.module.js"}}
 </script>
-
 <script type="module">
 import * as THREE from 'three';
 
-// ==========================================
-// 0. 7 TOURNAMENTS, PER-TRACK LEADERBOARDS, STARS & BADGES
-// ==========================================
 const TOURNAMENTS = [
-  {
-    id: 't1', shortLabel: 'T1 Highway', badge: 'TOURNAMENT 01', icon: '🛣️', grad: 'linear-gradient(135deg,#38bdf8,#0284c7)',
-    name: 'Highway 100 KM Cup',
-    desc: 'दुकानों व ट्रैफिक वाले हाईवे पर 100 KM रेस।',
-    groundColor: 0x15803d, roadColor: 0x1e293b, skyColor: 0x87ceeb, fogDensity: 0.0032,
-    trafficCount: 16, hasTimer: false, timerSec: 0, scoreMult: 1, gripMult: 1.0,
-    propTheme: 'highway'
-  },
-  {
-    id: 't2', shortLabel: 'T2 596 GO', badge: 'TOURNAMENT 02', icon: '⚡', grad: 'linear-gradient(135deg,#facc15,#ea580c)',
-    name: '596 GO Sprint',
-    desc: '596 सेकंड का तेज़ टूर्नामेंट — 2X स्कोर बूस्ट।',
-    groundColor: 0x166534, roadColor: 0x1e293b, skyColor: 0x38bdf8, fogDensity: 0.0028,
-    trafficCount: 18, hasTimer: true, timerSec: 596, scoreMult: 2, gripMult: 1.0,
-    propTheme: 'highway'
-  },
-  {
-    id: 't3', shortLabel: 'T3 Practice', badge: 'TOURNAMENT 03', icon: '🎯', grad: 'linear-gradient(135deg,#4ade80,#059669)',
-    name: 'Practice Track',
-    desc: 'बिना ट्रैफिक और टाइमर — गियर, ब्रेक व प्रैक्टिस।',
-    groundColor: 0x1f6f43, roadColor: 0x273449, skyColor: 0xbae6fd, fogDensity: 0.0022,
-    trafficCount: 0, hasTimer: false, timerSec: 0, scoreMult: 1, gripMult: 1.05,
-    propTheme: 'practice'
-  },
-  {
-    id: 't4', shortLabel: 'T4 Jungle', badge: 'TOURNAMENT 04', icon: '🌴', grad: 'linear-gradient(135deg,#22c55e,#14532d)',
-    name: 'Jungle Racing',
-    desc: 'घने जंगल के पेड़ों व ऑफ-रोड ट्रैक पर रेस।',
-    groundColor: 0x0b3b1e, roadColor: 0x292524, skyColor: 0x14532d, fogDensity: 0.0055,
-    trafficCount: 12, hasTimer: true, timerSec: 240, scoreMult: 1.5, gripMult: 0.88,
-    propTheme: 'jungle'
-  },
-  {
-    id: 't5', shortLabel: 'T5 Lake', badge: 'TOURNAMENT 05', icon: '🌊', grad: 'linear-gradient(135deg,#22d3ee,#0369a1)',
-    name: 'Lake Racing',
-    desc: 'नीली झील (Lake) के किनारे चमकते ट्रैक पर रेस।',
-    groundColor: 0x0284c7, roadColor: 0x1e293b, skyColor: 0x7dd3fc, fogDensity: 0.003,
-    trafficCount: 14, hasTimer: true, timerSec: 240, scoreMult: 1.5, gripMult: 0.94,
-    propTheme: 'lake'
-  },
-  {
-    id: 't6', shortLabel: 'T6 Pahar', badge: 'TOURNAMENT 06', icon: '⛰️', grad: 'linear-gradient(135deg,#fbbf24,#78716c)',
-    name: 'Pahar Racing',
-    desc: 'ऊँचे पहाड़ों (Pahar) के बीच पहाड़ी हाईवे रेस।',
-    groundColor: 0x57534e, roadColor: 0x1c1917, skyColor: 0x93c5fd, fogDensity: 0.0036,
-    trafficCount: 15, hasTimer: true, timerSec: 260, scoreMult: 1.75, gripMult: 0.9,
-    propTheme: 'pahar'
-  },
-  {
-    id: 't7', shortLabel: 'T7 Midnight', badge: 'TOURNAMENT 07', icon: '🌙', grad: 'linear-gradient(135deg,#a855f7,#312e81)',
-    name: 'Midnight Storm Cup',
-    desc: 'रात के अंधेरे और कोहरे में 2X हाई-स्पीड चैलेंज।',
-    groundColor: 0x0f172a, roadColor: 0x111827, skyColor: 0x050811, fogDensity: 0.0075,
-    trafficCount: 20, hasTimer: true, timerSec: 210, scoreMult: 2, gripMult: 0.85,
-    propTheme: 'highway'
-  }
+  { id:'t1', short:'T1 Highway', icon:'🛣️', grad:'linear-gradient(135deg,#38bdf8,#0284c7)', name:'Highway 100 KM', desc:'Real Petrol Pump + Coins +100 KM', gnd:0x15803d, road:0x1e293b, sky:0x87ceeb, fog:.0032, traf:16, sec:0, mult:1, grip:1, theme:'hwy' },
+  { id:'t2', short:'T2 596 GO', icon:'⚡', grad:'linear-gradient(135deg,#facc15,#ea580c)', name:'596 GO Sprint', desc:'596s Sprint • 2X Score • +2000 Win', gnd:0x166534, road:0x1e293b, sky:0x38bdf8, fog:.0028, traf:18, sec:596, mult:2, grip:1, theme:'hwy' },
+  { id:'t3', short:'T3 Practice', icon:'🎯', grad:'linear-gradient(135deg,#4ade80,#059669)', name:'Practice Track', desc:'No Traffic • Petrol Pump & Coins', gnd:0x1f6f43, road:0x273449, sky:0xbae6fd, fog:.0022, traf:0, sec:0, mult:1, grip:1.05, theme:'prc' },
+  { id:'t4', short:'T4 Jungle', icon:'🌴', grad:'linear-gradient(135deg,#22c55e,#14532d)', name:'Jungle Racing', desc:'Jungle Trees • Pump • +2000 Win', gnd:0x0b3b1e, road:0x292524, sky:0x14532d, fog:.0055, traf:12, sec:240, mult:1.5, grip:.88, theme:'jng' },
+  { id:'t5', short:'T5 Lake', icon:'🌊', grad:'linear-gradient(135deg,#22d3ee,#0369a1)', name:'Lake Racing', desc:'Blue Lake • Pump • +2000 Win', gnd:0x0284c7, road:0x1e293b, sky:0x7dd3fc, fog:.003, traf:14, sec:240, mult:1.5, grip:.94, theme:'lak' },
+  { id:'t6', short:'T6 Pahar', icon:'⛰️', grad:'linear-gradient(135deg,#fbbf24,#78716c)', name:'Pahar Racing', desc:'Hill Peaks • Pump • +2000 Win', gnd:0x57534e, road:0x1c1917, sky:0x93c5fd, fog:.0036, traf:15, sec:260, mult:1.75, grip:.9, theme:'pah' },
+  { id:'t7', short:'T7 Midnight', icon:'🌙', grad:'linear-gradient(135deg,#a855f7,#312e81)', name:'Midnight Storm', desc:'Night Fog • 2X • +2000 Win', gnd:0x0f172a, road:0x111827, sky:0x050811, fog:.0075, traf:20, sec:210, mult:2, grip:.85, theme:'hwy' }
 ];
 
-const STARS_KEY = 'thar_7tourn_stars_v1';
-const BADGES_KEY = 'thar_7tourn_badges_v1';
-const PER_TOURN_LB_KEY = 'thar_7tourn_per_track_lb_v1';
-const NAME_KEY = 'thar_7tourn_player_name_v1';
-
-let tournamentStars = {};
-try { tournamentStars = JSON.parse(localStorage.getItem(STARS_KEY) || '{}') || {}; } catch {}
-
-let unlockedBadges = [];
-try { unlockedBadges = JSON.parse(localStorage.getItem(BADGES_KEY) || '[]') || []; } catch {}
-
-const BADGE_DEFS = [
-  { id: 'highway_pro', icon: '🛣️', title: 'Highway Racer' },
-  { id: 'sprint_596', icon: '⚡', title: '596 GO Legend' },
-  { id: 'jungle_king', icon: '🌴', title: 'Jungle Explorer' },
-  { id: 'lake_master', icon: '🌊', title: 'Lake Master' },
-  { id: 'pahar_conqueror', icon: '⛰️', title: 'Pahar Conqueror' },
-  { id: 'star_collector', icon: '🌟', title: '10+ Stars Collector' }
+const BADGES = [
+  { id:'b1', i:'🛣️', n:'Highway Pro' }, { id:'b2', i:'⚡', n:'596 Legend' },
+  { id:'b3', i:'🌴', n:'Jungle King' }, { id:'b4', i:'🌊', n:'Lake Master' },
+  { id:'b5', i:'⛰️', n:'Pahar King' }, { id:'b6', i:'🌟', n:'10+ Stars' }
 ];
 
-function getDefaultLeaderboards() {
-  return {
-    t1: [{ name: 'HighwayKing', pts: 3200 }, { name: 'TharRider', pts: 2100 }],
-    t2: [{ name: 'Sprint_596', pts: 5400 }, { name: 'TurboBolt', pts: 3800 }],
-    t3: [{ name: 'DriftCoach', pts: 1900 }, { name: 'GearMaster', pts: 1200 }],
-    t4: [{ name: 'JungleWolf', pts: 4100 }, { name: 'Forest4x4', pts: 2700 }],
-    t5: [{ name: 'LakeWave', pts: 3600 }, { name: 'AquaGT', pts: 2450 }],
-    t6: [{ name: 'PaharSherpa', pts: 4500 }, { name: 'HillClimbV8', pts: 3100 }],
-    t7: [{ name: 'NightPhantom', pts: 5800 }, { name: 'StormRacer', pts: 4200 }]
-  };
-}
+const CAR_NAMES = [
+  'Thar 4x4','Hyper GT','Muscle V8','Scorpio N','Defender X','Safari','Fortuner','G-Wagon','Rubicon','Cyber EV',
+  'Mustang','Camaro','Challenger','Supra MK5','GTR R35','NSX','911 GT3','Huracan','Aventador','Revuelto',
+  '488 Pista','SF90','765LT','Valkyrie','Chiron','Jesko','Vantage','Continental','Cullinan','Spectre',
+  'Jimny','Bolero Neo','XUV700','Harrier EV','Raptor','Hilux','Bronco','Gladiator','Land Cruiser','LX 600',
+  'Raptor R','TRX','Viper ACR','Corvette','AMG One','Senna','Zonda','Regera','Battista','Phantom'
+];
+const PAINTS = [0x111827,0xef4444,0xd97706,0x2563eb,0x16a34a,0xf8fafc,0x7c3aed];
+const CARS = CAR_NAMES.map((name, i) => ({
+  num: String(i+1).padStart(2,'0'), name, paint: PAINTS[i%PAINTS.length],
+  price: i===0 ? 0 : i<=17 ? 1000 : i<=33 ? 2000 : 10000,
+  speed: 285 + i*3 + (i%5)*4, grip: 62 + ((i*7)%36), susp: 45 + ((i*11)%52),
+  hpMult: Number((0.95 + (i%8)*.1).toFixed(2)),
+  isThar: i%3===0, bw: i%3===0?2.25:2.15, bh: i%3===0?.92:.66, bl: 4.55, wr: i%3===0?.54:.42
+}));
 
-function loadPerTrackLeaderboards() {
-  const defaults = getDefaultLeaderboards();
-  try {
-    const raw = JSON.parse(localStorage.getItem(PER_TOURN_LB_KEY) || 'null');
-    if (raw && typeof raw === 'object') {
-      TOURNAMENTS.forEach(t => {
-        if (!Array.isArray(raw[t.id])) raw[t.id] = defaults[t.id];
-      });
-      return raw;
-    }
-  } catch {}
-  return defaults;
-}
+const K_COIN='thar_c_v2', K_OWN='thar_o_v2', K_STR='thar_s_v2', K_BDG='thar_b_v2', K_LB='thar_l_v2', K_NM='thar_n_v2';
+let wallet = +localStorage.getItem(K_COIN) || 0;
+let owned = JSON.parse(localStorage.getItem(K_OWN) || '[0]');
+if (!Array.isArray(owned) || !owned.length) owned = [0];
+let stars = JSON.parse(localStorage.getItem(K_STR) || '{}');
+let badges = JSON.parse(localStorage.getItem(K_BDG) || '[]');
+let pName = localStorage.getItem(K_NM) || '';
+const defLb = () => Object.fromEntries(TOURNAMENTS.map(t => [t.id, [{name:'TharPro',pts:2500},{name:'Racer99',pts:1500}]]));
+let lbData = JSON.parse(localStorage.getItem(K_LB) || 'null') || defLb();
+let lbViewId = 't1';
 
-let perTrackLb = loadPerTrackLeaderboards();
-let viewedLbTournamentId = 't1';
+function saveWallet(){ localStorage.setItem(K_COIN, wallet); document.getElementById('walletPill').textContent = `🪙 ${wallet.toLocaleString()} Coins`; }
+function saveOwned(){ localStorage.setItem(K_OWN, JSON.stringify([...new Set([0,...owned])])); }
+function totalStars(){ return TOURNAMENTS.reduce((s,t)=>s+(stars[t.id]||0),0); }
 
-function getTotalStars() {
-  return TOURNAMENTS.reduce((sum, t) => sum + (tournamentStars[t.id] || 0), 0);
-}
-
-function renderStarsString(count) {
-  const c = Math.max(0, Math.min(3, count || 0));
-  return `${'★'.repeat(c)}${'☆'.repeat(3 - c)}`;
-}
-
-function renderHomepageProgress() {
-  const totalStars = getTotalStars();
-  document.getElementById('homeStarSummary').textContent =
-    `⭐ ${totalStars} / 21 Stars • 🏅 ${unlockedBadges.length} / ${BADGE_DEFS.length} Badges`;
-
-  document.getElementById('badgesGrid').innerHTML = BADGE_DEFS.map(b => {
-    const isUnlocked = unlockedBadges.includes(b.id);
-    return `<div class="badge-chip ${isUnlocked ? 'unlocked' : 'locked'}">
-      <span>${isUnlocked ? b.icon : '🔒'}</span>
-      <span>${b.title}</span>
-    </div>`;
-  }).join('');
-
+function renderMeta(){
+  saveWallet();
+  document.getElementById('starPill').textContent = `⭐ ${totalStars()} / 21 Stars • 🏅 ${badges.length} / 6 Badges`;
   TOURNAMENTS.forEach(t => {
-    const el = document.getElementById(`stars_${t.id}`);
-    if (el) el.textContent = renderStarsString(tournamentStars[t.id] || 0);
+    const el = document.getElementById('st_'+t.id);
+    if (el) el.textContent = '★'.repeat(stars[t.id]||0) + '☆'.repeat(3-(stars[t.id]||0));
   });
+  document.getElementById('badgeBox').innerHTML = BADGES.map(b =>
+    `<span class="badge ${badges.includes(b.id)?'on':''}">${badges.includes(b.id)?b.i:'🔒'} ${b.n}</span>`
+  ).join('');
 }
 
-function awardTournamentProgress(t, finalScore, completedGoal) {
-  let earnedStars = 0;
-  if (completedGoal) earnedStars = 3;
-  else if (finalScore >= 1500) earnedStars = 2;
-  else if (finalScore >= 300) earnedStars = 1;
-
-  const prevStars = tournamentStars[t.id] || 0;
-  const newStars = Math.max(prevStars, earnedStars);
-  tournamentStars[t.id] = newStars;
-  try { localStorage.setItem(STARS_KEY, JSON.stringify(tournamentStars)); } catch {}
-
-  const newlyUnlocked = [];
-  const grantBadge = (bId) => {
-    if (!unlockedBadges.includes(bId)) {
-      unlockedBadges.push(bId);
-      const def = BADGE_DEFS.find(b => b.id === bId);
-      if (def) newlyUnlocked.push(`${def.icon} ${def.title}`);
-    }
-  };
-
-  if (earnedStars >= 1) {
-    if (t.id === 't1') grantBadge('highway_pro');
-    if (t.id === 't2') grantBadge('sprint_596');
-    if (t.id === 't4') grantBadge('jungle_king');
-    if (t.id === 't5') grantBadge('lake_master');
-    if (t.id === 't6') grantBadge('pahar_conqueror');
-  }
-  if (getTotalStars() >= 10) grantBadge('star_collector');
-
-  try { localStorage.setItem(BADGES_KEY, JSON.stringify(unlockedBadges)); } catch {}
-  renderHomepageProgress();
-
-  const starText = earnedStars > 0
-    ? `⭐ ${'★'.repeat(earnedStars)}${'☆'.repeat(3 - earnedStars)} (${earnedStars} Star Unlocked)`
-    : '⭐ 300+ पॉइंट्स पर Star अनलॉक होगा';
-  const badgeText = newlyUnlocked.length ? ` • 🏅 नया बैज: ${newlyUnlocked.join(', ')}` : '';
-  return `${starText}${badgeText}`;
+function setLbView(id){
+  lbViewId = id;
+  const t = TOURNAMENTS.find(x=>x.id===id)||TOURNAMENTS[0];
+  document.getElementById('homeLbTitle').textContent = `Leaderboard — ${t.name}`;
+  document.getElementById('hudLbTitle').textContent = `LB: ${t.short}`;
+  document.querySelectorAll('.lb-pill').forEach(b=>b.classList.toggle('act', b.dataset.id===id));
+  const rows = (lbData[id]||[]).slice(0,4);
+  const html = rows.map((r,i)=>`<div class="lb-row"><span>#${i+1} ${r.name}</span><b>${r.pts}</b></div>`).join('');
+  document.getElementById('homeLbList').innerHTML = html;
+  document.getElementById('hudLbList').innerHTML = html;
 }
 
-let playerName = '';
-try { playerName = localStorage.getItem(NAME_KEY) || ''; } catch {}
-const nameInput = document.getElementById('playerNameInput');
-const homeNameInput = document.getElementById('homeNameInput');
-nameInput.value = playerName;
-homeNameInput.value = playerName;
-
-function syncPlayerName(val) {
-  playerName = (val || '').trim();
-  nameInput.value = playerName;
-  homeNameInput.value = playerName;
-  try { localStorage.setItem(NAME_KEY, playerName); } catch {}
-}
-
-function getActivePlayerLabel() {
-  return playerName || 'Thar_Champion';
-}
-
-function setViewedLeaderboardTrack(tId) {
-  viewedLbTournamentId = tId;
-  const tObj = TOURNAMENTS.find(item => item.id === tId) || TOURNAMENTS[0];
-  const list = (perTrackLb[tId] || []).slice(0, 4);
-
-  document.getElementById('homeLbTitle').textContent = `🏅 लीडरबोर्ड — ${tObj.name.toUpperCase()}`;
-  document.getElementById('hudLbTitle').textContent = `🏅 LB: ${tObj.shortLabel.toUpperCase()}`;
-
-  document.querySelectorAll('#homeLbTrackPills button').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.tid === tId);
-  });
-
-  document.getElementById('lbList').innerHTML = list
-    .map((row, idx) => `<div class="lb-item"><span>#${idx + 1} ${row.name}</span><span class="pts">${row.pts}</span></div>`)
-    .join('');
-
-  document.getElementById('homeLbList').innerHTML = list
-    .map((row, idx) => `<div class="home-lb-row"><span><span class="rank">#${idx + 1}</span>${row.name}</span><span class="sc">${row.pts} PTS</span></div>`)
-    .join('');
-}
-
-function recordScoreForTournament(tId, pts) {
+function pushScore(id, pts){
   if (pts <= 0) return;
-  const key = perTrackLb[tId] ? tId : 't1';
-  perTrackLb[key].push({ name: getActivePlayerLabel(), pts: Math.round(pts) });
-  perTrackLb[key].sort((a, b) => b.pts - a.pts);
-  perTrackLb[key] = perTrackLb[key].slice(0, 4);
-  try { localStorage.setItem(PER_TOURN_LB_KEY, JSON.stringify(perTrackLb)); } catch {}
-  setViewedLeaderboardTrack(key);
+  lbData[id] = [...(lbData[id]||[]), { name: pName||'Thar_Champ', pts: Math.round(pts) }]
+    .sort((a,b)=>b.pts-a.pts).slice(0,4);
+  localStorage.setItem(K_LB, JSON.stringify(lbData));
+  setLbView(id);
 }
 
-const homeLbTrackPills = document.getElementById('homeLbTrackPills');
-TOURNAMENTS.forEach((t, idx) => {
-  const b = document.createElement('button');
-  b.className = 'lb-pill-btn' + (idx === 0 ? ' active' : '');
-  b.dataset.tid = t.id;
-  b.textContent = t.shortLabel;
-  b.onclick = () => setViewedLeaderboardTrack(t.id);
-  homeLbTrackPills.appendChild(b);
-});
+const toastEl = document.getElementById('toast');
+let toastTimer;
+function toast(msg, col='#facc15'){
+  toastEl.textContent = msg; toastEl.style.borderColor = col; toastEl.style.opacity = '1';
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>toastEl.style.opacity='0', 1400);
+}
 
-document.getElementById('hudLbCycleBtn').onclick = () => {
-  const currIdx = TOURNAMENTS.findIndex(item => item.id === viewedLbTournamentId);
-  const nextT = TOURNAMENTS[(currIdx + 1) % TOURNAMENTS.length];
-  setViewedLeaderboardTrack(nextT.id);
-};
-
-document.getElementById('saveNameBtn').onclick = () => {
-  syncPlayerName(nameInput.value);
-  showToast(`NAME SAVED: ${getActivePlayerLabel()}`, '#38bdf8');
-};
-nameInput.addEventListener('change', () => syncPlayerName(nameInput.value));
-homeNameInput.addEventListener('change', () => syncPlayerName(homeNameInput.value));
-[nameInput, homeNameInput].forEach(inp => inp.addEventListener('keydown', e => e.stopPropagation()));
-setViewedLeaderboardTrack('t1');
-
-// ==========================================
-// 1. BOOSTED WEB AUDIO ENGINE + 6 MUSIC TRACKS
-// ==========================================
-const MUSIC_TRACKS = [
-  {
-    name: 'M1: Highway Bass',
-    tempoMs: 170,
-    bass: [55, 55, 65.41, 73.42, 55, 55, 82.41, 73.42],
-    lead: [220, 261.63, 329.63, 293.66, 392.0, 329.63, 261.63, 293.66]
-  },
-  {
-    name: 'M2: Turbo Drift',
-    tempoMs: 145,
-    bass: [73.42, 73.42, 87.31, 98.0, 73.42, 65.41, 87.31, 98.0],
-    lead: [293.66, 349.23, 440.0, 392.0, 523.25, 440.0, 392.0, 349.23]
-  },
-  {
-    name: 'M3: Jungle Beat',
-    tempoMs: 185,
-    bass: [49.0, 49.0, 58.27, 73.42, 49.0, 65.41, 73.42, 58.27],
-    lead: [196.0, 246.94, 293.66, 369.99, 392.0, 329.63, 293.66, 246.94]
-  },
-  {
-    name: 'M4: Pahar Anthem',
-    tempoMs: 165,
-    bass: [65.41, 65.41, 77.78, 98.0, 87.31, 77.78, 65.41, 58.27],
-    lead: [261.63, 311.13, 392.0, 523.25, 466.16, 392.0, 349.23, 311.13]
-  },
-  {
-    name: 'M5: 596 Hyper',
-    tempoMs: 135,
-    bass: [82.41, 82.41, 98.0, 110.0, 82.41, 73.42, 98.0, 123.47],
-    lead: [329.63, 392.0, 493.88, 587.33, 659.25, 587.33, 493.88, 392.0]
-  },
-  {
-    name: 'M6: Midnight Pulse',
-    tempoMs: 160,
-    bass: [55.0, 73.42, 55.0, 82.41, 65.41, 87.31, 73.42, 98.0],
-    lead: [220.0, 293.66, 329.63, 440.0, 392.0, 329.63, 293.66, 220.0]
-  }
+// Audio Engine (Engine, Horn, Citi, Siren, 7 Music Tracks, Mute)
+const TRACKS = [
+  { b:[55,55,65.4,73.4,55,55,82.4,73.4], l:[220,261.6,329.6,293.7,392,329.6,261.6,293.7], ms:170 },
+  { b:[73.4,73.4,87.3,98,73.4,65.4,87.3,98], l:[293.7,349.2,440,392,523.3,440,392,349.2], ms:145 },
+  { b:[49,49,58.3,73.4,49,65.4,73.4,58.3], l:[196,246.9,293.7,370,392,329.6,293.7,246.9], ms:185 },
+  { b:[65.4,65.4,77.8,98,87.3,77.8,65.4,58.3], l:[261.6,311.1,392,523.3,466.2,392,349.2,311.1], ms:165 },
+  { b:[82.4,82.4,98,110,82.4,73.4,98,123.5], l:[329.6,392,493.9,587.3,659.3,587.3,493.9,392], ms:135 },
+  { b:[55,73.4,55,82.4,65.4,87.3,73.4,98], l:[220,293.7,329.6,440,392,329.6,293.7,220], ms:160 },
+  { b:[61.7,61.7,73.4,82.4,92.5,82.4,73.4,61.7], l:[246.9,329.6,370,493.9,440,370,329.6,246.9], ms:150 }
 ];
-
-class SoundEngine {
-  constructor() {
-    this.ctx = null;
-    this.masterGain = null;
-    this.volumeScale = 1.5;
-    this.engineOsc = null;
-    this.engineGain = null;
-    this.musicOn = false;
-    this.trackIdx = 0;
-    this.sirenOn = false;
-    this.step = 0;
-    this.sirenPhase = 0;
-    this.musicTimer = null;
-    this.sirenTimer = null;
-    this.hornOsc1 = null;
-    this.hornOsc2 = null;
-    this.hornGain = null;
-    this.citiOsc = null;
-    this.citiGain = null;
-    this.citiActive = false;
+class AudioSys {
+  constructor(){ this.ctx=null; this.vol=1.65; this.muted=false; this.mus=false; this.tIdx=0; this.srn=false; this.step=0; this.sPh=0; this.citi=false; this.mTmr=null; this.sTmr=null; }
+  init(){
+    if (this.ctx) { if (this.ctx.state==='suspended') this.ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    this.ctx = new AC();
+    this.mg = this.ctx.createGain(); this.mg.gain.value = this.muted?0:this.vol; this.mg.connect(this.ctx.destination);
+    this.eOsc = this.ctx.createOscillator(); this.eGain = this.ctx.createGain();
+    this.eOsc.type='sawtooth'; this.eOsc.frequency.value=50; this.eGain.gain.value=.08;
+    this.eOsc.connect(this.eGain); this.eGain.connect(this.mg); this.eOsc.start();
+    this.h1 = this.ctx.createOscillator(); this.h2 = this.ctx.createOscillator(); this.hG = this.ctx.createGain();
+    this.h1.type='sawtooth'; this.h2.type='square'; this.h1.frequency.value=410; this.h2.frequency.value=515; this.hG.gain.value=0;
+    this.h1.connect(this.hG); this.h2.connect(this.hG); this.hG.connect(this.mg); this.h1.start(); this.h2.start();
+    this.cOsc = this.ctx.createOscillator(); this.cG = this.ctx.createGain();
+    this.cOsc.type='sine'; this.cOsc.frequency.value=2850; this.cG.gain.value=0;
+    this.cOsc.connect(this.cG); this.cG.connect(this.mg); this.cOsc.start();
   }
-
-  init() {
-    if (this.ctx) return;
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    this.ctx = new AudioCtx();
-
-    this.masterGain = this.ctx.createGain();
-    this.masterGain.gain.value = this.volumeScale;
-    this.masterGain.connect(this.ctx.destination);
-
-    this.engineOsc = this.ctx.createOscillator();
-    this.engineGain = this.ctx.createGain();
-    const filter = this.ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.value = 340;
-
-    this.engineOsc.type = 'sawtooth';
-    this.engineOsc.frequency.value = 48;
-    this.engineGain.gain.value = 0.08;
-
-    this.engineOsc.connect(filter);
-    filter.connect(this.engineGain);
-    this.engineGain.connect(this.masterGain);
-    this.engineOsc.start();
-
-    this.hornOsc1 = this.ctx.createOscillator();
-    this.hornOsc2 = this.ctx.createOscillator();
-    this.hornGain = this.ctx.createGain();
-    this.hornOsc1.type = 'sawtooth';
-    this.hornOsc2.type = 'square';
-    this.hornOsc1.frequency.value = 390;
-    this.hornOsc2.frequency.value = 490;
-    this.hornGain.gain.value = 0;
-    this.hornOsc1.connect(this.hornGain);
-    this.hornOsc2.connect(this.hornGain);
-    this.hornGain.connect(this.masterGain);
-    this.hornOsc1.start();
-    this.hornOsc2.start();
-
-    this.citiOsc = this.ctx.createOscillator();
-    this.citiGain = this.ctx.createGain();
-    this.citiOsc.type = 'sine';
-    this.citiOsc.frequency.value = 2850;
-    this.citiGain.gain.value = 0;
-    this.citiOsc.connect(this.citiGain);
-    this.citiGain.connect(this.masterGain);
-    this.citiOsc.start();
+  setVol(p){ this.vol=p/100; if(this.muted&&p>40){this.muted=false;this.updMute();} if(this.mg)this.mg.gain.setTargetAtTime(this.muted?0:this.vol,this.ctx.currentTime,.03); }
+  toggleMute(){ this.init(); this.muted=!this.muted; if(this.mg)this.mg.gain.setTargetAtTime(this.muted?0:this.vol,this.ctx.currentTime,.03); this.updMute(); }
+  updMute(){ const b=document.getElementById('muteBtn'); b.textContent=this.muted?'🔇 MUTE':'🔊 AWAAJ'; b.classList.toggle('on',this.muted); }
+  horn(on){ this.init(); this.hG.gain.setTargetAtTime(on?.25:0,this.ctx.currentTime,.02); }
+  setCiti(on){ this.init(); this.citi=on; this.cG.gain.setTargetAtTime(on?.24:0,this.ctx.currentTime,.015); }
+  tickCiti(){ if(this.ctx&&this.citi) this.cOsc.frequency.setValueAtTime(2780+Math.sin(performance.now()*.09)*240,this.ctx.currentTime); }
+  siren(){
+    this.init(); this.srn=!this.srn; document.getElementById('sirenBtn').classList.toggle('on',this.srn);
+    if(this.srn && !this.sTmr) this.sTmr=setInterval(()=>{
+      if(!this.srn||!this.ctx||this.muted)return;
+      const now=this.ctx.currentTime, o=this.ctx.createOscillator(), g=this.ctx.createGain(), hi=this.sPh++%2===0;
+      o.frequency.setValueAtTime(hi?620:880,now); o.frequency.linearRampToValueAtTime(hi?880:620,now+.24);
+      g.gain.setValueAtTime(.17,now); g.gain.exponentialRampToValueAtTime(.001,now+.25);
+      o.connect(g); g.connect(this.mg); o.start(now); o.stop(now+.26);
+    },250);
   }
-
-  setVolumeScale(pct) {
-    this.volumeScale = pct / 100;
-    if (this.masterGain && this.ctx) {
-      this.masterGain.gain.setTargetAtTime(this.volumeScale, this.ctx.currentTime, 0.03);
-    }
-  }
-
-  playGearShift() {
-    if (!this.ctx) return;
-    const now = this.ctx.currentTime;
-    const osc = this.ctx.createOscillator();
-    const g = this.ctx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(175, now);
-    osc.frequency.exponentialRampToValueAtTime(95, now + 0.08);
-    g.gain.setValueAtTime(0.12, now);
-    g.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-    osc.connect(g);
-    g.connect(this.masterGain);
-    osc.start(now);
-    osc.stop(now + 0.095);
-  }
-
-  setHorn(active) {
-    this.init();
-    if (this.ctx.state === 'suspended') this.ctx.resume();
-    this.hornGain.gain.setTargetAtTime(active ? 0.22 : 0, this.ctx.currentTime, 0.02);
-  }
-
-  setCiti(active) {
-    this.init();
-    if (this.ctx.state === 'suspended') this.ctx.resume();
-    this.citiActive = active;
-    this.citiGain.gain.setTargetAtTime(active ? 0.22 : 0, this.ctx.currentTime, 0.015);
-  }
-
-  updateCitiModulation() {
-    if (!this.ctx || !this.citiActive || !this.citiOsc) return;
-    const trill = 2780 + Math.sin(performance.now() * 0.09) * 240;
-    this.citiOsc.frequency.setValueAtTime(trill, this.ctx.currentTime);
-  }
-
-  toggleSiren() {
-    this.init();
-    if (this.ctx.state === 'suspended') this.ctx.resume();
-    this.sirenOn = !this.sirenOn;
-    document.getElementById('btnSiren').classList.toggle('siren-on', this.sirenOn);
-
-    if (this.sirenOn && !this.sirenTimer) {
-      this.sirenTimer = setInterval(() => {
-        if (!this.sirenOn || !this.ctx) return;
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const g = this.ctx.createGain();
-        osc.type = 'sine';
-        const high = this.sirenPhase % 2 === 0;
-        osc.frequency.setValueAtTime(high ? 620 : 880, now);
-        osc.frequency.linearRampToValueAtTime(high ? 880 : 620, now + 0.24);
-        g.gain.setValueAtTime(0.16, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-        osc.connect(g);
-        g.connect(this.masterGain);
-        osc.start(now);
-        osc.stop(now + 0.26);
-        this.sirenPhase++;
-      }, 250);
-    }
-  }
-
-  playPotholeThud() {
-    this.init();
-    if (this.ctx.state === 'suspended') this.ctx.resume();
-    const now = this.ctx.currentTime;
-    const osc = this.ctx.createOscillator();
-    const g = this.ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(135, now);
-    osc.frequency.exponentialRampToValueAtTime(38, now + 0.18);
-    g.gain.setValueAtTime(0.32, now);
-    g.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
-    osc.connect(g);
-    g.connect(this.masterGain);
-    osc.start(now);
-    osc.stop(now + 0.2);
-  }
-
-  updateEngine(speed, nitro, blown, gearNum) {
-    if (!this.ctx || !this.engineOsc) return;
-    if (blown) {
-      this.engineGain.gain.setTargetAtTime(0.01, this.ctx.currentTime, 0.1);
-      return;
-    }
-    const absSpd = Math.abs(speed);
-    const gearMod = (gearNum || 1) * 10;
-    const baseFreq = 46 + (absSpd / 340) * 135 + gearMod + (nitro ? 36 : 0);
-    this.engineOsc.frequency.setTargetAtTime(baseFreq, this.ctx.currentTime, 0.06);
-    this.engineGain.gain.setTargetAtTime(0.06 + (absSpd / 380) * 0.11, this.ctx.currentTime, 0.08);
-  }
-
-  playCrash(severity = 1) {
-    this.init();
-    if (this.ctx.state === 'suspended') this.ctx.resume();
-    const dur = 0.28 + severity * 0.22;
-    const bufferSize = this.ctx.sampleRate * dur;
-    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < bufferSize; i++) {
-      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.11));
-    }
-    const noise = this.ctx.createBufferSource();
-    noise.buffer = buffer;
-
-    const filter = this.ctx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.value = 340;
-
-    const gain = this.ctx.createGain();
-    gain.gain.value = Math.min(0.75, 0.32 + severity * 0.35);
-
-    noise.connect(filter);
-    filter.connect(gain);
-    gain.connect(this.masterGain);
-    noise.start();
-  }
-
-  playServiceChime() {
-    this.init();
-    if (this.ctx.state === 'suspended') this.ctx.resume();
-    [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
-      const osc = this.ctx.createOscillator();
-      const g = this.ctx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.value = freq;
-      g.gain.setValueAtTime(0.16, this.ctx.currentTime + idx * 0.07);
-      g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + idx * 0.07 + 0.22);
-      osc.connect(g);
-      g.connect(this.masterGain);
-      osc.start(this.ctx.currentTime + idx * 0.07);
-      osc.stop(this.ctx.currentTime + idx * 0.07 + 0.24);
+  tone(freqs,dur=.15){
+    this.init(); if(this.muted)return;
+    freqs.forEach((f,i)=>{
+      const now=this.ctx.currentTime+i*.06, o=this.ctx.createOscillator(), g=this.ctx.createGain();
+      o.type='triangle'; o.frequency.value=f; g.gain.setValueAtTime(.16,now); g.gain.exponentialRampToValueAtTime(.001,now+dur);
+      o.connect(g); g.connect(this.mg); o.start(now); o.stop(now+dur+.01);
     });
   }
-
-  restartMusicLoop() {
-    if (this.musicTimer) {
-      clearInterval(this.musicTimer);
-      this.musicTimer = null;
-    }
-    if (!this.musicOn || !this.ctx) return;
-
-    const track = MUSIC_TRACKS[this.trackIdx] || MUSIC_TRACKS[0];
-    this.musicTimer = setInterval(() => {
-      if (!this.musicOn || !this.ctx) return;
-      const now = this.ctx.currentTime;
-      const idx = this.step % track.bass.length;
-
-      const bOsc = this.ctx.createOscillator();
-      const bGain = this.ctx.createGain();
-      bOsc.type = 'sawtooth';
-      bOsc.frequency.value = track.bass[idx];
-      bGain.gain.setValueAtTime(0.13, now);
-      bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-      bOsc.connect(bGain);
-      bGain.connect(this.masterGain);
-      bOsc.start(now);
-      bOsc.stop(now + 0.19);
-
-      if (this.step % 2 === 0) {
-        const lOsc = this.ctx.createOscillator();
-        const lGain = this.ctx.createGain();
-        lOsc.type = 'square';
-        lOsc.frequency.value = track.lead[(this.step / 2) % track.lead.length];
-        lGain.gain.setValueAtTime(0.065, now);
-        lGain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
-        lOsc.connect(lGain);
-        lGain.connect(this.masterGain);
-        lOsc.start(now);
-        lOsc.stop(now + 0.27);
+  crash(){ this.tone([110,72,52],.22); }
+  chime(){ this.tone([523.3,659.3,784,1046.5],.18); }
+  coin(amt){ this.tone(amt>=10000?[880,1174.7,1568]:[784,1046.5],.14); }
+  eng(spd,nos,blown,g){
+    if(!this.ctx)return;
+    if(blown||this.muted){this.eGain.gain.setTargetAtTime(.005,this.ctx.currentTime,.1);return;}
+    this.eOsc.frequency.setTargetAtTime(46+(Math.abs(spd)/340)*140+(g||1)*10+(nos?40:0),this.ctx.currentTime,.06);
+  }
+  loopMus(){
+    clearInterval(this.mTmr); this.mTmr=null;
+    if(!this.mus||!this.ctx)return;
+    const tr=TRACKS[this.tIdx];
+    this.mTmr=setInterval(()=>{
+      if(!this.mus||!this.ctx||this.muted)return;
+      const now=this.ctx.currentTime, i=this.step%tr.b.length;
+      const bo=this.ctx.createOscillator(), bg=this.ctx.createGain();
+      bo.type='sawtooth'; bo.frequency.value=tr.b[i]; bg.gain.setValueAtTime(.13,now); bg.gain.exponentialRampToValueAtTime(.001,now+.18);
+      bo.connect(bg); bg.connect(this.mg); bo.start(now); bo.stop(now+.19);
+      if(this.step%2===0){
+        const lo=this.ctx.createOscillator(), lg=this.ctx.createGain();
+        lo.type='square'; lo.frequency.value=tr.l[(this.step/2)%tr.l.length]; lg.gain.setValueAtTime(.07,now); lg.gain.exponentialRampToValueAtTime(.001,now+.25);
+        lo.connect(lg); lg.connect(this.mg); lo.start(now); lo.stop(now+.26);
       }
       this.step++;
-    }, track.tempoMs);
+    },tr.ms);
   }
-
-  updateMusicLabel() {
-    const mBtn = document.getElementById('musicBtn');
-    mBtn.textContent = `M${this.trackIdx + 1}: ${this.musicOn ? 'ON' : 'OFF'}`;
-    document.querySelectorAll('#musicTrackRow button').forEach((b, i) => {
-      b.classList.toggle('active-track', i === this.trackIdx);
-    });
-  }
-
-  setTrack(idx) {
-    this.init();
-    if (this.ctx.state === 'suspended') this.ctx.resume();
-    this.trackIdx = idx % MUSIC_TRACKS.length;
-    this.step = 0;
-    this.musicOn = true;
-    this.restartMusicLoop();
-    this.updateMusicLabel();
-    showToast(`🎵 ${MUSIC_TRACKS[this.trackIdx].name}`, '#facc15');
-  }
-
-  toggleMusic() {
-    this.init();
-    if (this.ctx.state === 'suspended') this.ctx.resume();
-    this.musicOn = !this.musicOn;
-    this.restartMusicLoop();
-    this.updateMusicLabel();
+  setTrack(i){ this.init(); this.tIdx=i; this.step=0; this.mus=true; this.loopMus(); this.updMus(); toast(`🎵 M${i+1} ON`); }
+  toggleMus(){ this.init(); this.mus=!this.mus; this.loopMus(); this.updMus(); }
+  updMus(){
+    document.getElementById('musToggleBtn').textContent=`M${this.tIdx+1}: ${this.mus?'ON':'OFF'}`;
+    document.querySelectorAll('.trk-b').forEach((b,i)=>b.classList.toggle('act',i===this.tIdx));
   }
 }
-const sfx = new SoundEngine();
+const sfx = new AudioSys();
 
-const musicTrackRow = document.getElementById('musicTrackRow');
-MUSIC_TRACKS.forEach((_, idx) => {
-  const b = document.createElement('button');
-  b.textContent = `M${idx + 1}`;
-  b.title = MUSIC_TRACKS[idx].name;
-  if (idx === 0) b.classList.add('active-track');
-  b.onclick = () => sfx.setTrack(idx);
-  musicTrackRow.appendChild(b);
-});
-
-const volSlider = document.getElementById('volSlider');
-volSlider.oninput = () => {
-  document.getElementById('volLbl').textContent = `${volSlider.value}%`;
-  sfx.init();
-  sfx.setVolumeScale(+volSlider.value);
-};
-
-// ==========================================
-// 2. THREE.JS SCENE & DYNAMIC TRACK THEMES
-// ==========================================
+// 3D Scene + Real Petrol Pump + Side Coin Lane
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x87ceeb);
-scene.fog = new THREE.FogExp2(0x87ceeb, 0.0032);
-
-const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 650);
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+scene.fog = new THREE.FogExp2(0x87ceeb, .0032);
+const camera = new THREE.PerspectiveCamera(68, innerWidth/innerHeight, .1, 650);
+const renderer = new THREE.WebGLRenderer({ antialias:true });
+renderer.setSize(innerWidth, innerHeight); renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff,0x334155,1.2));
+const dLight = new THREE.DirectionalLight(0xffffff,1.6); dLight.position.set(45,85,30); scene.add(dLight);
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0x334155, 1.2));
-const dirLight = new THREE.DirectionalLight(0xffffff, 1.6);
-dirLight.position.set(45, 85, 30);
-scene.add(dirLight);
+const ROAD_W = 22;
+const roadMat = new THREE.MeshStandardMaterial({ color:0x1e293b, roughness:.85 });
+const road = new THREE.Mesh(new THREE.PlaneGeometry(ROAD_W,1400), roadMat); road.rotation.x=-Math.PI/2; scene.add(road);
+const gndMat = new THREE.MeshStandardMaterial({ color:0x15803d, roughness:1 });
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(950,1400), gndMat); ground.rotation.x=-Math.PI/2; ground.position.y=-.05; scene.add(ground);
 
-const ROAD_WIDTH = 22;
-const roadMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85 });
-const road = new THREE.Mesh(new THREE.PlaneGeometry(ROAD_WIDTH, 1400), roadMat);
-road.rotation.x = -Math.PI / 2;
-scene.add(road);
+const coinLaneStrip = new THREE.Mesh(new THREE.BoxGeometry(2.6,.04,1400), new THREE.MeshBasicMaterial({color:0xfacc15,transparent:true,opacity:.16}));
+coinLaneStrip.position.set(7.6,.02,-450); scene.add(coinLaneStrip);
 
-const groundMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 1 });
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(950, 1400), groundMat);
-ground.rotation.x = -Math.PI / 2;
-ground.position.y = -0.05;
-scene.add(ground);
-
-const laneMarkers = [];
-const lineGeo = new THREE.BoxGeometry(0.28, 0.05, 4.5);
-const lineMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
-for (let z = -650; z < 150; z += 14) {
-  [-3.6, 3.6].forEach(x => {
-    const m = new THREE.Mesh(lineGeo, lineMat);
-    m.position.set(x, 0.03, z);
-    scene.add(m);
-    laneMarkers.push(m);
-  });
-}
-
-[-ROAD_WIDTH / 2 - 0.35, ROAD_WIDTH / 2 + 0.35].forEach(x => {
-  const rail = new THREE.Mesh(
-    new THREE.BoxGeometry(0.45, 0.9, 1400),
-    new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.6, roughness: 0.3 })
-  );
-  rail.position.set(x, 0.45, -450);
-  scene.add(rail);
+const markers = [];
+for (let z=-650; z<150; z+=14) [-3.6,3.6].forEach(x=>{
+  const m=new THREE.Mesh(new THREE.BoxGeometry(.28,.05,4.5), new THREE.MeshBasicMaterial({color:0xf8fafc}));
+  m.position.set(x,.03,z); scene.add(m); markers.push(m);
+});
+[-ROAD_W/2-.35, ROAD_W/2+.35].forEach(x=>{
+  const r=new THREE.Mesh(new THREE.BoxGeometry(.45,.9,1400), new THREE.MeshStandardMaterial({color:0x94a3b8,metalness:.6,roughness:.3}));
+  r.position.set(x,.45,-450); scene.add(r);
 });
 
-const sceneryGroup = new THREE.Group();
-scene.add(sceneryGroup);
-let sceneryItems = [];
-
-function clearScenery() {
-  while (sceneryGroup.children.length) sceneryGroup.remove(sceneryGroup.children[0]);
-  sceneryItems = [];
-}
-
-function buildTrackScenery(theme) {
-  clearScenery();
-  const wallColors = [0xfef08a, 0xfdba74, 0xfca5a5, 0x93c5fd, 0xf8fafc, 0xc4b5fd];
-  const roofColors = [0xdc2626, 0x1d4ed8, 0x059669, 0x9a3412, 0x475569];
-  const dukanaSignColors = [0xfacc15, 0x38bdf8, 0xf43f5e, 0x4ade80, 0xfb923c];
-
-  for (let i = 0; i < 22; i++) {
-    const z = -660 + i * 34;
-    [-1, 1].forEach((sideSign, sIdx) => {
-      const item = new THREE.Group();
-      const idx = i + sIdx * 4;
-
-      if (theme === 'jungle') {
-        const trunk = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.45, 0.65, 3.6, 8),
-          new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.9 })
-        );
-        trunk.position.y = 1.8;
-        const foliage = new THREE.Mesh(
-          new THREE.ConeGeometry(2.8, 6.2, 8),
-          new THREE.MeshStandardMaterial({ color: idx % 2 === 0 ? 0x15803d : 0x166534, roughness: 0.8 })
-        );
-        foliage.position.y = 5.8;
-        item.add(trunk, foliage);
-        item.position.set(sideSign * (15 + (idx % 3) * 3.5), 0, z + sIdx * 14);
-      } else if (theme === 'lake') {
-        const shore = new THREE.Mesh(
-          new THREE.BoxGeometry(10, 0.2, 26),
-          new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.2, metalness: 0.3 })
-        );
-        shore.position.y = 0.04;
-        const rock = new THREE.Mesh(
-          new THREE.DodecahedronGeometry(1.5 + (idx % 2) * 0.7, 0),
-          new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.8 })
-        );
-        rock.position.set(sideSign * 1.5, 0.8, 0);
-        item.add(shore, rock);
-        item.position.set(sideSign * 18.5, 0, z + sIdx * 15);
-      } else if (theme === 'pahar') {
-        const peakH = 12 + (idx % 4) * 5.5;
-        const peak = new THREE.Mesh(
-          new THREE.ConeGeometry(8.5 + (idx % 3) * 2.2, peakH, 6),
-          new THREE.MeshStandardMaterial({ color: idx % 3 === 0 ? 0x78716c : 0x57534e, roughness: 0.9 })
-        );
-        peak.position.y = peakH / 2 - 0.5;
-        item.add(peak);
-        item.position.set(sideSign * (18.5 + (idx % 2) * 4), 0, z + sIdx * 16);
-      } else {
-        const isDukana = (sideSign === -1 && i % 3 === 1) || (sideSign === 1 && i % 3 === 0);
-        const w = 6.4, h = isDukana ? 4.3 : 4.8 + (idx % 2) * 1.4, d = 7.0;
-        const walls = new THREE.Mesh(
-          new THREE.BoxGeometry(w, h, d),
-          new THREE.MeshStandardMaterial({ color: isDukana ? 0xe2e8f0 : wallColors[idx % wallColors.length], roughness: 0.7 })
-        );
-        walls.position.y = h / 2;
-        const roof = new THREE.Mesh(
-          new THREE.BoxGeometry(w + 0.5, 0.45, d + 0.5),
-          new THREE.MeshStandardMaterial({ color: roofColors[idx % roofColors.length], roughness: 0.6 })
-        );
-        roof.position.y = h + 0.22;
-        item.add(walls, roof);
-
-        const roadFacingX = -sideSign * (w / 2 + 0.08);
-        if (isDukana) {
-          const sign = new THREE.Mesh(
-            new THREE.BoxGeometry(0.2, 0.95, 5.2),
-            new THREE.MeshBasicMaterial({ color: dukanaSignColors[idx % dukanaSignColors.length] })
-          );
-          sign.position.set(roadFacingX, h - 0.55, 0);
-          const shutter = new THREE.Mesh(
-            new THREE.BoxGeometry(0.16, 2.5, 4.8),
-            new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.5, roughness: 0.4 })
-          );
-          shutter.position.set(roadFacingX, 1.25, 0);
-          item.add(sign, shutter);
-        } else {
-          const door = new THREE.Mesh(
-            new THREE.BoxGeometry(0.14, 2.1, 1.15),
-            new THREE.MeshStandardMaterial({ color: 0x451a03 })
-          );
-          door.position.set(roadFacingX, 1.05, 0);
-          item.add(door);
-        }
-        item.position.set(sideSign * 15.2, 0, z + sIdx * 17);
-      }
-
-      sceneryGroup.add(item);
-      sceneryItems.push(item);
-    });
-  }
-}
-
-buildTrackScenery('highway');
-
-const petrolStations = [];
-for (let i = 0; i < 2; i++) {
-  const pGroup = new THREE.Group();
-  const pad = new THREE.Mesh(
-    new THREE.BoxGeometry(4.8, 0.08, 15),
-    new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.75 })
-  );
-  pad.position.set(0, 0.04, 0);
-  const canopy = new THREE.Mesh(
-    new THREE.BoxGeometry(5.2, 0.55, 7.5),
-    new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.4 })
-  );
-  canopy.position.set(0, 4.4, 0);
-  pGroup.add(pad, canopy);
-  [-2.2, 2.2].forEach(px => {
-    const pillar = new THREE.Mesh(
-      new THREE.BoxGeometry(0.35, 4.4, 0.35),
-      new THREE.MeshStandardMaterial({ color: 0xdc2626 })
-    );
-    pillar.position.set(px, 2.2, 0);
-    pGroup.add(pillar);
-  });
-  pGroup.position.set(i === 0 ? 5.2 : -5.2, 0, -210 - i * 360);
-  pGroup.userData = { refuelCooldown: 0 };
-  scene.add(pGroup);
-  petrolStations.push(pGroup);
-}
-
-const potholes = [];
-for (let i = 0; i < 7; i++) {
-  const hole = new THREE.Mesh(
-    new THREE.CylinderGeometry(1.35, 1.35, 0.06, 16),
-    new THREE.MeshBasicMaterial({ color: 0x05070c })
-  );
-  hole.position.set((Math.floor(Math.random() * 3) - 1) * 5.2, 0.03, -120 - i * 95);
-  hole.userData = { hitCooldown: 0 };
-  scene.add(hole);
-  potholes.push(hole);
-}
-
-const serviceZones = [];
-for (let i = 0; i < 2; i++) {
-  const pad = new THREE.Mesh(
-    new THREE.BoxGeometry(4.6, 0.08, 14),
-    new THREE.MeshBasicMaterial({ color: 0x22c55e, transparent: true, opacity: 0.72 })
-  );
-  pad.position.set((i === 0 ? -5.2 : 5.2), 0.04, -290 - i * 320);
-  scene.add(pad);
-  serviceZones.push(pad);
-}
-
-const ramps = [];
-for (let i = 0; i < 3; i++) {
-  const ramp = new THREE.Mesh(
-    new THREE.BoxGeometry(3.6, 0.5, 6),
-    new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.5 })
-  );
-  ramp.rotation.x = 0.22;
-  ramp.position.set((i - 1) * 5.2, 0.15, -190 - i * 220);
-  scene.add(ramp);
-  ramps.push(ramp);
-}
-
-// ==========================================
-// 3. CARS & TRAFFIC
-// ==========================================
-const CAR_SPECS = [
-  { id: 'thar', name: 'Thar 4x4', bw: 2.25, bh: 0.92, bl: 4.5, cw: 1.98, ch: 0.76, cl: 2.35, wheelR: 0.54, speed: 310, grip: 80, susp: 85, hpMult: 1.45 },
-  { id: 'gt', name: 'Hyper GT', bw: 2.15, bh: 0.62, bl: 4.6, cw: 1.7, ch: 0.5, cl: 2.0, wheelR: 0.4, speed: 380, grip: 82, susp: 45, hpMult: 0.9 },
-  { id: 'v8', name: 'Muscle V8', bw: 2.2, bh: 0.78, bl: 4.8, cw: 1.8, ch: 0.58, cl: 2.1, wheelR: 0.44, speed: 350, grip: 65, susp: 55, hpMult: 1.15 }
-];
-
-const PAINT_COLORS = [0x111827, 0xef4444, 0xd97706, 0x2563eb, 0x16a34a, 0xf8fafc, 0x7c3aed];
-let currentCarIdx = 0;
-let currentPaint = 0x111827;
-
-const carGroup = new THREE.Group();
-scene.add(carGroup);
-
-let bodyGeo, cabinGeo, bodyMat;
-let parts = null;
-let wheels = [];
-let flames = [];
-let reverseLights = [];
-let sirenRedLight, sirenBlueLight;
-const flyingDebris = [];
-
-function buildCarModel(carIdx, paintHex) {
-  while (carGroup.children.length) carGroup.remove(carGroup.children[0]);
-  wheels = [];
-  flames = [];
-  reverseLights = [];
-
-  const s = CAR_SPECS[carIdx];
-  bodyGeo = new THREE.BoxGeometry(s.bw, s.bh, s.bl, 8, 4, 14);
-  bodyMat = new THREE.MeshStandardMaterial({ color: paintHex, metalness: 0.5, roughness: 0.3 });
-  const bodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
-  bodyMesh.position.y = s.wheelR + s.bh / 2;
-  carGroup.add(bodyMesh);
-
-  const isThar = s.id === 'thar';
-  cabinGeo = new THREE.BoxGeometry(s.cw, s.ch, s.cl, 6, 3, 6);
-  const cabinMesh = new THREE.Mesh(
-    cabinGeo,
-    new THREE.MeshStandardMaterial({
-      color: isThar ? 0x1e293b : 0x0f172a,
-      metalness: isThar ? 0.35 : 0.85,
-      roughness: isThar ? 0.65 : 0.12
-    })
-  );
-  const cabinY = s.wheelR + s.bh + s.ch / 2 - 0.02;
-  cabinMesh.position.set(0, cabinY, isThar ? 0.35 : -0.1);
-  carGroup.add(cabinMesh);
-
-  if (isThar) {
-    const grille = new THREE.Mesh(
-      new THREE.BoxGeometry(s.bw * 0.68, s.bh * 0.58, 0.14),
-      new THREE.MeshStandardMaterial({ color: 0x090d16, metalness: 0.7, roughness: 0.3 })
-    );
-    grille.position.set(0, s.wheelR + s.bh * 0.52, -s.bl / 2 - 0.05);
-    carGroup.add(grille);
-
-    const spare = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.42, 0.42, 0.24, 16),
-      new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.85 })
-    );
-    spare.rotation.x = Math.PI / 2;
-    spare.position.set(0, s.wheelR + s.bh * 0.85, s.bl / 2 + 0.12);
-    carGroup.add(spare);
-  }
-
-  const roofTopY = s.wheelR + s.bh + s.ch + 0.08;
-  sirenRedLight = new THREE.Mesh(
-    new THREE.BoxGeometry(0.55, 0.22, 0.32),
-    new THREE.MeshBasicMaterial({ color: 0xff1e1e })
-  );
-  sirenRedLight.position.set(-0.34, roofTopY, 0.1);
-
-  sirenBlueLight = new THREE.Mesh(
-    new THREE.BoxGeometry(0.55, 0.22, 0.32),
-    new THREE.MeshBasicMaterial({ color: 0x1e90ff })
-  );
-  sirenBlueLight.position.set(0.34, roofTopY, 0.1);
-  carGroup.add(sirenRedLight, sirenBlueLight);
-
-  [-s.bw * 0.35, s.bw * 0.35].forEach(x => {
-    const hl = new THREE.Mesh(
-      new THREE.BoxGeometry(0.32, 0.2, 0.12),
-      new THREE.MeshBasicMaterial({ color: 0xfef08a })
-    );
-    hl.position.set(x, s.wheelR + s.bh * 0.58, -s.bl / 2 - 0.04);
-    carGroup.add(hl);
-
-    const rl = new THREE.Mesh(
-      new THREE.BoxGeometry(0.34, 0.18, 0.12),
-      new THREE.MeshBasicMaterial({ color: 0xef4444 })
-    );
-    rl.position.set(x, s.wheelR + s.bh * 0.55, s.bl / 2 + 0.04);
-    carGroup.add(rl);
-    reverseLights.push(rl);
-  });
-
-  const bumper = new THREE.Mesh(
-    new THREE.BoxGeometry(s.bw + 0.12, 0.34, 0.38),
-    new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.5, roughness: 0.45 })
-  );
-  bumper.position.set(0, s.wheelR + 0.14, -s.bl / 2 - 0.16);
-
-  const spoiler = new THREE.Mesh(
-    new THREE.BoxGeometry(s.bw * 0.94, 0.12, 0.42),
-    new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.6, roughness: 0.3 })
-  );
-  spoiler.position.set(0, s.wheelR + s.bh + (isThar ? s.ch + 0.06 : 0.28), s.bl / 2 - 0.25);
-
-  carGroup.add(bumper, spoiler);
-  parts = { bumper, spoiler, bumperDetached: false, spoilerDetached: false };
-
-  const wGeo = new THREE.CylinderGeometry(s.wheelR, s.wheelR, isThar ? 0.44 : 0.36, 18);
-  wGeo.rotateZ(Math.PI / 2);
-  const wMat = new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.85 });
-  const wx = s.bw / 2 + 0.06;
-  const wz = s.bl * 0.33;
-  [[-wx, s.wheelR, -wz], [wx, s.wheelR, -wz], [-wx, s.wheelR, wz], [wx, s.wheelR, wz]].forEach(pos => {
-    const w = new THREE.Mesh(wGeo, wMat);
-    w.position.set(...pos);
-    carGroup.add(w);
-    wheels.push(w);
-  });
-
-  const fMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-  [-0.55, 0.55].forEach(x => {
-    const f = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.95, 10), fMat);
-    f.rotation.x = Math.PI / 2;
-    f.position.set(x, s.wheelR + 0.15, s.bl / 2 + 0.4);
-    f.visible = false;
-    carGroup.add(f);
-    flames.push(f);
-  });
-}
-
-const traffic = [];
-const trafficColors = [0x3b82f6, 0xeab308, 0xa855f7, 0x10b981, 0xf97316, 0xe2e8f0];
-for (let i = 0; i < 20; i++) {
-  const tCar = new THREE.Mesh(
-    new THREE.BoxGeometry(2.05, 1.18, 4.3),
-    new THREE.MeshStandardMaterial({ color: trafficColors[i % trafficColors.length], metalness: 0.4, roughness: 0.35 })
-  );
-  tCar.position.set((Math.floor(Math.random() * 3) - 1) * 5.2, 0.6, -75 - i * 38);
-  tCar.userData = { speed: 75 + Math.random() * 60, nearMissed: false };
-  scene.add(tCar);
-  traffic.push(tCar);
-}
-
-const particles = [];
-const partGeo = new THREE.SphereGeometry(0.2, 6, 6);
-function spawnParticle(pos, color, vel) {
-  const p = new THREE.Mesh(partGeo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.92 }));
-  p.position.copy(pos);
-  p.userData = { vel, life: 0.65 };
-  scene.add(p);
-  particles.push(p);
-}
-
-// ==========================================
-// 4. GAME STATE & TOURNAMENT LAUNCHER
-// ==========================================
-const state = {
-  activeTournament: TOURNAMENTS[0],
-  speed: 0,
-  gear: 0,
-  fuel: 100,
-  distanceKm: 0,
-  score: 0,
-  hp: 100,
-  engineBlown: false,
-  nitro: 100,
-  carX: 0,
-  carY: 0,
-  velY: 0,
-  vx: 0,
-  cameraMode: 0,
-  shake: 0,
-  weatherIndex: 0,
-  finished: false,
-  serviceCooldown: 0,
-  holdLeft: false,
-  holdRight: false,
-  holdGas: false,
-  holdRev: false,
-  holdNitro: false,
-  timerLeft: 0,
-  tuning: { maxSpeed: 310, grip: 0.8, suspension: 0.85, nitroMult: 1.5 }
-};
-
-function computeGear(spd) {
-  if (spd < -2) return -1;
-  if (spd <= 2) return 0;
-  if (spd < 50) return 1;
-  if (spd < 95) return 2;
-  if (spd < 145) return 3;
-  if (spd < 200) return 4;
-  if (spd < 260) return 5;
-  return 6;
-}
-
-function showToast(msg, borderCol = '#facc15') {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.style.borderColor = borderCol;
-  t.style.opacity = '1';
-  clearTimeout(t._timer);
-  t._timer = setTimeout(() => { t.style.opacity = '0'; }, 1400);
-}
-
-function refillPetrolAction() {
-  state.fuel = 100;
-  state.score += 150;
-  sfx.playServiceChime();
-  showToast('⛽ PETROL PUMP FULL (100%)! +150 PTS', '#fde047');
-}
-
-function applyTournamentTheme(t) {
-  state.activeTournament = t;
-  groundMat.color.setHex(t.groundColor);
-  roadMat.color.setHex(t.roadColor);
-  scene.background.setHex(t.skyColor);
-  scene.fog.color.setHex(t.skyColor);
-  scene.fog.density = t.fogDensity;
-  buildTrackScenery(t.propTheme);
-
-  traffic.forEach((car, idx) => {
-    car.visible = idx < t.trafficCount;
-    car.position.z = -75 - idx * 40;
-    car.userData.nearMissed = false;
-  });
-
-  document.getElementById('activeModeName').textContent = `${t.badge}: ${t.name}`;
-  document.getElementById('modeTimerTag').textContent = t.hasTimer ? `${t.timerSec}s` : 'FREE';
-  setViewedLeaderboardTrack(t.id);
-}
-
-function launchTournament(tIdx) {
-  syncPlayerName(homeNameInput.value);
-  sfx.init();
-  if (sfx.ctx && sfx.ctx.state === 'suspended') sfx.ctx.resume();
-
-  const t = TOURNAMENTS[tIdx] || TOURNAMENTS[0];
-  applyTournamentTheme(t);
-
-  state.speed = 0;
-  state.gear = 0;
-  state.distanceKm = 0;
-  state.score = 0;
-  state.carX = 0;
-  state.carY = 0;
-  state.velY = 0;
-  state.vx = 0;
-  state.finished = false;
-  state.timerLeft = t.hasTimer ? t.timerSec : 0;
-  fullServiceCar(true);
-
-  document.getElementById('banner').style.display = 'none';
-  document.getElementById('homepage').style.display = 'none';
-  sfx.playServiceChime();
-  showToast(`🏁 ${t.name} START!`, '#4ade80');
-}
-
-const tournGrid = document.getElementById('tournamentGrid');
-TOURNAMENTS.forEach((t, idx) => {
-  const card = document.createElement('button');
-  card.className = 'style-card';
-  card.innerHTML = `
-    <div class="style-avatar" style="background:${t.grad}">${t.icon}</div>
-    <div class="style-info">
-      <div class="style-meta">
-        <span class="style-tag">${t.badge} • ${t.scoreMult}X</span>
-        <span class="style-stars" id="stars_${t.id}">${renderStarsString(tournamentStars[t.id] || 0)}</span>
-      </div>
-      <div class="style-title">${t.name}</div>
-      <div class="style-sub">${t.desc}</div>
-    </div>
-    <div class="style-go">PLAY ▶</div>
-  `;
-  card.onclick = () => launchTournament(idx);
-  tournGrid.appendChild(card);
+const COIN_TIERS = [{amt:1000,col:0xfacc15,sc:1},{amt:2000,col:0x38bdf8,sc:1.2},{amt:10000,col:0xf43f5e,sc:1.45}];
+const cGeo = new THREE.CylinderGeometry(.75,.75,.22,18); cGeo.rotateZ(Math.PI/2);
+const coins = Array.from({length:14},(_,i)=>{
+  const m=new THREE.Mesh(cGeo, new THREE.MeshStandardMaterial({color:0xfacc15,metalness:.75,roughness:.2}));
+  m.position.set(7.6,1.15,-65-i*48); m.userData={tier:i%6===5?2:i%2===1?1:0, got:false};
+  const t=COIN_TIERS[m.userData.tier]; m.material.color.setHex(t.col); m.scale.setScalar(t.sc);
+  scene.add(m); return m;
 });
 
-renderHomepageProgress();
-
-document.querySelectorAll('.car-pick-btn').forEach(btn => {
-  btn.onclick = () => {
-    document.querySelectorAll('.car-pick-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    selectCar(+btn.dataset.car);
-  };
-});
-
-document.getElementById('openHomeBtn').onclick = () => {
-  homeNameInput.value = getActivePlayerLabel();
-  setViewedLeaderboardTrack(state.activeTournament.id);
-  renderHomepageProgress();
-  document.getElementById('homepage').style.display = 'flex';
-};
-document.getElementById('bannerHomeBtn').onclick = () => {
-  setViewedLeaderboardTrack(state.activeTournament.id);
-  renderHomepageProgress();
-  document.getElementById('banner').style.display = 'none';
-  document.getElementById('homepage').style.display = 'flex';
-};
-
-function deformCarMesh(impactSide, severity) {
-  const impactPoint = new THREE.Vector3(impactSide * 1.0, 0.1, -2.1);
-  [bodyGeo, cabinGeo].forEach(geo => {
-    const pos = geo.attributes.position;
-    for (let i = 0; i < pos.count; i++) {
-      const vx = pos.getX(i), vy = pos.getY(i), vz = pos.getZ(i);
-      const dist = Math.hypot(vx - impactPoint.x, vy - impactPoint.y, vz - impactPoint.z);
-      if (dist < 2.2) {
-        const factor = (1 - dist / 2.2) * severity * 0.44;
-        pos.setXYZ(
-          i,
-          vx - Math.sign(vx || impactSide) * factor * 0.65,
-          vy + (Math.random() - 0.4) * factor * 0.5,
-          vz + factor * 1.2
-        );
-      }
-    }
-    pos.needsUpdate = true;
-    geo.computeVertexNormals();
+// Real Petrol Pump Stations
+const pumps = [0,1].map(i=>{
+  const g=new THREE.Group(), lx=i===0?-6.5:-2.5;
+  const pad=new THREE.Mesh(new THREE.BoxGeometry(4.4,.08,18), new THREE.MeshBasicMaterial({color:0xfacc15,transparent:true,opacity:.45}));
+  pad.position.set(lx,.04,0); g.add(pad);
+  const isl=new THREE.Mesh(new THREE.BoxGeometry(3.2,.25,9.5), new THREE.MeshStandardMaterial({color:0x334155}));
+  isl.position.set(-15.6,.125,0); g.add(isl);
+  [-2.2,2.2].forEach(pz=>{
+    const disp=new THREE.Mesh(new THREE.BoxGeometry(1.1,2.1,.9), new THREE.MeshStandardMaterial({color:0xef4444})); disp.position.set(-15.6,1.25,pz);
+    const scr=new THREE.Mesh(new THREE.BoxGeometry(.7,.38,.95), new THREE.MeshBasicMaterial({color:0x4ade80})); scr.position.set(-15.6,1.75,pz);
+    g.add(disp,scr);
   });
-
-  if (state.hp < 70 && !parts.bumperDetached) {
-    parts.bumperDetached = true;
-    carGroup.remove(parts.bumper);
-    parts.bumper.position.set(state.carX, 0.7, -2.3);
-    scene.add(parts.bumper);
-    flyingDebris.push({ mesh: parts.bumper, vy: 6.5, vx: (Math.random() - 0.5) * 6, vz: -8, rot: 7 });
-  }
-  if (state.hp < 40 && !parts.spoilerDetached) {
-    parts.spoilerDetached = true;
-    carGroup.remove(parts.spoiler);
-    parts.spoiler.position.set(state.carX, 1.4, 2.0);
-    scene.add(parts.spoiler);
-    flyingDebris.push({ mesh: parts.spoiler, vy: 8.5, vx: (Math.random() - 0.5) * 8, vz: 6, rot: 10 });
-  }
-}
-
-function fullServiceCar(silent = false) {
-  state.hp = 100;
-  state.fuel = 100;
-  state.engineBlown = false;
-  state.nitro = 100;
-  if (parts?.bumperDetached) scene.remove(parts.bumper);
-  if (parts?.spoilerDetached) scene.remove(parts.spoiler);
-  buildCarModel(currentCarIdx, currentPaint);
-  if (!silent) {
-    sfx.playServiceChime();
-    showToast('FULL SERVICE & PETROL 100% COMPLETE!', '#4ade80');
-  }
-}
-
-function bindHoldButton(el, flagKey) {
-  const down = e => {
-    e.preventDefault();
-    sfx.init();
-    if (sfx.ctx && sfx.ctx.state === 'suspended') sfx.ctx.resume();
-    state[flagKey] = true;
-    el.classList.add('pressed');
-  };
-  const up = e => {
-    e.preventDefault();
-    state[flagKey] = false;
-    el.classList.remove('pressed');
-  };
-  el.addEventListener('pointerdown', down);
-  el.addEventListener('pointerup', up);
-  el.addEventListener('pointerleave', up);
-  el.addEventListener('pointercancel', up);
-  el.addEventListener('touchstart', down, { passive: false });
-  el.addEventListener('touchend', up, { passive: false });
-  el.addEventListener('touchcancel', up, { passive: false });
-}
-
-bindHoldButton(document.getElementById('btnLeft'), 'holdLeft');
-bindHoldButton(document.getElementById('btnRev'), 'holdRev');
-bindHoldButton(document.getElementById('btnGas'), 'holdGas');
-bindHoldButton(document.getElementById('btnNitro'), 'holdNitro');
-bindHoldButton(document.getElementById('btnRight'), 'holdRight');
-
-document.getElementById('btnPetrolPump').onclick = refillPetrolAction;
-document.getElementById('petrolGarageBtn').onclick = refillPetrolAction;
-
-const hornBtn = document.getElementById('btnHorn');
-const hornDown = e => { e.preventDefault(); hornBtn.classList.add('pressed'); sfx.setHorn(true); };
-const hornUp = e => { e.preventDefault(); hornBtn.classList.remove('pressed'); sfx.setHorn(false); };
-hornBtn.addEventListener('pointerdown', hornDown);
-hornBtn.addEventListener('pointerup', hornUp);
-hornBtn.addEventListener('pointerleave', hornUp);
-hornBtn.addEventListener('pointercancel', hornUp);
-hornBtn.addEventListener('touchstart', hornDown, { passive: false });
-hornBtn.addEventListener('touchend', hornUp, { passive: false });
-
-const citiBtn = document.getElementById('btnCiti');
-const citiDown = e => { e.preventDefault(); citiBtn.classList.add('pressed'); sfx.setCiti(true); };
-const citiUp = e => { e.preventDefault(); citiBtn.classList.remove('pressed'); sfx.setCiti(false); };
-citiBtn.addEventListener('pointerdown', citiDown);
-citiBtn.addEventListener('pointerup', citiUp);
-citiBtn.addEventListener('pointerleave', citiUp);
-citiBtn.addEventListener('pointercancel', citiUp);
-citiBtn.addEventListener('touchstart', citiDown, { passive: false });
-citiBtn.addEventListener('touchend', citiUp, { passive: false });
-
-document.getElementById('btnSiren').onclick = () => sfx.toggleSiren();
-
-const tSpeed = document.getElementById('tSpeed');
-const tGrip = document.getElementById('tGrip');
-const tSusp = document.getElementById('tSusp');
-const tNos = document.getElementById('tNos');
-
-function selectCar(idx) {
-  currentCarIdx = idx;
-  [0, 1, 2].forEach(i => document.getElementById(`car${i}`).classList.toggle('active', i === idx));
-  document.querySelectorAll('.car-pick-btn').forEach(b => b.classList.toggle('active', +b.dataset.car === idx));
-  const spec = CAR_SPECS[idx];
-  tSpeed.value = spec.speed;
-  tGrip.value = spec.grip;
-  tSusp.value = spec.susp;
-  state.tuning.maxSpeed = spec.speed;
-  state.tuning.grip = spec.grip / 100;
-  state.tuning.suspension = spec.susp / 100;
-  document.getElementById('tSpeedLbl').textContent = `${spec.speed} KM/H`;
-  document.getElementById('tGripLbl').textContent = `${spec.grip}%`;
-  document.getElementById('tSuspLbl').textContent = `${spec.susp}%`;
-  fullServiceCar(true);
-}
-
-[0, 1, 2].forEach(i => {
-  document.getElementById(`car${i}`).onclick = () => selectCar(i);
+  const can=new THREE.Mesh(new THREE.BoxGeometry(6.8,.75,11.2), new THREE.MeshStandardMaterial({color:0xeab308})); can.position.set(-15.6,5.35,0);
+  const sgn=new THREE.Mesh(new THREE.BoxGeometry(.25,1.15,7.6), new THREE.MeshBasicMaterial({color:0x22c55e})); sgn.position.set(-12.35,5.35,0);
+  g.add(can,sgn); g.position.set(0,0,-210-i*360); g.userData={lx, bon:false};
+  scene.add(g); return g;
 });
 
-const swatchBox = document.getElementById('colorSwatches');
-const homePaintRow = document.getElementById('homePaintRow');
-PAINT_COLORS.forEach((hex, idx) => {
-  const hexStr = '#' + hex.toString(16).padStart(6, '0');
-  const d = document.createElement('div');
-  d.className = 'swatch';
-  d.style.background = hexStr;
-  d.onclick = () => {
-    currentPaint = hex;
-    if (bodyMat) bodyMat.color.setHex(hex);
-  };
-  swatchBox.appendChild(d);
-
-  const hd = document.createElement('div');
-  hd.className = 'paint-dot' + (idx === 0 ? ' selected' : '');
-  hd.style.background = hexStr;
-  hd.onclick = () => {
-    document.querySelectorAll('.paint-dot').forEach(el => el.classList.remove('selected'));
-    hd.classList.add('selected');
-    currentPaint = hex;
-    if (bodyMat) bodyMat.color.setHex(hex);
-  };
-  homePaintRow.appendChild(hd);
-});
-
-tSpeed.oninput = () => { state.tuning.maxSpeed = +tSpeed.value; document.getElementById('tSpeedLbl').textContent = `${tSpeed.value} KM/H`; };
-tGrip.oninput = () => { state.tuning.grip = +tGrip.value / 100; document.getElementById('tGripLbl').textContent = `${tGrip.value}%`; };
-tSusp.oninput = () => { state.tuning.suspension = +tSusp.value / 100; document.getElementById('tSuspLbl').textContent = `${tSusp.value}%`; };
-tNos.oninput = () => { state.tuning.nitroMult = +tNos.value / 100; document.getElementById('tNosLbl').textContent = `${state.tuning.nitroMult.toFixed(2)}x`; };
-
-const weathers = [
-  { name: 'DAY', sky: 0x87ceeb, fog: 0.0032, gripMult: 1.0 },
-  { name: 'NIGHT', sky: 0x060913, fog: 0.0062, gripMult: 0.92 },
-  { name: 'RAIN', sky: 0x1e293b, fog: 0.0085, gripMult: 0.68 }
-];
-function toggleWeather() {
-  state.weatherIndex = (state.weatherIndex + 1) % weathers.length;
-  const w = weathers[state.weatherIndex];
-  scene.background.setHex(w.sky);
-  scene.fog.color.setHex(w.sky);
-  scene.fog.density = w.fog;
-  document.getElementById('weatherTag').textContent = w.name;
-}
-
-document.getElementById('serviceBtn').onclick = () => fullServiceCar(false);
-document.getElementById('musicBtn').onclick = () => sfx.toggleMusic();
-document.getElementById('weatherBtn').onclick = toggleWeather;
-document.getElementById('restartBtn').onclick = () => {
-  const idx = TOURNAMENTS.findIndex(item => item.id === state.activeTournament.id);
-  launchTournament(idx >= 0 ? idx : 0);
-};
-
-const keys = {};
-window.addEventListener('keydown', e => {
-  if (document.activeElement === nameInput || document.activeElement === homeNameInput) return;
-  sfx.init();
-  if (sfx.ctx && sfx.ctx.state === 'suspended') sfx.ctx.resume();
-  keys[e.code] = true;
-  if (e.code === 'KeyC') state.cameraMode = 1 - state.cameraMode;
-  if (e.code === 'KeyR') fullServiceCar(false);
-  if (e.code === 'KeyM') sfx.toggleMusic();
-  if (e.code === 'KeyN') toggleWeather();
-  if (e.code === 'KeyH') sfx.toggleSiren();
-});
-window.addEventListener('keyup', e => { keys[e.code] = false; });
-
-selectCar(0);
-
-// ==========================================
-// 5. MAIN LOOP
-// ==========================================
-const clock = new THREE.Clock();
-
-function animate() {
-  requestAnimationFrame(animate);
-  const dt = Math.min(clock.getDelta(), 0.05);
-  state.serviceCooldown = Math.max(0, state.serviceCooldown - dt);
-  sfx.updateCitiModulation();
-
-  const onHomepage = document.getElementById('homepage').style.display !== 'none';
-
-  if (!state.finished && !onHomepage) {
-    const tMode = state.activeTournament;
-    if (tMode.hasTimer) {
-      state.timerLeft = Math.max(0, state.timerLeft - dt);
-      document.getElementById('modeTimerTag').textContent = `${Math.ceil(state.timerLeft)}s`;
-      if (state.timerLeft <= 0) {
-        state.finished = true;
-        recordScoreForTournament(tMode.id, state.score);
-        const rewardMsg = awardTournamentProgress(tMode, state.score, false);
-        sfx.playServiceChime();
-        document.getElementById('bannerTitle').textContent = `${tMode.name} TIME UP!`;
-        document.getElementById('bannerText').textContent = `${getActivePlayerLabel()}, आपने ${state.distanceKm.toFixed(2)} KM तय किया और ${state.score} पॉइंट्स बनाए!`;
-        document.getElementById('bannerReward').textContent = rewardMsg;
-        document.getElementById('banner').style.display = 'flex';
-      }
-    }
-
-    const leftActive = state.holdLeft || keys['KeyA'] || keys['ArrowLeft'];
-    const rightActive = state.holdRight || keys['KeyD'] || keys['ArrowRight'];
-    const revActive = state.holdRev || keys['KeyS'] || keys['ArrowDown'];
-
-    const hasPetrol = state.fuel > 0.2;
-    const canDrive = !state.engineBlown && hasPetrol;
-
-    const accelPressed = canDrive && !revActive && (
-      leftActive || rightActive || state.holdGas || keys['KeyW'] || keys['ArrowUp']
-    );
-    const nitroActive = (state.holdNitro || keys['ShiftLeft'] || keys['ShiftRight']) && state.nitro > 2 && canDrive && !revActive;
-
-    const healthFactor = !canDrive ? 0 : (0.65 + 0.35 * (state.hp / 100));
-    const effectiveMaxSpeed = state.tuning.maxSpeed * healthFactor * (nitroActive ? state.tuning.nitroMult : 1);
-
-    if (revActive && canDrive) {
-      if (state.speed > 5) state.speed -= 210 * dt;
-      else state.speed = Math.max(-95, state.speed - 110 * dt);
-    } else if (accelPressed || nitroActive) {
-      state.speed += (nitroActive ? 190 : 135) * dt;
-      state.fuel = Math.max(0, state.fuel - (nitroActive ? 2.6 : 1.15) * dt);
-    } else if (!canDrive) {
-      state.speed = THREE.MathUtils.lerp(state.speed, 0, dt * 2.2);
+const scenGrp = new THREE.Group(); scene.add(scenGrp);
+let scenItems = [];
+function buildScen(th){
+  while(scenGrp.children.length) scenGrp.remove(scenGrp.children[0]);
+  scenItems=[];
+  for(let i=0;i<20;i++)[-1,1].forEach((s,si)=>{
+    const it=new THREE.Group(), z=-660+i*36+si*16;
+    if(th==='jng'){
+      const tr=new THREE.Mesh(new THREE.CylinderGeometry(.5,.65,3.5,8),new THREE.MeshStandardMaterial({color:0x451a03})); tr.position.y=1.75;
+      const fl=new THREE.Mesh(new THREE.ConeGeometry(2.7,6,8),new THREE.MeshStandardMaterial({color:0x15803d})); fl.position.y=5.6;
+      it.add(tr,fl); it.position.set(s*16,0,z);
+    } else if(th==='lak'){
+      const w=new THREE.Mesh(new THREE.BoxGeometry(10,.2,26),new THREE.MeshStandardMaterial({color:0x0ea5e9})); w.position.y=.04;
+      it.add(w); it.position.set(s*18.5,0,z);
+    } else if(th==='pah'){
+      const h=14+(i%4)*5;
+      const pk=new THREE.Mesh(new THREE.ConeGeometry(9,h,6),new THREE.MeshStandardMaterial({color:0x78716c})); pk.position.y=h/2-.5;
+      it.add(pk); it.position.set(s*19,0,z);
     } else {
-      if (state.speed > 0) state.speed = Math.max(0, state.speed - 48 * dt);
+      const b=new THREE.Mesh(new THREE.BoxGeometry(6.2,4.6,6.8),new THREE.MeshStandardMaterial({color:PAINTS[(i+si)%PAINTS.length]})); b.position.y=2.3;
+      const rf=new THREE.Mesh(new THREE.BoxGeometry(6.6,.4,7.2),new THREE.MeshStandardMaterial({color:0x1e293b})); rf.position.y=4.8;
+      it.add(b,rf); it.position.set(s*15.2,0,z);
+    }
+    scenGrp.add(it); scenItems.push(it);
+  });
+}
+buildScen('hwy');
+
+const holes = Array.from({length:6},(_,i)=>{
+  const h=new THREE.Mesh(new THREE.CylinderGeometry(1.3,1.3,.06,14),new THREE.MeshBasicMaterial({color:0x05070c}));
+  h.position.set([-6.5,-2.5,2.5][i%3],.03,-120-i*105); h.userData={cd:0}; scene.add(h); return h;
+});
+const svcPads = [0,1].map(i=>{
+  const p=new THREE.Mesh(new THREE.BoxGeometry(4.5,.08,14),new THREE.MeshBasicMaterial({color:0x22c55e,transparent:true,opacity:.7}));
+  p.position.set(i===0?-6.5:-2.5,.04,-290-i*320); scene.add(p); return p;
+});
+const ramps = [0,1,2].map(i=>{
+  const r=new THREE.Mesh(new THREE.BoxGeometry(3.6,.5,6),new THREE.MeshStandardMaterial({color:0xf59e0b}));
+  r.rotation.x=.22; r.position.set([-6.5,-2.5,2.5][i%3],.15,-190-i*220); scene.add(r); return r;
+});
+
+const carGrp = new THREE.Group(); scene.add(carGrp);
+let curCar=0, curPaint=CARS[0].paint, bodyMat, wheels=[], flames=[], sRed, sBlu;
+function buildCar(idx, pHex){
+  while(carGrp.children.length) carGrp.remove(carGrp.children[0]);
+  wheels=[]; flames=[];
+  const s=CARS[idx];
+  bodyMat=new THREE.MeshStandardMaterial({color:pHex,metalness:.5,roughness:.3});
+  const body=new THREE.Mesh(new THREE.BoxGeometry(s.bw,s.bh,s.bl),bodyMat); body.position.y=s.wr+s.bh/2;
+  const cab=new THREE.Mesh(new THREE.BoxGeometry(s.bw*.86,.72,2.2),new THREE.MeshStandardMaterial({color:0x0f172a,metalness:.7,roughness:.2}));
+  cab.position.set(0,s.wr+s.bh+.34,s.isThar?.3:-.1);
+  sRed=new THREE.Mesh(new THREE.BoxGeometry(.5,.2,.3),new THREE.MeshBasicMaterial({color:0xff1e1e})); sRed.position.set(-.32,s.wr+s.bh+.78,.1);
+  sBlu=new THREE.Mesh(new THREE.BoxGeometry(.5,.2,.3),new THREE.MeshBasicMaterial({color:0x1e90ff})); sBlu.position.set(.32,s.wr+s.bh+.78,.1);
+  carGrp.add(body,cab,sRed,sBlu);
+  const wGeo=new THREE.CylinderGeometry(s.wr,s.wr,.38,16); wGeo.rotateZ(Math.PI/2);
+  const wMat=new THREE.MeshStandardMaterial({color:0x090d16,roughness:.85});
+  [[-s.bw/2-.05,s.wr,-1.5],[s.bw/2+.05,s.wr,-1.5],[-s.bw/2-.05,s.wr,1.5],[s.bw/2+.05,s.wr,1.5]].forEach(p=>{
+    const w=new THREE.Mesh(wGeo,wMat); w.position.set(...p); carGrp.add(w); wheels.push(w);
+  });
+  [-.5, .5].forEach(x=>{
+    const f=new THREE.Mesh(new THREE.ConeGeometry(.15,.9,8),new THREE.MeshBasicMaterial({color:0x38bdf8}));
+    f.rotation.x=Math.PI/2; f.position.set(x,s.wr+.15,s.bl/2+.35); f.visible=false; carGrp.add(f); flames.push(f);
+  });
+}
+
+const traffic = Array.from({length:20},(_,i)=>{
+  const m=new THREE.Mesh(new THREE.BoxGeometry(2.05,1.18,4.3),new THREE.MeshStandardMaterial({color:PAINTS[i%PAINTS.length]}));
+  m.position.set([-6.5,-2.5,2.5][i%3],.6,-75-i*40); m.userData={spd:75+Math.random()*60, nm:false};
+  scene.add(m); return m;
+});
+
+// State & Controls
+const st = {
+  t: TOURNAMENTS[0], spd:0, fuel:100, pumping:false, dist:0, runCoin:0, score:0, hp:100, blown:false,
+  nos:100, cx:0, cy:0, vy:0, vx:0, cam:0, sh:0, wx:0, done:false, sCd:0, tLeft:0,
+  L:false, R:false, G:false, RV:false, N:false,
+  tun:{ max:285, grip:.62, sus:.45, nos:1.5 }
+};
+
+function refillPump(){
+  st.fuel=100; st.pumping=false; document.getElementById('pumpBar').style.display='none';
+  st.score+=150; sfx.chime(); toast('⛽ REAL PETROL PUMP FULL (100%)! +150','#fde047');
+}
+function serviceCar(silent=false){
+  st.hp=100; st.fuel=100; st.pumping=false; st.blown=false; st.nos=100;
+  document.getElementById('pumpBar').style.display='none';
+  buildCar(curCar, curPaint);
+  if(!silent){ sfx.chime(); toast('FULL SERVICE & PETROL 100%!','#4ade80'); }
+}
+
+function awardAndRecord(t, won){
+  pushScore(t.id, st.score);
+  let eStar = won ? 3 : st.score>=1500 ? 2 : st.score>=300 ? 1 : 0;
+  let winBonus = 0;
+  if (won) {
+    winBonus = 2000;
+    wallet += winBonus; st.runCoin += winBonus; saveWallet();
+  }
+  stars[t.id] = Math.max(stars[t.id]||0, eStar);
+  localStorage.setItem(K_STR, JSON.stringify(stars));
+  const bMap = {t1:'b1',t2:'b2',t4:'b3',t5:'b4',t6:'b5'};
+  if (eStar>=1 && bMap[t.id] && !badges.includes(bMap[t.id])) badges.push(bMap[t.id]);
+  if (totalStars()>=10 && !badges.includes('b6')) badges.push('b6');
+  localStorage.setItem(K_BDG, JSON.stringify(badges));
+  renderMeta();
+  return `${winBonus?'🪙 +2000 Game Jeetne Ka Coin! • ':''}⭐ ${'★'.repeat(eStar)}${'☆'.repeat(3-eStar)} • 🏅 ${badges.length}/6 Badges`;
+}
+
+function startTourn(idx){
+  pName = document.getElementById('homeName').value.trim();
+  localStorage.setItem(K_NM, pName);
+  sfx.init();
+  const t = TOURNAMENTS[idx]||TOURNAMENTS[0];
+  st.t=t; st.spd=0; st.dist=0; st.runCoin=0; st.score=0; st.cx=0; st.cy=0; st.vy=0; st.vx=0;
+  st.done=false; st.tLeft=t.sec||0;
+  gndMat.color.setHex(t.gnd); roadMat.color.setHex(t.road); scene.background.setHex(t.sky); scene.fog.color.setHex(t.sky); scene.fog.density=t.fog;
+  buildScen(t.theme);
+  coins.forEach((c,i)=>{ c.position.set(7.6,1.15,-65-i*48); c.userData.got=false; c.visible=true; });
+  pumps.forEach((p,i)=>{ p.position.set(0,0,-210-i*360); p.userData.bon=false; });
+  traffic.forEach((m,i)=>{ m.visible=i<t.traf; m.position.z=-75-i*40; m.userData.nm=false; });
+  serviceCar(true);
+  document.getElementById('hudMode').textContent = `${t.short}: ${t.name}`;
+  document.getElementById('hudTimer').textContent = t.sec ? `${t.sec}s` : 'FREE';
+  setLbView(t.id);
+  document.getElementById('banner').style.display='none';
+  document.getElementById('homepage').style.display='none';
+  sfx.chime(); toast(`🏁 ${t.name} START!`,'#4ade80');
+}
+
+// UI Population
+const tGrid = document.getElementById('tournGrid');
+TOURNAMENTS.forEach((t,i)=>{
+  const b=document.createElement('button'); b.className='t-card';
+  b.innerHTML=`<div class="t-icon" style="background:${t.grad}">${t.icon}</div><div style="flex:1"><div class="t-name">${t.name}</div><div class="t-desc">${t.desc}</div><div class="t-meta"><span>${t.mult}X</span><span id="st_${t.id}">☆☆☆</span></div></div>`;
+  b.onclick=()=>startTourn(i); tGrid.appendChild(b);
+});
+
+const hSel=document.getElementById('homeCarSel'), gSel=document.getElementById('garCarSel'), qGrid=document.getElementById('homeCarQuick');
+function carLabel(c,i){ return `#${c.num} ${c.name} (${c.speed}) — ${owned.includes(i)?'OWNED':'🔒 '+c.price}`; }
+function syncCars(){
+  const c=CARS[curCar], isOwn=owned.includes(curCar);
+  document.getElementById('homeCarInfo').textContent=`50 Cars (#${c.num} ${c.name} • ${isOwn?'OWNED':c.price+' Coins'})`;
+  hSel.value=String(curCar); gSel.value=String(curCar);
+  Array.from(hSel.options).forEach((o,i)=>o.textContent=carLabel(CARS[i],i));
+  Array.from(gSel.options).forEach((o,i)=>o.textContent=carLabel(CARS[i],i));
+  document.querySelectorAll('.c-mini').forEach(b=>{ const i=+b.dataset.i; b.classList.toggle('act',i===curCar); b.textContent=`#${CARS[i].num} ${owned.includes(i)?'✓':CARS[i].price}`; });
+}
+CARS.forEach((c,i)=>{
+  hSel.add(new Option('',String(i))); gSel.add(new Option('',String(i)));
+  const qb=document.createElement('button'); qb.className='c-mini'; qb.dataset.i=i; qb.onclick=()=>pickCar(i); qGrid.appendChild(qb);
+});
+function pickCar(i){
+  i=Math.max(0,Math.min(49,i)); const c=CARS[i];
+  if(!owned.includes(i)){
+    if(wallet>=c.price){ wallet-=c.price; saveWallet(); owned.push(i); saveOwned(); toast(`🎉 ${c.name} UNLOCKED!`,'#facc15'); }
+    else { syncCars(); toast(`🔒 ${c.price-wallet} aur Coins chahiye!`,'#f87171'); return; }
+  }
+  curCar=i; curPaint=c.paint; st.tun.max=c.speed; st.tun.grip=c.grip/100; st.tun.sus=c.susp/100;
+  spdSl.value=c.speed; grpSl.value=c.grip; susSl.value=c.susp;
+  spdLbl.textContent=`${c.speed} KM/H`; grpLbl.textContent=`${c.grip}%`; susLbl.textContent=`${c.susp}%`;
+  serviceCar(true); syncCars();
+}
+hSel.onchange=()=>pickCar(+hSel.value); gSel.onchange=()=>pickCar(+gSel.value);
+document.getElementById('prevCar').onclick=()=>pickCar((curCar+49)%50);
+document.getElementById('nextCar').onclick=()=>pickCar((curCar+1)%50);
+
+PAINTS.forEach((hex,i)=>{
+  const col='#'+hex.toString(16).padStart(6,'0');
+  const d1=document.createElement('div'); d1.className='p-dot'+(i===0?' sel':''); d1.style.background=col;
+  d1.onclick=()=>{ document.querySelectorAll('.p-dot').forEach(x=>x.classList.remove('sel')); d1.classList.add('sel'); curPaint=hex; if(bodyMat)bodyMat.color.setHex(hex); };
+  document.getElementById('homePaint').appendChild(d1);
+  const d2=document.createElement('div'); d2.className='p-dot'; d2.style.background=col; d2.style.width='18px'; d2.style.height='18px';
+  d2.onclick=()=>{ curPaint=hex; if(bodyMat)bodyMat.color.setHex(hex); };
+  document.getElementById('garPaint').appendChild(d2);
+});
+
+const lbPills=document.getElementById('homeLbPills'), trkBtns=document.getElementById('trackBtns');
+TOURNAMENTS.forEach((t,i)=>{
+  const p=document.createElement('button'); p.className='lb-pill'+(i===0?' act':''); p.dataset.id=t.id; p.textContent=t.short; p.onclick=()=>setLbView(t.id); lbPills.appendChild(p);
+  const tb=document.createElement('button'); tb.className='trk-b'+(i===0?' act':''); tb.textContent=`M${i+1}`; tb.onclick=()=>sfx.setTrack(i); trkBtns.appendChild(tb);
+});
+document.getElementById('hudLbNext').onclick=()=>setLbView(TOURNAMENTS[(TOURNAMENTS.findIndex(x=>x.id===lbViewId)+1)%7].id);
+document.getElementById('homeSaveName').onclick=()=>{ pName=document.getElementById('homeName').value.trim(); localStorage.setItem(K_NM,pName); toast('NAME SAVED!'); };
+document.getElementById('openHomeBtn').onclick=()=>{ renderMeta(); syncCars(); setLbView(st.t.id); document.getElementById('homepage').style.display='flex'; };
+document.getElementById('banHomeBtn').onclick=()=>{ document.getElementById('banner').style.display='none'; document.getElementById('openHomeBtn').click(); };
+document.getElementById('replayBtn').onclick=()=>startTourn(TOURNAMENTS.findIndex(x=>x.id===st.t.id));
+
+const volSl=document.getElementById('volSl'), spdSl=document.getElementById('spdSl'), grpSl=document.getElementById('grpSl'), susSl=document.getElementById('susSl'), nosSl=document.getElementById('nosSl');
+volSl.oninput=()=>{ volLbl.textContent=volSl.value+'%'; sfx.setVol(+volSl.value); };
+spdSl.oninput=()=>{ st.tun.max=+spdSl.value; spdLbl.textContent=spdSl.value+' KM/H'; };
+grpSl.oninput=()=>{ st.tun.grip=+grpSl.value/100; grpLbl.textContent=grpSl.value+'%'; };
+susSl.oninput=()=>{ st.tun.sus=+susSl.value/100; susLbl.textContent=susSl.value+'%'; };
+nosSl.oninput=()=>{ st.tun.nos=+nosSl.value/100; nosLbl.textContent=st.tun.nos.toFixed(2)+'x'; };
+
+const WX=[{n:'DAY',sky:0x87ceeb,f:.0032,g:1},{n:'NIGHT',sky:0x060913,f:.0062,g:.92},{n:'RAIN',sky:0x1e293b,f:.0085,g:.68}];
+document.getElementById('wxBtn').onclick=()=>{
+  st.wx=(st.wx+1)%3; const w=WX[st.wx];
+  scene.background.setHex(w.sky); scene.fog.color.setHex(w.sky); scene.fog.density=w.f; wxTag.textContent=w.n;
+};
+document.getElementById('svcBtn').onclick=()=>serviceCar(false);
+document.getElementById('garPumpBtn').onclick=refillPump;
+document.getElementById('botPumpBtn').onclick=refillPump;
+document.getElementById('muteBtn').onclick=()=>sfx.toggleMute();
+document.getElementById('musToggleBtn').onclick=()=>sfx.toggleMus();
+document.getElementById('sirenBtn').onclick=()=>sfx.siren();
+
+function holdBtn(id, k){
+  const el=document.getElementById(id);
+  const dn=e=>{ e.preventDefault(); sfx.init(); st[k]=true; el.classList.add('pr'); };
+  const up=e=>{ e.preventDefault(); st[k]=false; el.classList.remove('pr'); };
+  el.onpointerdown=dn; el.onpointerup=up; el.onpointerleave=up; el.onpointercancel=up;
+}
+holdBtn('bLeft','L'); holdBtn('bRight','R'); holdBtn('bGas','G'); holdBtn('bRev','RV'); holdBtn('bNos','N');
+
+const hb=document.getElementById('hornBtn'); hb.onpointerdown=e=>{e.preventDefault();sfx.horn(true);hb.classList.add('pr')}; hb.onpointerup=hb.onpointerleave=()=>{sfx.horn(false);hb.classList.remove('pr')};
+const cb=document.getElementById('citiBtn'); cb.onpointerdown=e=>{e.preventDefault();sfx.setCiti(true);cb.classList.add('pr')}; cb.onpointerup=cb.onpointerleave=()=>{sfx.setCiti(false);cb.classList.remove('pr')};
+
+const keys={};
+onkeydown=e=>{
+  if(document.activeElement===document.getElementById('homeName'))return;
+  sfx.init(); keys[e.code]=true;
+  if(e.code==='KeyC') st.cam=1-st.cam;
+  if(e.code==='KeyR') serviceCar(false);
+  if(e.code==='KeyM') sfx.toggleMus();
+  if(e.code==='KeyU') sfx.toggleMute();
+  if(e.code==='KeyN') document.getElementById('wxBtn').click();
+  if(e.code==='KeyH') sfx.siren();
+};
+onkeyup=e=>keys[e.code]=false;
+
+document.getElementById('homeName').value=pName;
+renderMeta(); syncCars(); setLbView('t1'); pickCar(0);
+
+// Loop
+const clk=new THREE.Clock();
+function anim(){
+  requestAnimationFrame(anim);
+  const dt=Math.min(clk.getDelta(),.05);
+  st.sCd=Math.max(0,st.sCd-dt);
+  sfx.tickCiti();
+  const inHome=document.getElementById('homepage').style.display!=='none';
+
+  if(!st.done && !inHome){
+    if(st.t.sec){
+      st.tLeft=Math.max(0,st.tLeft-dt);
+      document.getElementById('hudTimer').textContent=`${Math.ceil(st.tLeft)}s`;
+      if(st.tLeft<=0){
+        st.done=true;
+        document.getElementById('banTitle').textContent=`${st.t.name} TIME UP!`;
+        document.getElementById('banText').textContent=`${st.dist.toFixed(2)} KM • 🪙${st.runCoin} Coins • ⭐${st.score} Pts`;
+        document.getElementById('banRew').textContent=awardAndRecord(st.t,false);
+        document.getElementById('banner').style.display='flex';
+      }
+    }
+    const L=st.L||keys['KeyA']||keys['ArrowLeft'], R=st.R||keys['KeyD']||keys['ArrowRight'], RV=st.RV||keys['KeyS']||keys['ArrowDown'];
+    const ok=!st.blown && (st.fuel>.2 || st.pumping);
+    const gas=ok && !RV && (L||R||st.G||keys['KeyW']||keys['ArrowUp']);
+    const nos=(st.N||keys['ShiftLeft']||keys['ShiftRight']) && st.nos>2 && ok && !RV;
+    const maxS=st.tun.max*(ok?(.65+.35*(st.hp/100)):0)*(nos?st.tun.nos:1);
+
+    if(RV&&ok) st.spd=st.spd>5?st.spd-210*dt:Math.max(-95,st.spd-110*dt);
+    else if(gas||nos){ st.spd+=(nos?190:135)*dt; if(!st.pumping)st.fuel=Math.max(0,st.fuel-(nos?2.5:1.1)*dt); }
+    else if(!ok) st.spd=THREE.MathUtils.lerp(st.spd,0,dt*2.2);
+    else st.spd=st.spd>0?Math.max(0,st.spd-48*dt):Math.min(0,st.spd+55*dt);
+    st.spd=THREE.MathUtils.clamp(st.spd,-95,maxS);
+
+    if(nos){ st.nos=Math.max(0,st.nos-25*dt); flames.forEach(f=>f.visible=true); }
+    else { st.nos=Math.min(100,st.nos+11*dt); flames.forEach(f=>f.visible=false); }
+    const gNum=st.spd<-2?-1:st.spd<=2?0:Math.min(6,Math.ceil(st.spd/45));
+    sfx.eng(st.spd,nos,st.blown,gNum);
+
+    if(sfx.srn && sRed && sBlu){
+      const fl=Math.floor(performance.now()/110)%2===0;
+      sRed.material.color.setHex(fl?0xff1e1e:0x550000); sBlu.material.color.setHex(fl?0x001155:0x1e90ff);
+    }
+
+    const grp=st.tun.grip*WX[st.wx].g*st.t.grip;
+    const stDir=((R?1:0)-(L?1:0))*(st.spd<-2?-1:1);
+    st.vx=THREE.MathUtils.lerp(st.vx,stDir*(18+Math.abs(st.spd)*.036)*(.65+grp*.45),Math.min(1,dt*(5+grp*9)));
+    st.cx=THREE.MathUtils.clamp(st.cx+st.vx*dt,-ROAD_W/2+1.4,ROAD_W/2-1.4);
+
+    const wv=(st.spd/3.6)*dt;
+    markers.forEach(m=>{ m.position.z+=wv; if(m.position.z>60)m.position.z-=780; if(m.position.z<-720)m.position.z+=780; });
+    scenItems.forEach(it=>{ it.position.z+=wv; if(it.position.z>70)it.position.z-=720; if(it.position.z<-660)it.position.z+=720; });
+
+    coins.forEach(c=>{
+      c.position.z+=wv; c.rotation.y+=3*dt;
+      if(c.position.z>35){ c.position.z=-635-Math.random()*50; c.userData.got=false; c.visible=true; }
+      if(!c.userData.got && c.visible && Math.abs(c.position.z)<3.4 && Math.abs(st.cx-7.6)<2.3){
+        c.userData.got=true; c.visible=false;
+        const amt=COIN_TIERS[c.userData.tier].amt;
+        st.runCoin+=amt; wallet+=amt; st.score+=amt; saveWallet(); sfx.coin(amt); toast(`🪙 +${amt} COINS!`,amt>=10000?'#f43f5e':'#facc15');
+      }
+    });
+
+    let inPmp=false;
+    pumps.forEach(p=>{
+      p.position.z+=wv; if(p.position.z>40){p.position.z=-620;p.userData.bon=false;}
+      if(Math.abs(p.position.z)<9.5 && Math.abs(st.cx-p.userData.lx)<3.2 && st.fuel<99.9){
+        inPmp=true; st.fuel=Math.min(100,st.fuel+34*dt);
+        if(!p.userData.bon){p.userData.bon=true;st.score+=150;sfx.chime();}
+        if(st.fuel>=99.9){st.fuel=100;toast('⛽ PUMP SE TANK FULL!','#fde047');}
+      }
+    });
+    st.pumping=inPmp;
+    document.getElementById('pumpBar').style.display=inPmp?'block':'none';
+
+    holes.forEach(h=>{ h.position.z+=wv; h.userData.cd=Math.max(0,h.userData.cd-dt); if(h.position.z>35)h.position.z=-630;
+      if(h.userData.cd<=0 && Math.abs(h.position.z)<1.8 && Math.abs(st.cx-h.position.x)<1.8 && st.cy<.2){
+        h.userData.cd=1.2; st.vy=3.5; st.sh=.35; st.hp=Math.max(0,st.hp-5); sfx.crash(); toast('POTHOLE!','#fb923c');
+      }
+    });
+    svcPads.forEach(p=>{ p.position.z+=wv; if(p.position.z>35)p.position.z=-620;
+      if(Math.abs(p.position.z)<7 && Math.abs(st.cx-p.position.x)<2.6 && st.sCd<=0){st.sCd=3;serviceCar(false);}
+    });
+    ramps.forEach(r=>{ r.position.z+=wv; if(r.position.z>35)r.position.z=-600;
+      if(Math.abs(r.position.z)<2.6 && Math.abs(st.cx-r.position.x)<2.1 && st.cy<=.1 && st.spd>20) st.vy=6.5+(st.spd/75)*st.tun.sus;
+    });
+    if(st.cy>0||st.vy>0){ st.cy+=st.vy*dt; st.vy-=19.6*dt; if(st.cy<=0){st.cy=0;st.vy=0;} }
+
+    traffic.forEach(m=>{
+      if(!m.visible)return;
+      m.position.z+=((st.spd-m.userData.spd)/3.6)*dt;
+      if(m.position.z>40){m.position.z=-640-Math.random()*140;m.position.x=[-6.5,-2.5,2.5][Math.floor(Math.random()*3)];m.userData.nm=false;}
+      if(!m.userData.nm && m.position.z>1.5 && m.position.z<5 && Math.abs(st.cx-m.position.x)<3.1 && st.spd>150){
+        m.userData.nm=true; const p=Math.round(250*st.t.mult); st.score+=p; st.nos=Math.min(100,st.nos+12); toast(`NEAR MISS! +${p}`,'#38bdf8');
+      }
+      if(Math.abs(m.position.z)<3.9 && Math.abs(st.cx-m.position.x)<1.95 && st.cy<1.1){
+        st.hp=Math.max(0,st.hp-22/CARS[curCar].hpMult); st.spd*=.45; st.sh=.55; sfx.crash(); m.position.z=-660;
+      }
+    });
+    if(st.hp<=0 && !st.blown){ st.blown=true; sfx.crash(); toast('ENGINE CRASHED! PRESS R','#ef4444'); }
+
+    if(st.spd>0){ st.dist+=(st.spd/3600)*dt*18; st.score+=Math.round(st.spd*dt*.2*st.t.mult); }
+    if(st.dist>=100 && st.t.id!=='t3'){
+      st.dist=100; st.done=true;
+      document.getElementById('banTitle').textContent=`🏆 ${st.t.name} CHAMPION!`;
+      document.getElementById('banText').textContent=`🪙${st.runCoin} Coins • ⭐${st.score} Pts`;
+      document.getElementById('banRew').textContent=awardAndRecord(st.t,true);
+      document.getElementById('banner').style.display='flex';
+    }
+  }
+
+  carGrp.position.set(st.cx,st.cy,0); carGrp.rotation.z=-st.vx*.012; carGrp.rotation.y=-st.vx*.015;
+  wheels.forEach(w=>w.rotation.x-=(st.spd/12)*dt);
+  st.sh=Math.max(0,st.sh-dt*1.8);
+  const sx=(Math.random()-.5)*st.sh, sy=(Math.random()-.5)*st.sh;
+  if(st.cam===0){ camera.position.lerp(new THREE.Vector3(st.cx*.65+sx,3.85+st.cy+sy,8.2),.16); camera.lookAt(st.cx*.45,1.3+st.cy,-18); }
+  else { camera.position.set(st.cx+sx,1.85+st.cy+sy,-.4); camera.lookAt(st.cx,1.4+st.cy,-30); }
+
+  distVal.textContent=st.dist.toFixed(2); distBar.style.width=st.dist+'%';
+  spdVal.textContent=Math.round(Math.abs(st.spd));
+  gearTag.textContent=st.spd<-2?'[R]':st.spd<=2?'[N]':`[G${Math.min(6,Math.ceil(st.spd/45))}]`;
+  fuelVal.textContent=Math.round(st.fuel); fuelBar.style.width=st.fuel+'%';
+  runCoins.textContent=st.runCoin; scoreVal.textContent=st.score;
+  hpVal.textContent=Math.round(st.hp); hpBar.style.width=st.hp+'%';
+  engTag.textContent=st.blown?'[CRASHED - R]':st.pumping?'[PUMPING]':st.fuel<=.2?'[NO PETROL]':st.hp<50?'[DAMAGED]':'[OK]';
+  nosVal.textContent=Math.round(st.nos); nosBar.style.width=st.nos+'%';
+  renderer.render(scene,camera);
+}
+onresize=()=>{ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); };
+anim();
+</script>
+</body>
+</html>
