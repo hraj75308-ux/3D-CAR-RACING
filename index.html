@@ -3,55 +3,64 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>3D Thar 100 KM — Houses, Reverse, Citi, Siren & Tournament 596 GO</title>
+  <title>3D Thar 100 KM — Leaderboard, Dukana, Petrol Pump & Gears</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { overflow: hidden; background: #070b14; color: #fff; user-select: none; touch-action: none; }
 
     #hud {
-      position: fixed; top: 10px; left: 10px; display: flex; flex-direction: column; gap: 6px;
-      background: rgba(10, 15, 28, 0.85); backdrop-filter: blur(8px);
-      padding: 11px 14px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.14);
-      min-width: 242px; z-index: 10;
+      position: fixed; top: 10px; left: 10px; display: flex; flex-direction: column; gap: 5px;
+      background: rgba(10, 15, 28, 0.86); backdrop-filter: blur(8px);
+      padding: 10px 13px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.14);
+      min-width: 245px; z-index: 10;
     }
     .stat-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-    .label { font-size: 10.5px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.6px; }
-    .val { font-size: 17px; font-weight: 700; color: #38bdf8; }
-    .val.km { color: #4ade80; font-size: 19px; }
+    .label { font-size: 10px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.6px; }
+    .val { font-size: 16px; font-weight: 700; color: #38bdf8; }
+    .val.km { color: #4ade80; font-size: 18px; }
     .bar-bg { width: 100%; height: 6px; background: rgba(255,255,255,0.12); border-radius: 99px; overflow: hidden; }
     .bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #22c55e, #38bdf8); transition: width 0.12s; }
     .bar-fill.dmg { width: 100%; background: linear-gradient(90deg, #ef4444, #22c55e); }
+    .bar-fill.fuel { width: 100%; background: linear-gradient(90deg, #ef4444, #facc15, #22c55e); }
     .bar-fill.nos { width: 100%; background: linear-gradient(90deg, #f97316, #facc15); }
 
+    #leaderboard-box {
+      margin-top: 4px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.12);
+      font-size: 11px;
+    }
+    #leaderboard-box .lb-title { font-weight: 800; color: #facc15; margin-bottom: 3px; font-size: 10.5px; letter-spacing: 0.5px; }
+    .lb-item { display: flex; justify-content: space-between; color: #e2e8f0; padding: 1px 0; }
+    .lb-item span.pts { color: #4ade80; font-weight: 700; }
+
     #tourney-badge {
-      display: none; margin-top: 4px; padding: 6px 9px; border-radius: 8px;
+      display: none; margin-top: 3px; padding: 5px 8px; border-radius: 8px;
       background: rgba(234, 179, 8, 0.18); border: 1px solid #facc15;
-      font-size: 11.5px; font-weight: 700; color: #fef08a; justify-content: space-between;
+      font-size: 11px; font-weight: 700; color: #fef08a; justify-content: space-between;
     }
 
     #garage {
-      position: fixed; top: 10px; right: 10px; width: 252px;
+      position: fixed; top: 10px; right: 10px; width: 250px;
       background: rgba(10, 15, 28, 0.86); backdrop-filter: blur(8px);
-      padding: 11px 13px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.14); z-index: 10;
-      max-height: 68vh; overflow-y: auto;
+      padding: 10px 13px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.14); z-index: 10;
+      max-height: 66vh; overflow-y: auto;
     }
-    #garage h3 { font-size: 12px; margin-bottom: 7px; color: #f8fafc; display: flex; justify-content: space-between; align-items: center; }
-    .car-tabs { display: flex; gap: 4px; margin-bottom: 7px; }
+    #garage h3 { font-size: 12px; margin-bottom: 6px; color: #f8fafc; display: flex; justify-content: space-between; align-items: center; }
+    .car-tabs { display: flex; gap: 4px; margin-bottom: 6px; }
     .car-tabs button { flex: 1; padding: 5px 3px; font-size: 10.5px; }
     .car-tabs button.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
 
-    .colors { display: flex; gap: 5px; margin-bottom: 8px; }
+    .colors { display: flex; gap: 5px; margin-bottom: 7px; }
     .swatch {
-      width: 20px; height: 20px; border-radius: 50%; cursor: pointer;
+      width: 19px; height: 19px; border-radius: 50%; cursor: pointer;
       border: 2px solid rgba(255,255,255,0.45);
     }
-    .ctrl { margin-bottom: 6px; }
+    .ctrl { margin-bottom: 5px; }
     .ctrl label { display: flex; justify-content: space-between; font-size: 10.5px; color: #cbd5e1; margin-bottom: 2px; }
     .ctrl input[type=range] { width: 100%; accent-color: #38bdf8; cursor: pointer; }
 
     .btn-row { display: flex; gap: 5px; margin-top: 5px; }
     button {
-      flex: 1; padding: 6.5px 6px; border: none; border-radius: 8px; font-size: 11px; font-weight: 600;
+      flex: 1; padding: 6px 6px; border: none; border-radius: 8px; font-size: 11px; font-weight: 600;
       cursor: pointer; background: #1e293b; color: #f8fafc; border: 1px solid rgba(255,255,255,0.16);
     }
     button:hover { background: #334155; }
@@ -61,7 +70,6 @@
     button.siren-on { background: #dc2626; border-color: #fca5a5; animation: pulseSiren 0.45s infinite alternate; }
     @keyframes pulseSiren { from { box-shadow: 0 0 8px #ef4444; } to { box-shadow: 0 0 14px #3b82f6; } }
 
-    /* Bottom Action & Hold-to-Move Controls */
     #bottom-controls {
       position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
       display: flex; flex-direction: column; align-items: center; gap: 7px; z-index: 20;
@@ -135,24 +143,35 @@
 
   <div class="stat-row">
     <span class="label">Speed & Gear</span>
-    <span class="val"><span id="speedVal">0</span> KM/H <span id="gearTag" style="font-size:12px;color:#4ade80">[D]</span></span>
+    <span class="val"><span id="speedVal">0</span> KM/H <span id="gearTag" style="font-size:12.5px;color:#4ade80">[N]</span></span>
   </div>
 
   <div class="stat-row">
+    <span class="label">Petrol / Fuel</span>
+    <span class="val" style="font-size:12.5px;color:#fde047"><span id="fuelVal">100</span>%</span>
+  </div>
+  <div class="bar-bg"><div id="fuelBar" class="bar-fill fuel"></div></div>
+
+  <div class="stat-row">
     <span class="label">Engine & Body</span>
-    <span class="val" style="font-size:13px;color:#f87171"><span id="hpVal">100</span>% <span id="engStatus" style="color:#4ade80">[OK]</span></span>
+    <span class="val" style="font-size:12.5px;color:#f87171"><span id="hpVal">100</span>% <span id="engStatus" style="color:#4ade80">[OK]</span></span>
   </div>
   <div class="bar-bg"><div id="hpBar" class="bar-fill dmg"></div></div>
 
   <div class="stat-row">
     <span class="label">Nitro & Score</span>
-    <span class="val" style="font-size:13px;color:#facc15"><span id="nosVal">100</span>% | <span id="scoreVal">0</span> pts</span>
+    <span class="val" style="font-size:12.5px;color:#facc15"><span id="nosVal">100</span>% | <span id="scoreVal">0</span> pts</span>
   </div>
   <div class="bar-bg"><div id="nosBar" class="bar-fill nos"></div></div>
 
   <div id="tourney-badge">
     <span>🏆 TOURNAMENT 596 GO</span>
     <span id="tourneyTimer">596s</span>
+  </div>
+
+  <div id="leaderboard-box">
+    <div class="lb-title">🏅 LEADERBOARD (TOP SCORES)</div>
+    <div id="lbList"></div>
   </div>
 </div>
 
@@ -185,7 +204,7 @@
   </div>
 
   <div class="btn-row">
-    <button id="serviceBtn" class="service">Service (R)</button>
+    <button id="serviceBtn" class="service">Service & Fuel (R)</button>
     <button id="tourneyBtn" class="tourney">🏆 596 GO</button>
   </div>
   <div class="btn-row">
@@ -231,7 +250,42 @@
 import * as THREE from 'three';
 
 // ==========================================
-// 1. WEB AUDIO: MUSIC, ENGINE, HORN, CITI (WHISTLE) & SIREN
+// 0. LEADERBOARD SYSTEM (LOCAL STORAGE)
+// ==========================================
+const LB_KEY = 'thar_100km_leaderboard_v1';
+function loadLeaderboard() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(LB_KEY) || 'null');
+    if (Array.isArray(raw) && raw.length) return raw.slice(0, 4);
+  } catch {}
+  return [
+    { name: 'TharKing_596', pts: 4200 },
+    { name: 'HighwayPro', pts: 2850 },
+    { name: 'RacerX', pts: 1500 }
+  ];
+}
+let leaderboard = loadLeaderboard();
+
+function renderLeaderboard() {
+  const el = document.getElementById('lbList');
+  el.innerHTML = leaderboard
+    .slice(0, 4)
+    .map((row, idx) => `<div class="lb-item"><span>#${idx + 1} ${row.name}</span><span class="pts">${row.pts}</span></div>`)
+    .join('');
+}
+function recordScore(pts) {
+  if (pts <= 0) return;
+  const tag = state.tourneyActive ? '596GO' : 'Thar4x4';
+  leaderboard.push({ name: tag, pts: Math.round(pts) });
+  leaderboard.sort((a, b) => b.pts - a.pts);
+  leaderboard = leaderboard.slice(0, 4);
+  try { localStorage.setItem(LB_KEY, JSON.stringify(leaderboard)); } catch {}
+  renderLeaderboard();
+}
+renderLeaderboard();
+
+// ==========================================
+// 1. WEB AUDIO: MUSIC, ENGINE, GEAR SHIFT, HORN, CITI & SIREN
 // ==========================================
 class SoundEngine {
   constructor() {
@@ -257,7 +311,6 @@ class SoundEngine {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     this.ctx = new AudioCtx();
 
-    // Continuous Engine Synthesizer
     this.engineOsc = this.ctx.createOscillator();
     this.engineGain = this.ctx.createGain();
     const filter = this.ctx.createBiquadFilter();
@@ -273,7 +326,6 @@ class SoundEngine {
     this.engineGain.connect(this.ctx.destination);
     this.engineOsc.start();
 
-    // Dual-Tone Car Horn
     this.hornOsc1 = this.ctx.createOscillator();
     this.hornOsc2 = this.ctx.createOscillator();
     this.hornGain = this.ctx.createGain();
@@ -288,7 +340,6 @@ class SoundEngine {
     this.hornOsc1.start();
     this.hornOsc2.start();
 
-    // Police/Traffic Citi (High-pitched Pea Whistle)
     this.citiOsc = this.ctx.createOscillator();
     this.citiGain = this.ctx.createGain();
     this.citiOsc.type = 'sine';
@@ -297,6 +348,22 @@ class SoundEngine {
     this.citiOsc.connect(this.citiGain);
     this.citiGain.connect(this.ctx.destination);
     this.citiOsc.start();
+  }
+
+  playGearShift() {
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(160, now);
+    osc.frequency.exponentialRampToValueAtTime(95, now + 0.07);
+    g.gain.setValueAtTime(0.06, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+    osc.connect(g);
+    g.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.085);
   }
 
   setHorn(active) {
@@ -314,7 +381,6 @@ class SoundEngine {
 
   updateCitiModulation() {
     if (!this.ctx || !this.citiActive || !this.citiOsc) return;
-    // Rapid trill effect for authentic police whistle (citi)
     const trill = 2780 + Math.sin(performance.now() * 0.09) * 240;
     this.citiOsc.frequency.setValueAtTime(trill, this.ctx.currentTime);
   }
@@ -363,14 +429,15 @@ class SoundEngine {
     osc.stop(now + 0.18);
   }
 
-  updateEngine(speed, nitro, blown) {
+  updateEngine(speed, nitro, blown, gearNum) {
     if (!this.ctx || !this.engineOsc) return;
     if (blown) {
       this.engineGain.gain.setTargetAtTime(0.005, this.ctx.currentTime, 0.1);
       return;
     }
     const absSpd = Math.abs(speed);
-    const baseFreq = 44 + (absSpd / 340) * 140 + (nitro ? 35 : 0);
+    const gearMod = (gearNum || 1) * 9;
+    const baseFreq = 44 + (absSpd / 340) * 125 + gearMod + (nitro ? 32 : 0);
     this.engineOsc.frequency.setTargetAtTime(baseFreq, this.ctx.currentTime, 0.06);
     this.engineGain.gain.setTargetAtTime(0.03 + (absSpd / 380) * 0.06, this.ctx.currentTime, 0.08);
   }
@@ -463,7 +530,7 @@ class SoundEngine {
 const sfx = new SoundEngine();
 
 // ==========================================
-// 2. THREE.JS SCENE, HIGHWAY, ROADSIDE HOUSES & POTHOLES
+// 2. THREE.JS SCENE, DUKANA, PETROL PUMP, HOUSES & POTHOLES
 // ==========================================
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x87ceeb);
@@ -517,64 +584,68 @@ for (let z = -650; z < 150; z += 14) {
   scene.add(rail);
 });
 
-// Prominent Roadside Houses & Trees Right Next to the Highway
+// Roadside Houses & Dukana (Shops with colorful signboards & shutters)
 const roadsideProps = [];
 const wallColors = [0xfef08a, 0xfdba74, 0xfca5a5, 0x93c5fd, 0xf8fafc, 0xc4b5fd];
 const roofColors = [0xdc2626, 0x1d4ed8, 0x059669, 0x9a3412, 0x475569];
+const dukanaSignColors = [0xfacc15, 0x38bdf8, 0xf43f5e, 0x4ade80, 0xfb923c];
 
-function createRoadsideHouse(sideSign, zPos, idx) {
+function createRoadsideBuilding(sideSign, zPos, idx, isDukana) {
   const group = new THREE.Group();
-  const w = 6.2 + (idx % 3) * 1.2;
-  const h = 4.6 + (idx % 2) * 1.6;
-  const d = 6.8;
+  const w = 6.4;
+  const h = isDukana ? 4.3 : 4.8 + (idx % 2) * 1.4;
+  const d = 7.0;
 
-  // House Walls
   const walls = new THREE.Mesh(
     new THREE.BoxGeometry(w, h, d),
-    new THREE.MeshStandardMaterial({ color: wallColors[idx % wallColors.length], roughness: 0.7 })
+    new THREE.MeshStandardMaterial({
+      color: isDukana ? 0xe2e8f0 : wallColors[idx % wallColors.length],
+      roughness: 0.7
+    })
   );
   walls.position.y = h / 2;
   group.add(walls);
 
-  // Sloped Roof
   const roof = new THREE.Mesh(
-    new THREE.ConeGeometry(Math.max(w, d) * 0.74, 2.6, 4),
-    new THREE.MeshStandardMaterial({ color: roofColors[idx % roofColors.length], roughness: 0.55 })
+    new THREE.BoxGeometry(w + 0.5, 0.45, d + 0.5),
+    new THREE.MeshStandardMaterial({ color: roofColors[idx % roofColors.length], roughness: 0.6 })
   );
-  roof.rotation.y = Math.PI / 4;
-  roof.position.y = h + 1.3;
+  roof.position.y = h + 0.22;
   group.add(roof);
 
-  // Front Door & Glowing Windows facing the highway
-  const roadFacingX = -sideSign * (w / 2 + 0.06);
-  const door = new THREE.Mesh(
-    new THREE.BoxGeometry(0.14, 2.1, 1.15),
-    new THREE.MeshStandardMaterial({ color: 0x451a03 })
-  );
-  door.position.set(roadFacingX, 1.05, 0);
-  group.add(door);
+  const roadFacingX = -sideSign * (w / 2 + 0.08);
 
-  const winMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-  [-1.9, 1.9].forEach(wz => {
-    const win = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.2, 1.2), winMat);
-    win.position.set(roadFacingX, h * 0.62, wz);
-    group.add(win);
-  });
+  if (isDukana) {
+    // Colorful Dukana Signboard & Shop Shutter facing road
+    const sign = new THREE.Mesh(
+      new THREE.BoxGeometry(0.2, 0.95, 5.2),
+      new THREE.MeshBasicMaterial({ color: dukanaSignColors[idx % dukanaSignColors.length] })
+    );
+    sign.position.set(roadFacingX, h - 0.55, 0);
+    group.add(sign);
 
-  // Tree next to house
-  const trunk = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.28, 0.36, 2.6, 8),
-    new THREE.MeshStandardMaterial({ color: 0x78350f })
-  );
-  trunk.position.set(-sideSign * 1.2, 1.3, d / 2 + 2.2);
-  const leaves = new THREE.Mesh(
-    new THREE.ConeGeometry(1.8, 3.8, 8),
-    new THREE.MeshStandardMaterial({ color: 0x166534 })
-  );
-  leaves.position.set(-sideSign * 1.2, 4.1, d / 2 + 2.2);
-  group.add(trunk, leaves);
+    const shutter = new THREE.Mesh(
+      new THREE.BoxGeometry(0.16, 2.5, 4.8),
+      new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.5, roughness: 0.4 })
+    );
+    shutter.position.set(roadFacingX, 1.25, 0);
+    group.add(shutter);
+  } else {
+    const door = new THREE.Mesh(
+      new THREE.BoxGeometry(0.14, 2.1, 1.15),
+      new THREE.MeshStandardMaterial({ color: 0x451a03 })
+    );
+    door.position.set(roadFacingX, 1.05, 0);
+    group.add(door);
 
-  // Placed right next to the road guardrail (x = ±15.2) so clearly visible in camera view
+    const winMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+    [-1.9, 1.9].forEach(wz => {
+      const win = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.2, 1.2), winMat);
+      win.position.set(roadFacingX, h * 0.62, wz);
+      group.add(win);
+    });
+  }
+
   group.position.set(sideSign * 15.2, 0, zPos);
   scene.add(group);
   return group;
@@ -582,11 +653,44 @@ function createRoadsideHouse(sideSign, zPos, idx) {
 
 for (let i = 0; i < 22; i++) {
   const z = -660 + i * 34;
-  roadsideProps.push(createRoadsideHouse(-1, z, i));
-  roadsideProps.push(createRoadsideHouse(1, z + 17, i + 4));
+  roadsideProps.push(createRoadsideBuilding(-1, z, i, i % 3 === 1));
+  roadsideProps.push(createRoadsideBuilding(1, z + 17, i + 4, i % 3 === 0));
 }
 
-// Potholes (गड्ढे) on the Road
+// Petrol Pump Stations on Highway (Yellow/Red Canopy + Refill Strip)
+const petrolStations = [];
+for (let i = 0; i < 2; i++) {
+  const pGroup = new THREE.Group();
+  const pad = new THREE.Mesh(
+    new THREE.BoxGeometry(4.8, 0.08, 15),
+    new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.75 })
+  );
+  pad.position.set(0, 0.04, 0);
+  pGroup.add(pad);
+
+  const canopy = new THREE.Mesh(
+    new THREE.BoxGeometry(5.2, 0.55, 7.5),
+    new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.4 })
+  );
+  canopy.position.set(0, 4.4, 0);
+  pGroup.add(canopy);
+
+  [-2.2, 2.2].forEach(px => {
+    const pillar = new THREE.Mesh(
+      new THREE.BoxGeometry(0.35, 4.4, 0.35),
+      new THREE.MeshStandardMaterial({ color: 0xdc2626 })
+    );
+    pillar.position.set(px, 2.2, 0);
+    pGroup.add(pillar);
+  });
+
+  pGroup.position.set(i === 0 ? 5.2 : -5.2, 0, -210 - i * 360);
+  pGroup.userData = { refuelCooldown: 0 };
+  scene.add(pGroup);
+  petrolStations.push(pGroup);
+}
+
+// Potholes (गड्ढे)
 const potholes = [];
 for (let i = 0; i < 7; i++) {
   const hole = new THREE.Mesh(
@@ -606,7 +710,7 @@ for (let i = 0; i < 2; i++) {
     new THREE.BoxGeometry(4.6, 0.08, 14),
     new THREE.MeshBasicMaterial({ color: 0x22c55e, transparent: true, opacity: 0.72 })
   );
-  pad.position.set((i === 0 ? -5.2 : 5.2), 0.04, -260 - i * 320);
+  pad.position.set((i === 0 ? -5.2 : 5.2), 0.04, -290 - i * 320);
   scene.add(pad);
   serviceZones.push(pad);
 }
@@ -681,7 +785,6 @@ function buildCarModel(carIdx, paintHex) {
     carGroup.add(spare);
   }
 
-  // Police Siren Lightbar on Roof
   const roofTopY = s.wheelR + s.bh + s.ch + 0.08;
   sirenRedLight = new THREE.Mesh(
     new THREE.BoxGeometry(0.55, 0.22, 0.32),
@@ -696,7 +799,6 @@ function buildCarModel(carIdx, paintHex) {
   sirenBlueLight.position.set(0.34, roofTopY, 0.1);
   carGroup.add(sirenRedLight, sirenBlueLight);
 
-  // Front Headlights & Rear Tail/Reverse Lights
   [-s.bw * 0.35, s.bw * 0.35].forEach(x => {
     const hl = new THREE.Mesh(
       new THREE.BoxGeometry(0.32, 0.2, 0.12),
@@ -791,10 +893,12 @@ function spawnParticle(pos, color, vel) {
 }
 
 // ==========================================
-// 5. GAME STATE, REVERSE & TOURNAMENT 596 GO
+// 5. GAME STATE, PETROL, GEARS & TOURNAMENT 596 GO
 // ==========================================
 const state = {
-  speed: 0,           // Positive = Forward, Negative = Reverse
+  speed: 0,
+  gear: 0,            // 0 = Neutral, -1 = Reverse, 1..6 = Forward Gears
+  fuel: 100,
   distanceKm: 0,
   score: 0,
   hp: 100,
@@ -819,6 +923,17 @@ const state = {
   tuning: { maxSpeed: 310, grip: 0.8, suspension: 0.85, nitroMult: 1.5 }
 };
 
+function computeGear(spd) {
+  if (spd < -2) return -1;
+  if (spd <= 2) return 0;
+  if (spd < 50) return 1;
+  if (spd < 95) return 2;
+  if (spd < 145) return 3;
+  if (spd < 200) return 4;
+  if (spd < 260) return 5;
+  return 6;
+}
+
 function showToast(msg, borderCol = '#facc15') {
   const t = document.getElementById('toast');
   t.textContent = msg;
@@ -836,6 +951,7 @@ function startTournament596() {
   state.distanceKm = 0;
   state.score = 0;
   state.speed = 0;
+  state.fuel = 100;
   state.finished = false;
   fullServiceCar(true);
   document.getElementById('banner').style.display = 'none';
@@ -884,6 +1000,7 @@ function deformCarMesh(impactSide, severity) {
 
 function fullServiceCar(silent = false) {
   state.hp = 100;
+  state.fuel = 100;
   state.engineBlown = false;
   state.nitro = 100;
   if (parts?.bumperDetached) scene.remove(parts.bumper);
@@ -891,7 +1008,7 @@ function fullServiceCar(silent = false) {
   buildCarModel(currentCarIdx, currentPaint);
   if (!silent) {
     sfx.playServiceChime();
-    showToast('FULL SERVICING COMPLETE! ENGINE & BODY 100%', '#4ade80');
+    showToast('FULL SERVICE & PETROL 100% COMPLETE!', '#4ade80');
   }
 }
 
@@ -923,7 +1040,6 @@ bindHoldButton(document.getElementById('btnGas'), 'holdGas');
 bindHoldButton(document.getElementById('btnNitro'), 'holdNitro');
 bindHoldButton(document.getElementById('btnRight'), 'holdRight');
 
-// Horn Hold Button
 const hornBtn = document.getElementById('btnHorn');
 const hornDown = e => { e.preventDefault(); hornBtn.classList.add('pressed'); sfx.setHorn(true); };
 const hornUp = e => { e.preventDefault(); hornBtn.classList.remove('pressed'); sfx.setHorn(false); };
@@ -934,7 +1050,6 @@ hornBtn.addEventListener('pointercancel', hornUp);
 hornBtn.addEventListener('touchstart', hornDown, { passive: false });
 hornBtn.addEventListener('touchend', hornUp, { passive: false });
 
-// Citi (Whistle) Hold Button
 const citiBtn = document.getElementById('btnCiti');
 const citiDown = e => { e.preventDefault(); citiBtn.classList.add('pressed'); sfx.setCiti(true); };
 const citiUp = e => { e.preventDefault(); citiBtn.classList.remove('pressed'); sfx.setCiti(false); };
@@ -948,7 +1063,6 @@ citiBtn.addEventListener('touchend', citiUp, { passive: false });
 document.getElementById('btnSiren').onclick = () => sfx.toggleSiren();
 document.getElementById('tourneyBtn').onclick = startTournament596;
 
-// Garage UI Setup
 const tSpeed = document.getElementById('tSpeed');
 const tGrip = document.getElementById('tGrip');
 const tSusp = document.getElementById('tSusp');
@@ -1031,7 +1145,7 @@ window.addEventListener('keyup', e => { keys[e.code] = false; });
 selectCar(0);
 
 // ==========================================
-// 6. MAIN GAME LOOP (FORWARD, REVERSE & TOURNAMENT 596 GO)
+// 6. MAIN GAME LOOP
 // ==========================================
 const clock = new THREE.Clock();
 
@@ -1042,12 +1156,12 @@ function animate() {
   sfx.updateCitiModulation();
 
   if (!state.finished) {
-    // Tournament 596 GO Countdown
     if (state.tourneyActive) {
       state.tourneyTimeLeft = Math.max(0, state.tourneyTimeLeft - dt);
       document.getElementById('tourneyTimer').textContent = `${Math.ceil(state.tourneyTimeLeft)}s`;
       if (state.tourneyTimeLeft <= 0) {
         state.finished = true;
+        recordScore(state.score);
         document.getElementById('bannerTitle').textContent = 'TOURNAMENT 596 TIME UP!';
         document.getElementById('bannerText').textContent = `आपने ${state.distanceKm.toFixed(2)} KM तय किया और ${state.score} टूर्नामेंट पॉइंट्स बनाए!`;
         document.getElementById('banner').style.display = 'flex';
@@ -1058,33 +1172,38 @@ function animate() {
     const rightActive = state.holdRight || keys['KeyD'] || keys['ArrowRight'];
     const revActive = state.holdRev || keys['KeyS'] || keys['ArrowDown'];
 
-    const accelPressed = !state.engineBlown && !revActive && (
+    const hasPetrol = state.fuel > 0.2;
+    const canDrive = !state.engineBlown && hasPetrol;
+
+    const accelPressed = canDrive && !revActive && (
       leftActive || rightActive || state.holdGas || keys['KeyW'] || keys['ArrowUp']
     );
-    const nitroActive = (state.holdNitro || keys['ShiftLeft'] || keys['ShiftRight']) && state.nitro > 2 && !state.engineBlown && !revActive;
+    const nitroActive = (state.holdNitro || keys['ShiftLeft'] || keys['ShiftRight']) && state.nitro > 2 && canDrive && !revActive;
 
-    const healthFactor = state.engineBlown ? 0 : (0.65 + 0.35 * (state.hp / 100));
+    const healthFactor = !canDrive ? 0 : (0.65 + 0.35 * (state.hp / 100));
     const effectiveMaxSpeed = state.tuning.maxSpeed * healthFactor * (nitroActive ? state.tuning.nitroMult : 1);
 
-    // Forward, Brake & Reverse Gear Physics
-    if (revActive && !state.engineBlown) {
-      if (state.speed > 5) {
-        state.speed -= 210 * dt; // Braking first
-      } else {
-        state.speed = Math.max(-95, state.speed - 110 * dt); // Reverse gear up to -95 KM/H
-      }
+    if (revActive && canDrive) {
+      if (state.speed > 5) state.speed -= 210 * dt;
+      else state.speed = Math.max(-95, state.speed - 110 * dt);
     } else if (accelPressed || nitroActive) {
       state.speed += (nitroActive ? 190 : 135) * dt;
-    } else if (state.engineBlown) {
-      state.speed = THREE.MathUtils.lerp(state.speed, 0, dt * 2);
+      state.fuel = Math.max(0, state.fuel - (nitroActive ? 2.6 : 1.15) * dt);
+    } else if (!canDrive) {
+      state.speed = THREE.MathUtils.lerp(state.speed, 0, dt * 2.2);
     } else {
-      // Natural drag back to 0 from either forward or reverse
       if (state.speed > 0) state.speed = Math.max(0, state.speed - 48 * dt);
       else if (state.speed < 0) state.speed = Math.min(0, state.speed + 55 * dt);
     }
     state.speed = THREE.MathUtils.clamp(state.speed, -95, effectiveMaxSpeed);
 
-    // Reverse Light Visuals
+    // Gear Calculation & Shift Sound
+    const nextGear = computeGear(state.speed);
+    if (nextGear !== state.gear && nextGear !== 0) {
+      sfx.playGearShift();
+    }
+    state.gear = nextGear;
+
     const isReversing = state.speed < -2;
     reverseLights.forEach(rl => rl.material.color.setHex(isReversing ? 0xffffff : 0xef4444));
 
@@ -1096,9 +1215,8 @@ function animate() {
       flames.forEach(f => { f.visible = false; });
     }
 
-    sfx.updateEngine(state.speed, nitroActive, state.engineBlown);
+    sfx.updateEngine(state.speed, nitroActive, state.engineBlown, state.gear);
 
-    // Siren Light Flashing
     if (sfx.sirenOn && sirenRedLight && sirenBlueLight) {
       const flash = Math.floor(performance.now() / 110) % 2 === 0;
       sirenRedLight.material.color.setHex(flash ? 0xff1e1e : 0x550000);
@@ -1129,14 +1247,28 @@ function animate() {
 
     const worldVel = (state.speed / 3.6) * dt;
 
-    // Move Roadside Houses & Trees
     roadsideProps.forEach(p => {
       p.position.z += worldVel;
       if (p.position.z > 70) p.position.z -= 748;
       if (p.position.z < -680) p.position.z += 748;
     });
 
-    // Potholes
+    // Petrol Pump Refill Zone
+    petrolStations.forEach(station => {
+      station.position.z += worldVel;
+      station.userData.refuelCooldown = Math.max(0, station.userData.refuelCooldown - dt);
+      if (station.position.z > 35) station.position.z = -620;
+      if (station.position.z < -660) station.position.z += 690;
+
+      if (station.userData.refuelCooldown <= 0 && Math.abs(station.position.z) < 7.5 && Math.abs(state.carX - station.position.x) < 2.8) {
+        station.userData.refuelCooldown = 3.5;
+        state.fuel = 100;
+        state.score += 150;
+        sfx.playServiceChime();
+        showToast('⛽ PETROL FULL 100%! +150 PTS', '#fde047');
+      }
+    });
+
     potholes.forEach(hole => {
       hole.position.z += worldVel;
       hole.userData.hitCooldown = Math.max(0, hole.userData.hitCooldown - dt);
@@ -1253,6 +1385,7 @@ function animate() {
     if (state.distanceKm >= 100) {
       state.distanceKm = 100;
       state.finished = true;
+      recordScore(state.score);
       sfx.playServiceChime();
       document.getElementById('bannerTitle').textContent = state.tourneyActive ? '🏆 TOURNAMENT 596 CHAMPION!' : '100 KM COMPLETED!';
       document.getElementById('bannerText').textContent = `आपने ${CAR_SPECS[currentCarIdx].name} से 100 KM की रेस ${state.score} पॉइंट्स के साथ जीत ली है!`;
@@ -1302,9 +1435,12 @@ function animate() {
   document.getElementById('speedVal').textContent = Math.round(Math.abs(state.speed));
 
   const gearEl = document.getElementById('gearTag');
-  if (state.speed < -2) { gearEl.textContent = '[R]'; gearEl.style.color = '#f87171'; }
-  else if (state.speed > 2) { gearEl.textContent = '[D]'; gearEl.style.color = '#4ade80'; }
-  else { gearEl.textContent = '[N]'; gearEl.style.color = '#94a3b8'; }
+  if (state.gear === -1) { gearEl.textContent = '[R]'; gearEl.style.color = '#f87171'; }
+  else if (state.gear === 0) { gearEl.textContent = '[N]'; gearEl.style.color = '#94a3b8'; }
+  else { gearEl.textContent = `[G${state.gear}]`; gearEl.style.color = '#4ade80'; }
+
+  document.getElementById('fuelVal').textContent = Math.round(state.fuel);
+  document.getElementById('fuelBar').style.width = `${state.fuel}%`;
 
   document.getElementById('scoreVal').textContent = state.score;
   document.getElementById('hpVal').textContent = Math.round(state.hp);
@@ -1312,6 +1448,7 @@ function animate() {
 
   const engEl = document.getElementById('engStatus');
   if (state.engineBlown) { engEl.textContent = '[CRASHED - PRESS R]'; engEl.style.color = '#ef4444'; }
+  else if (state.fuel <= 0.2) { engEl.textContent = '[NO PETROL]'; engEl.style.color = '#fde047'; }
   else if (state.hp < 50) { engEl.textContent = '[DAMAGED]'; engEl.style.color = '#facc15'; }
   else { engEl.textContent = '[OK]'; engEl.style.color = '#4ade80'; }
 
