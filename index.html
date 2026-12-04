@@ -3,48 +3,54 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Thar 7-Tournament • Helicopter • Real Petrol Pump • 50 Cars</title>
+<title>Thar 7-Tournament • 50 Cars • 10 Helicopters • Real Petrol Pump</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;user-select:none}
   body{overflow:hidden;background:#090d16;font-family:system-ui,-apple-system,sans-serif;color:#f8fafc}
-  #homepage{position:fixed;inset:0;z-index:50;overflow-y:auto;padding:18px;background:radial-gradient(circle at top,#1e293b 0%,#090d16 70%);display:flex;justify-content:center;align-items:flex-start}
-  .home-wrap{width:100%;max-width:1080px;display:flex;flex-direction:column;gap:14px}
-  .home-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;background:rgba(15,23,42,.88);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:14px 18px}
-  .home-title{font-size:20px;font-weight:900;background:linear-gradient(90deg,#facc15,#38bdf8,#4ade80);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-  .home-sub{font-size:12px;color:#cbd5e1;margin-top:2px}
+  #homepage{position:fixed;inset:0;z-index:50;overflow-y:auto;padding:16px;background:radial-gradient(circle at top,#1e293b 0%,#090d16 70%);display:flex;justify-content:center;align-items:flex-start}
+  .home-wrap{width:100%;max-width:1240px;display:flex;flex-direction:column;gap:12px}
+  .home-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;background:rgba(15,23,42,.9);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:12px 16px}
+  .home-title{font-size:19px;font-weight:900;background:linear-gradient(90deg,#facc15,#38bdf8,#4ade80);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .home-sub{font-size:11.5px;color:#cbd5e1;margin-top:2px}
   .home-stats{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
   .stat-pill{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800;color:#fde047}
-  .home-grid-main{display:grid;grid-template-columns:1.5fr 1fr;gap:14px}
-  @media(max-width:860px){.home-grid-main{grid-template-columns:1fr}}
-  .home-card{background:rgba(15,23,42,.88);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:14px}
-  .home-card h2{font-size:13px;letter-spacing:.7px;text-transform:uppercase;color:#94a3b8;margin-bottom:10px}
-  .tourn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
-  .t-card{display:flex;align-items:center;gap:10px;text-align:left;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px;color:#fff;cursor:pointer;transition:.15s}
+  .home-3col{display:grid;grid-template-columns:1.25fr 1.15fr .95fr;gap:12px}
+  @media(max-width:1020px){.home-3col{grid-template-columns:1fr}}
+  .home-card{background:rgba(15,23,42,.9);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:13px}
+  .home-card h2{font-size:12px;letter-spacing:.7px;text-transform:uppercase;color:#94a3b8;margin-bottom:9px;display:flex;justify-content:space-between;align-items:center}
+  .tourn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:9px}
+  .t-card{display:flex;align-items:center;gap:9px;text-align:left;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:9px;color:#fff;cursor:pointer;transition:.15s}
   .t-card:hover{transform:translateY(-2px);border-color:#facc15;background:rgba(255,255,255,.1)}
-  .t-icon{width:42px;height:42px;border-radius:10px;display:grid;place-items:center;font-size:20px;color:#090d16;font-weight:900;flex-shrink:0}
-  .t-name{font-size:13px;font-weight:800}
-  .t-desc{font-size:11px;color:#cbd5e1;margin-top:2px}
-  .t-meta{display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:#facc15;margin-top:4px}
-  .car-box{display:flex;flex-direction:column;gap:8px}
-  .car-row{display:flex;gap:6px}
-  select,input[type=text]{background:#0f172a;color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:8px;padding:7px 9px;font-size:12px;font-weight:700;outline:none}
+  .t-icon{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-size:19px;color:#090d16;font-weight:900;flex-shrink:0}
+  .t-name{font-size:12.5px;font-weight:800}
+  .t-desc{font-size:10.5px;color:#cbd5e1;margin-top:2px}
+  .t-meta{display:flex;justify-content:space-between;font-size:10.5px;font-weight:800;color:#facc15;margin-top:4px}
+  .car-box{display:flex;flex-direction:column;gap:7px}
+  .car-row{display:flex;gap:6px;flex-wrap:wrap}
+  select,input[type=text]{background:#0f172a;color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:8px;padding:6px 8px;font-size:11.5px;font-weight:700;outline:none}
   select{flex:1}
-  .btn{border:none;border-radius:8px;padding:7px 11px;font-size:12px;font-weight:800;cursor:pointer;color:#090d16;background:#facc15}
+  .btn{border:none;border-radius:8px;padding:6px 10px;font-size:11.5px;font-weight:800;cursor:pointer;color:#090d16;background:#facc15}
   .btn.sec{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.18)}
-  .btn.go{background:linear-gradient(135deg,#22c55e,#16a34a);color:#041309}
-  .paint-row{display:flex;gap:7px;flex-wrap:wrap}
-  .p-dot{width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.35);cursor:pointer}
+  .btn.unl{background:linear-gradient(135deg,#38bdf8,#2563eb);color:#fff}
+  .btn.air{background:linear-gradient(135deg,#22c55e,#16a34a);color:#041309}
+  .paint-row{display:flex;gap:6px;flex-wrap:wrap}
+  .p-dot{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.35);cursor:pointer}
   .p-dot.sel{border-color:#fff;transform:scale(1.12)}
-  .car-quick{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;max-height:118px;overflow-y:auto}
-  .c-mini{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:7px;padding:5px 4px;font-size:10px;font-weight:800;color:#e2e8f0;cursor:pointer;display:flex;flex-direction:column;align-items:center}
-  .c-mini.act{border-color:#4ade80;background:rgba(74,222,128,.18)}
-  .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-  .badge{font-size:11px;font-weight:700;padding:4px 8px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);opacity:.5}
+  .car-quick{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;max-height:112px;overflow-y:auto}
+  .c-mini{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:7px;padding:4px 3px;font-size:9.5px;font-weight:800;color:#e2e8f0;cursor:pointer;display:flex;flex-direction:column;align-items:center}
+  .c-mini.act{border-color:#4ade80;background:rgba(74,222,128,.2)}
+  .heli-list{display:flex;flex-direction:column;gap:5px;max-height:245px;overflow-y:auto}
+  .h-row{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 8px;border-radius:9px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);font-size:11px}
+  .h-row.act{border-color:#38bdf8;background:rgba(56,189,248,.16)}
+  .h-btn{padding:4px 8px;border-radius:7px;border:none;font-size:10px;font-weight:900;cursor:pointer;background:#facc15;color:#090d16}
+  .h-btn.own{background:#22c55e;color:#052e16}
+  .badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+  .badge{font-size:10.5px;font-weight:700;padding:3px 7px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);opacity:.5}
   .badge.on{opacity:1;border-color:#facc15;background:rgba(250,204,21,.16);color:#fef08a}
-  .lb-pills{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
-  .lb-pill{font-size:10px;font-weight:800;padding:4px 8px;border-radius:999px;background:rgba(255,255,255,.08);color:#cbd5e1;border:1px solid transparent;cursor:pointer}
+  .lb-pills{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+  .lb-pill{font-size:9.5px;font-weight:800;padding:3px 7px;border-radius:999px;background:rgba(255,255,255,.08);color:#cbd5e1;border:1px solid transparent;cursor:pointer}
   .lb-pill.act{background:rgba(56,189,248,.22);border-color:#38bdf8;color:#fff}
-  .lb-row{display:flex;justify-content:space-between;font-size:12px;padding:5px 8px;border-radius:7px;background:rgba(255,255,255,.04);margin-bottom:4px}
+  .lb-row{display:flex;justify-content:space-between;font-size:11.5px;padding:4px 7px;border-radius:7px;background:rgba(255,255,255,.04);margin-bottom:3px}
   #hud{position:fixed;top:12px;left:12px;z-index:20;display:flex;flex-direction:column;gap:6px;pointer-events:none;min-width:255px}
   .panel{background:rgba(15,23,42,.78);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.14);border-radius:11px;padding:8px 11px}
   .row{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:700;gap:8px}
@@ -65,9 +71,9 @@
   #pumpBar{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:25;display:none;background:rgba(20,83,45,.95);border:2px solid #4ade80;color:#fef08a;padding:7px 16px;border-radius:999px;font-size:12.5px;font-weight:900}
   #bottom{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:20;display:flex;flex-direction:column;align-items:center;gap:7px}
   .fx-row,.drive-row{display:flex;gap:7px;align-items:center;flex-wrap:wrap;justify-content:center}
-  .fx-b{padding:7px 11px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(15,23,42,.86);color:#f8fafc;font-weight:900;font-size:11px;cursor:pointer}
+  .fx-b{padding:7px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(15,23,42,.86);color:#f8fafc;font-weight:900;font-size:11px;cursor:pointer}
   .fx-b.pmp{background:rgba(234,179,8,.92);color:#090d16}
-  .fx-b.heli{background:rgba(56,189,248,.22);border-color:#38bdf8;color:#e0f2fe}
+  .fx-b.heli{background:rgba(56,189,248,.24);border-color:#38bdf8;color:#e0f2fe}
   .fx-b.on,.fx-b.heli.on{background:#ef4444;border-color:#fca5a5;color:#fff}
   .d-b{width:66px;height:52px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(15,23,42,.86);color:#fff;font-weight:900;font-size:12px;cursor:pointer}
   .d-b.gas{width:76px;background:rgba(34,197,94,.9);color:#052e16}
@@ -88,41 +94,49 @@
   <div class="home-wrap">
     <div class="home-top">
       <div>
-        <div class="home-title">THAR 7-TOURNAMENT • HELICOPTER • REAL PETROL PUMP • 50 CARS</div>
-        <div class="home-sub">3D Helicopter • Side Coins (1000/2000/10000) • Real Petrol Pump • +2000 Win Coins</div>
+        <div class="home-title">THAR 7-TOURNAMENT • 50 CARS • 10 HELICOPTERS • REAL PETROL PUMP</div>
+        <div class="home-sub">Unlock Next Car • 10 Real Helicopters Side Coin Unlock • Side Coins (1000/2000/10000) • +2000 Win Bonus</div>
       </div>
       <div class="home-stats">
         <span class="stat-pill" id="walletPill">🪙 0 Coins</span>
         <span class="stat-pill" id="starPill">⭐ 0 / 21 Stars • 🏅 0 / 6 Badges</span>
+        <button class="btn air" id="addDemoCoinsBtn">+5000 Demo Coins</button>
       </div>
     </div>
 
-    <div class="home-grid-main">
+    <div class="home-3col">
       <div class="home-card">
-        <h2>7 Tournaments (Jeetne Par +2000 Coin Bonus)</h2>
+        <h2><span>7 Tournaments (+2000 Win Coins)</span></h2>
         <div class="tourn-grid" id="tournGrid"></div>
       </div>
 
       <div class="home-card">
-        <h2>Player, 50 Cars & Track Leaderboard</h2>
+        <h2><span>50 Cars & Agla Unlock</span></h2>
         <div class="car-box">
           <div class="car-row">
             <input id="homeName" type="text" placeholder="Apna Naam..." style="flex:1" />
             <button class="btn sec" id="homeSaveName">Save</button>
           </div>
-          <div class="row" style="margin-top:2px"><span id="homeCarInfo">50 Cars</span></div>
+          <div class="row"><span id="homeCarInfo">50 Cars</span></div>
           <div class="car-row">
             <button class="btn sec" id="prevCar">◀</button>
             <select id="homeCarSel"></select>
             <button class="btn sec" id="nextCar">▶</button>
           </div>
+          <div class="car-row">
+            <button class="btn unl" id="unlockNextCarBtn" style="flex:1">🔓 Agla Car Unlock</button>
+          </div>
           <div class="paint-row" id="homePaint"></div>
           <div class="car-quick" id="homeCarQuick"></div>
           <div class="badges" id="badgeBox"></div>
         </div>
+      </div>
 
-        <div style="margin-top:12px">
-          <h2 id="homeLbTitle">Leaderboard</h2>
+      <div class="home-card">
+        <h2><span>🚁 10 Helicopters (Coin Unlock)</span></h2>
+        <div class="heli-list" id="heliList"></div>
+        <div style="margin-top:10px">
+          <h2 id="homeLbTitle"><span>Leaderboard</span></h2>
           <div class="lb-pills" id="homeLbPills"></div>
           <div id="homeLbList"></div>
         </div>
@@ -158,6 +172,7 @@
 <div id="garage">
   <div class="row"><b>GARAGE & TUNING</b><span id="wxTag" style="color:#38bdf8">DAY</span></div>
   <div class="g-row"><select id="garCarSel" style="width:100%"></select></div>
+  <div class="g-row"><button class="svc" id="garUnlockNextBtn">🔓 Agla Car Unlock</button></div>
   <div class="g-row" id="garPaint"></div>
   <div class="ctrl"><label><span>Volume</span><span id="volLbl">165%</span></label><input id="volSl" type="range" min="40" max="240" value="165" /></div>
   <div class="ctrl"><label><span>Top Speed</span><span id="spdLbl">285 KM/H</span></label><input id="spdSl" type="range" min="220" max="480" value="285" /></div>
@@ -183,6 +198,7 @@
   <div class="fx-row">
     <button class="fx-b pmp" id="botPumpBtn">⛽ PETROL PUMP</button>
     <button class="fx-b heli" id="heliBtn">🚁 HELI (G)</button>
+    <button class="fx-b heli" id="airdropBtn">🪂 AIRDROP</button>
     <button class="fx-b" id="hornBtn">📢 HORN</button>
     <button class="fx-b" id="citiBtn">📯 CITI</button>
     <button class="fx-b" id="sirenBtn">🚨 SIREN</button>
@@ -217,7 +233,7 @@
 import * as THREE from 'three';
 
 const TOURNAMENTS = [
-  { id:'t1', short:'T1 Highway', icon:'🛣️', grad:'linear-gradient(135deg,#38bdf8,#0284c7)', name:'Highway 100 KM', desc:'Helicopter + Pump + Coins +100 KM', gnd:0x15803d, road:0x1e293b, sky:0x87ceeb, fog:.0032, traf:16, sec:0, mult:1, grip:1, theme:'hwy' },
+  { id:'t1', short:'T1 Highway', icon:'🛣️', grad:'linear-gradient(135deg,#38bdf8,#0284c7)', name:'Highway 100 KM', desc:'50 Cars + 10 Helis + Pump + 100 KM', gnd:0x15803d, road:0x1e293b, sky:0x87ceeb, fog:.0032, traf:16, sec:0, mult:1, grip:1, theme:'hwy' },
   { id:'t2', short:'T2 596 GO', icon:'⚡', grad:'linear-gradient(135deg,#facc15,#ea580c)', name:'596 GO Sprint', desc:'596s Sprint • 2X Score • +2000 Win', gnd:0x166534, road:0x1e293b, sky:0x38bdf8, fog:.0028, traf:18, sec:596, mult:2, grip:1, theme:'hwy' },
   { id:'t3', short:'T3 Practice', icon:'🎯', grad:'linear-gradient(135deg,#4ade80,#059669)', name:'Practice Track', desc:'No Traffic • Heli, Pump & Coins', gnd:0x1f6f43, road:0x273449, sky:0xbae6fd, fog:.0022, traf:0, sec:0, mult:1, grip:1.05, theme:'prc' },
   { id:'t4', short:'T4 Jungle', icon:'🌴', grad:'linear-gradient(135deg,#22c55e,#14532d)', name:'Jungle Racing', desc:'Jungle Trees • Heli • +2000 Win', gnd:0x0b3b1e, road:0x292524, sky:0x14532d, fog:.0055, traf:12, sec:240, mult:1.5, grip:.88, theme:'jng' },
@@ -248,10 +264,25 @@ const CARS = CAR_NAMES.map((name, i) => ({
   isThar: i%3===0, bw: i%3===0?2.25:2.15, bh: i%3===0?.92:.66, bl: 4.55, wr: i%3===0?.54:.42
 }));
 
-const K_COIN='thar_c_v2', K_OWN='thar_o_v2', K_STR='thar_s_v2', K_BDG='thar_b_v2', K_LB='thar_l_v2', K_NM='thar_n_v2';
+const HELICOPTERS = [
+  { code:'H01', name:'Chetak Patrol', price:1000, col:0xfacc15, skid:0x1e293b },
+  { code:'H02', name:'Dhruv ALH', price:1000, col:0x38bdf8, skid:0x0f172a },
+  { code:'H03', name:'Rudra Gunship', price:1000, col:0x22c55e, skid:0x14532d },
+  { code:'H04', name:'Apache Guardian', price:2000, col:0xef4444, skid:0x18181b },
+  { code:'H05', name:'Blackhawk Recon', price:2000, col:0x64748b, skid:0x090d16 },
+  { code:'H06', name:'Chinook Heavy', price:2000, col:0xf97316, skid:0x27272a },
+  { code:'H07', name:'SkyFalcon VIP', price:10000, col:0xf8fafc, skid:0xd97706 },
+  { code:'H08', name:'NightStalker Stealth', price:10000, col:0x7c3aed, skid:0x090d16 },
+  { code:'H09', name:'Golden Eagle X', price:10000, col:0xeab308, skid:0x451a03 },
+  { code:'H10', name:'Titan Apex Heli', price:10000, col:0xec4899, skid:0x111827 }
+];
+
+const K_COIN='thar_c_v3', K_OWN='thar_o_v3', K_HOWN='thar_ho_v3', K_HSEL='thar_hs_v3', K_STR='thar_s_v3', K_BDG='thar_b_v3', K_LB='thar_l_v3', K_NM='thar_n_v3';
 let wallet = +localStorage.getItem(K_COIN) || 0;
 let owned = JSON.parse(localStorage.getItem(K_OWN) || '[0]');
 if (!Array.isArray(owned) || !owned.length) owned = [0];
+let hOwned = JSON.parse(localStorage.getItem(K_HOWN) || '[]');
+let curHeli = +localStorage.getItem(K_HSEL) || 0;
 let stars = JSON.parse(localStorage.getItem(K_STR) || '{}');
 let badges = JSON.parse(localStorage.getItem(K_BDG) || '[]');
 let pName = localStorage.getItem(K_NM) || '';
@@ -261,6 +292,7 @@ let lbViewId = 't1';
 
 function saveWallet(){ localStorage.setItem(K_COIN, wallet); document.getElementById('walletPill').textContent = `🪙 ${wallet.toLocaleString()} Coins`; }
 function saveOwned(){ localStorage.setItem(K_OWN, JSON.stringify([...new Set([0,...owned])])); }
+function saveHelis(){ localStorage.setItem(K_HOWN, JSON.stringify([...new Set(hOwned)])); localStorage.setItem(K_HSEL, String(curHeli)); }
 function totalStars(){ return TOURNAMENTS.reduce((s,t)=>s+(stars[t.id]||0),0); }
 
 function renderMeta(){
@@ -278,7 +310,7 @@ function renderMeta(){
 function setLbView(id){
   lbViewId = id;
   const t = TOURNAMENTS.find(x=>x.id===id)||TOURNAMENTS[0];
-  document.getElementById('homeLbTitle').textContent = `Leaderboard — ${t.name}`;
+  document.getElementById('homeLbTitle').innerHTML = `<span>Leaderboard — ${t.name}</span>`;
   document.getElementById('hudLbTitle').textContent = `LB: ${t.short}`;
   document.querySelectorAll('.lb-pill').forEach(b=>b.classList.toggle('act', b.dataset.id===id));
   const rows = (lbData[id]||[]).slice(0,4);
@@ -418,9 +450,9 @@ for (let z=-650; z<150; z+=14) [-3.6,3.6].forEach(x=>{
 
 const COIN_TIERS = [{amt:1000,col:0xfacc15,sc:1},{amt:2000,col:0x38bdf8,sc:1.2},{amt:10000,col:0xf43f5e,sc:1.45}];
 const cGeo = new THREE.CylinderGeometry(.75,.75,.22,18); cGeo.rotateZ(Math.PI/2);
-const coins = Array.from({length:14},(_,i)=>{
+const coins = Array.from({length:16},(_,i)=>{
   const m=new THREE.Mesh(cGeo, new THREE.MeshStandardMaterial({color:0xfacc15,metalness:.75,roughness:.2}));
-  m.position.set(7.6,1.15,-65-i*48); m.userData={tier:i%6===5?2:i%2===1?1:0, got:false};
+  m.position.set(7.6,1.15,-65-i*44); m.userData={tier:i%6===5?2:i%2===1?1:0, got:false};
   const t=COIN_TIERS[m.userData.tier]; m.material.color.setHex(t.col); m.scale.setScalar(t.sc);
   scene.add(m); return m;
 });
@@ -442,21 +474,36 @@ const pumps = [0,1].map(i=>{
   scene.add(g); return g;
 });
 
-// 3D Helicopter
+// Real 3D Helicopter (Body, Cabin, Skids, Tail Boom, Main & Tail Rotors)
 const heliGrp = new THREE.Group();
-const heliBody = new THREE.Mesh(new THREE.BoxGeometry(1.7,1.25,3.8), new THREE.MeshStandardMaterial({color:0xfacc15,metalness:.45,roughness:.35}));
-const heliCab = new THREE.Mesh(new THREE.BoxGeometry(1.55,.95,1.5), new THREE.MeshStandardMaterial({color:0x0f172a,metalness:.8,roughness:.15}));
+const heliBodyMat = new THREE.MeshStandardMaterial({color:0xfacc15,metalness:.5,roughness:.3});
+const heliSkidMat = new THREE.MeshStandardMaterial({color:0x1e293b,metalness:.6,roughness:.4});
+const heliBody = new THREE.Mesh(new THREE.BoxGeometry(1.75,1.2,3.7), heliBodyMat);
+const heliCab = new THREE.Mesh(new THREE.BoxGeometry(1.58,.95,1.55), new THREE.MeshStandardMaterial({color:0x0f172a,metalness:.85,roughness:.12}));
 heliCab.position.set(0,-.05,-1.25);
-const tailBoom = new THREE.Mesh(new THREE.BoxGeometry(.35,.35,3.2), new THREE.MeshStandardMaterial({color:0xd97706}));
-tailBoom.position.set(0,.15,3.2);
-const mainRotor = new THREE.Mesh(new THREE.BoxGeometry(6.4,.08,.32), new THREE.MeshStandardMaterial({color:0x1e293b}));
+const tailBoom = new THREE.Mesh(new THREE.BoxGeometry(.34,.34,3.3), heliBodyMat);
+tailBoom.position.set(0,.16,3.25);
+const tailFin = new THREE.Mesh(new THREE.BoxGeometry(.12,1.15,.65), heliBodyMat);
+tailFin.position.set(0,.62,4.75);
+const skidL = new THREE.Mesh(new THREE.BoxGeometry(.14,.14,3.4), heliSkidMat); skidL.position.set(-.82,-.88,0);
+const skidR = new THREE.Mesh(new THREE.BoxGeometry(.14,.14,3.4), heliSkidMat); skidR.position.set(.82,-.88,0);
+const strutL = new THREE.Mesh(new THREE.BoxGeometry(.12,.32,.12), heliSkidMat); strutL.position.set(-.82,-.72,-.8);
+const strutR = new THREE.Mesh(new THREE.BoxGeometry(.12,.32,.12), heliSkidMat); strutR.position.set(.82,-.72,-.8);
+const mainRotor = new THREE.Mesh(new THREE.BoxGeometry(7.2,.08,.34), new THREE.MeshStandardMaterial({color:0x090d16,metalness:.7,roughness:.25}));
 mainRotor.position.set(0,.82,-.2);
-const tailRotor = new THREE.Mesh(new THREE.BoxGeometry(.08,1.15,.22), new THREE.MeshStandardMaterial({color:0xf8fafc}));
-tailRotor.position.set(.22,.25,4.65);
-heliGrp.add(heliBody,heliCab,tailBoom,mainRotor,tailRotor);
+const tailRotor = new THREE.Mesh(new THREE.BoxGeometry(.08,1.25,.22), new THREE.MeshStandardMaterial({color:0xf8fafc}));
+tailRotor.position.set(.22,.25,4.75);
+heliGrp.add(heliBody,heliCab,tailBoom,tailFin,skidL,skidR,strutL,strutR,mainRotor,tailRotor);
 heliGrp.position.set(4,14.5,-35);
 scene.add(heliGrp);
 let heliBoost = false;
+
+function applyHeliSpec(idx){
+  const h = HELICOPTERS[idx] || HELICOPTERS[0];
+  heliBodyMat.color.setHex(h.col);
+  heliSkidMat.color.setHex(h.skid);
+}
+applyHeliSpec(curHeli);
 
 const scenGrp = new THREE.Group(); scene.add(scenGrp);
 let scenItems = [];
@@ -539,7 +586,22 @@ const st = {
 function toggleHeli(){
   heliBoost = !heliBoost;
   document.getElementById('heliBtn').classList.toggle('on', heliBoost);
-  toast(heliBoost ? '🚁 HELI CHASE & ROTOR BOOST ON!' : '🚁 HELI NORMAL FLIGHT', '#38bdf8');
+  toast(heliBoost ? `🚁 ${HELICOPTERS[curHeli].name} BOOST ON!` : `🚁 ${HELICOPTERS[curHeli].name} PATROL`, '#38bdf8');
+}
+function dropCoinsFromHeli(){
+  let dropped = 0;
+  coins.forEach((c, i) => {
+    if (!c.visible || c.userData.got) {
+      c.position.set(7.6, 1.15, -35 - i * 28);
+      c.userData.tier = i % 3 === 0 ? 2 : 1;
+      const t = COIN_TIERS[c.userData.tier];
+      c.material.color.setHex(t.col); c.scale.setScalar(t.sc);
+      c.userData.got = false; c.visible = true;
+      dropped++;
+    }
+  });
+  sfx.chime();
+  toast(`🪂 HELI NE ${dropped || coins.length} COINS GIRAYE!`, '#4ade80');
 }
 function refillPump(){
   st.fuel=100; st.pumping=false; document.getElementById('pumpBar').style.display='none';
@@ -579,7 +641,7 @@ function startTourn(idx){
   st.done=false; st.tLeft=t.sec||0;
   gndMat.color.setHex(t.gnd); roadMat.color.setHex(t.road); scene.background.setHex(t.sky); scene.fog.color.setHex(t.sky); scene.fog.density=t.fog;
   buildScen(t.theme);
-  coins.forEach((c,i)=>{ c.position.set(7.6,1.15,-65-i*48); c.userData.got=false; c.visible=true; });
+  coins.forEach((c,i)=>{ c.position.set(7.6,1.15,-65-i*44); c.userData.got=false; c.visible=true; });
   pumps.forEach((p,i)=>{ p.position.set(0,0,-210-i*360); p.userData.bon=false; });
   traffic.forEach((m,i)=>{ m.visible=i<t.traf; m.position.z=-75-i*40; m.userData.nm=false; });
   serviceCar(true);
@@ -623,9 +685,56 @@ function pickCar(i){
   spdLbl.textContent=`${c.speed} KM/H`; grpLbl.textContent=`${c.grip}%`; susLbl.textContent=`${c.susp}%`;
   serviceCar(true); syncCars();
 }
+function unlockNextCar(){
+  for(let i=0;i<CARS.length;i++){
+    if(!owned.includes(i)){
+      const c=CARS[i];
+      if(wallet>=c.price){
+        wallet-=c.price; saveWallet(); owned.push(i); saveOwned();
+        curCar=i; curPaint=c.paint; serviceCar(true); syncCars(); sfx.chime();
+        toast(`🔓 AGLA CAR #${c.num} ${c.name} UNLOCK! (-${c.price})`,'#4ade80');
+      } else {
+        toast(`🔒 Agla Car #${c.num} ke liye ${c.price-wallet} aur Coins chahiye!`,'#f87171');
+      }
+      return;
+    }
+  }
+  toast('🏆 SABHI 50 CARS UNLOCK HO CHUKI HAIN!','#facc15');
+}
+
+const heliListEl = document.getElementById('heliList');
+function renderHelis(){
+  heliListEl.innerHTML = HELICOPTERS.map((h, i) => {
+    const isOwn = hOwned.includes(i);
+    const isAct = curHeli === i && isOwn;
+    return `<div class="h-row ${isAct?'act':''}">
+      <div><b>#${h.code} ${h.name}</b><br><span style="color:#94a3b8;font-size:10px">${h.price} Coins</span></div>
+      <button class="h-btn ${isOwn?'own':''}" data-hi="${i}">${isAct?'ACTIVE':isOwn?'SELECT':'UNLOCK'}</button>
+    </div>`;
+  }).join('');
+  heliListEl.querySelectorAll('.h-btn').forEach(btn => {
+    btn.onclick = () => {
+      const i = +btn.dataset.hi, h = HELICOPTERS[i];
+      if(hOwned.includes(i)){
+        curHeli = i; saveHelis(); applyHeliSpec(i); renderHelis();
+        toast(`🚁 ${h.name} ACTIVE!`,'#38bdf8');
+      } else if(wallet >= h.price){
+        wallet -= h.price; saveWallet(); hOwned.push(i); curHeli = i; saveHelis();
+        applyHeliSpec(i); renderHelis(); sfx.chime();
+        toast(`🚁 ${h.name} UNLOCKED! (-${h.price} Coins)`,'#4ade80');
+      } else {
+        toast(`🔒 ${h.name} ke liye ${h.price-wallet} aur Coins chahiye!`,'#f87171');
+      }
+    };
+  });
+}
+
 hSel.onchange=()=>pickCar(+hSel.value); gSel.onchange=()=>pickCar(+gSel.value);
 document.getElementById('prevCar').onclick=()=>pickCar((curCar+49)%50);
 document.getElementById('nextCar').onclick=()=>pickCar((curCar+1)%50);
+document.getElementById('unlockNextCarBtn').onclick=unlockNextCar;
+document.getElementById('garUnlockNextBtn').onclick=unlockNextCar;
+document.getElementById('addDemoCoinsBtn').onclick=()=>{ wallet+=5000; saveWallet(); sfx.chime(); toast('🪙 +5000 DEMO COINS ADDED!','#4ade80'); };
 
 PAINTS.forEach((hex,i)=>{
   const col='#'+hex.toString(16).padStart(6,'0');
@@ -644,7 +753,7 @@ TOURNAMENTS.forEach((t,i)=>{
 });
 document.getElementById('hudLbNext').onclick=()=>setLbView(TOURNAMENTS[(TOURNAMENTS.findIndex(x=>x.id===lbViewId)+1)%7].id);
 document.getElementById('homeSaveName').onclick=()=>{ pName=document.getElementById('homeName').value.trim(); localStorage.setItem(K_NM,pName); toast('NAME SAVED!'); };
-document.getElementById('openHomeBtn').onclick=()=>{ renderMeta(); syncCars(); setLbView(st.t.id); document.getElementById('homepage').style.display='flex'; };
+document.getElementById('openHomeBtn').onclick=()=>{ renderMeta(); syncCars(); renderHelis(); setLbView(st.t.id); document.getElementById('homepage').style.display='flex'; };
 document.getElementById('banHomeBtn').onclick=()=>{ document.getElementById('banner').style.display='none'; document.getElementById('openHomeBtn').click(); };
 document.getElementById('replayBtn').onclick=()=>startTourn(TOURNAMENTS.findIndex(x=>x.id===st.t.id));
 
@@ -664,6 +773,7 @@ document.getElementById('svcBtn').onclick=()=>serviceCar(false);
 document.getElementById('garPumpBtn').onclick=refillPump;
 document.getElementById('botPumpBtn').onclick=refillPump;
 document.getElementById('heliBtn').onclick=toggleHeli;
+document.getElementById('airdropBtn').onclick=dropCoinsFromHeli;
 document.getElementById('muteBtn').onclick=()=>sfx.toggleMute();
 document.getElementById('musToggleBtn').onclick=()=>sfx.toggleMus();
 document.getElementById('sirenBtn').onclick=()=>sfx.siren();
@@ -683,7 +793,7 @@ const keys={};
 onkeydown=e=>{
   if(document.activeElement===document.getElementById('homeName'))return;
   sfx.init(); keys[e.code]=true;
-  if(e.code==='KeyC') st.cam=1-st.cam;
+  if(e.code==='KeyC') st.cam=(st.cam+1)%3;
   if(e.code==='KeyR') serviceCar(false);
   if(e.code==='KeyM') sfx.toggleMus();
   if(e.code==='KeyU') sfx.toggleMute();
@@ -694,7 +804,7 @@ onkeydown=e=>{
 onkeyup=e=>keys[e.code]=false;
 
 document.getElementById('homeName').value=pName;
-renderMeta(); syncCars(); setLbView('t1'); pickCar(0);
+renderMeta(); syncCars(); renderHelis(); setLbView('t1'); pickCar(0);
 
 const clk=new THREE.Clock();
 function anim(){
@@ -703,12 +813,13 @@ function anim(){
   st.sCd=Math.max(0,st.sCd-dt);
   sfx.tickCiti();
 
-  // 3D Helicopter Rotor & Flight
-  mainRotor.rotation.y += (heliBoost ? 28 : 18) * dt;
+  const heliUnlocked = hOwned.includes(curHeli);
+  heliGrp.visible = heliUnlocked || heliBoost;
+  mainRotor.rotation.y += (heliBoost ? 30 : 18) * dt;
   tailRotor.rotation.x += 24 * dt;
   const nowMs = performance.now();
-  heliGrp.position.x = THREE.MathUtils.lerp(heliGrp.position.x, st.cx + Math.sin(nowMs*.0012)*5, dt*1.5);
-  heliGrp.position.y = (heliBoost ? 11.5 : 14.5) + Math.sin(nowMs*.003)*.7;
+  heliGrp.position.x = THREE.MathUtils.lerp(heliGrp.position.x, st.cx + Math.sin(nowMs*.0012)*5.5, dt*1.5);
+  heliGrp.position.y = (heliBoost ? 11.2 : 14.5) + Math.sin(nowMs*.003)*.75;
   heliGrp.position.z = -35 + Math.cos(nowMs*.0015)*12;
   heliGrp.rotation.z = -Math.cos(nowMs*.0012)*.08;
   heliGrp.rotation.x = heliBoost ? -.12 : -.03;
@@ -821,7 +932,8 @@ function anim(){
   st.sh=Math.max(0,st.sh-dt*1.8);
   const sx=(Math.random()-.5)*st.sh, sy=(Math.random()-.5)*st.sh;
   if(st.cam===0){ camera.position.lerp(new THREE.Vector3(st.cx*.65+sx,3.85+st.cy+sy,8.2),.16); camera.lookAt(st.cx*.45,1.3+st.cy,-18); }
-  else { camera.position.set(st.cx+sx,1.85+st.cy+sy,-.4); camera.lookAt(st.cx,1.4+st.cy,-30); }
+  else if(st.cam===1){ camera.position.set(st.cx+sx,1.85+st.cy+sy,-.4); camera.lookAt(st.cx,1.4+st.cy,-30); }
+  else { camera.position.lerp(new THREE.Vector3(st.cx*0.5,16.5,11),.12); camera.lookAt(st.cx*0.3,1.2,-24); }
 
   distVal.textContent=st.dist.toFixed(2); distBar.style.width=st.dist+'%';
   spdVal.textContent=Math.round(Math.abs(st.spd));
