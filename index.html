@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Thar 7-Tournament • 50 Cars • 10 Helicopters • 10 Trains • Petrol Pump</title>
+<title>Thar 7-Tournament • 50 Cars • 10 Helicopters • 10 Trains</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;user-select:none}
   body{overflow:hidden;background:#090d16;font-family:system-ui,-apple-system,sans-serif;color:#f8fafc}
@@ -56,7 +56,7 @@
   .lb-card.top1{border-color:#facc15;background:linear-gradient(90deg,rgba(250,204,21,.22),rgba(250,204,21,.05));color:#fef08a}
   .lb-card.top2{border-color:#cbd5e1;background:linear-gradient(90deg,rgba(203,213,225,.16),rgba(255,255,255,.03))}
   .lb-card.top3{border-color:#d97706;background:linear-gradient(90deg,rgba(217,119,6,.18),rgba(255,255,255,.03))}
-  #hud{position:fixed;top:12px;left:12px;z-index:20;display:flex;flex-direction:column;gap:6px;pointer-events:none;min-width:255px}
+  #hud{position:fixed;top:12px;left:12px;z-index:20;display:flex;flex-direction:column;gap:6px;pointer-events:none;min-width:260px}
   .panel{background:rgba(15,23,42,.78);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.14);border-radius:11px;padding:8px 11px}
   .row{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:700;gap:8px}
   .bar{width:100%;height:7px;background:rgba(255,255,255,.14);border-radius:999px;overflow:hidden;margin-top:4px}
@@ -78,13 +78,15 @@
   .fx-row,.drive-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center}
   .fx-b{padding:7px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(15,23,42,.86);color:#f8fafc;font-weight:900;font-size:11px;cursor:pointer}
   .fx-b.pmp{background:rgba(234,179,8,.92);color:#090d16}
+  .fx-b.car{background:rgba(34,197,94,.24);border-color:#4ade80;color:#dcfce7}
   .fx-b.heli{background:rgba(56,189,248,.24);border-color:#38bdf8;color:#e0f2fe}
   .fx-b.trn{background:rgba(249,115,22,.28);border-color:#fb923c;color:#ffedd5}
-  .fx-b.on,.fx-b.heli.on,.fx-b.trn.on{background:#ef4444;border-color:#fca5a5;color:#fff}
+  .fx-b.act-mode{background:#ef4444;border-color:#fca5a5;color:#fff}
   .d-b{width:66px;height:52px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(15,23,42,.86);color:#fff;font-weight:900;font-size:12px;cursor:pointer}
   .d-b.gas{width:76px;background:rgba(34,197,94,.9);color:#052e16}
   .d-b.rev{width:64px;background:rgba(249,115,22,.9);color:#fff}
   .d-b.nos{width:70px;background:rgba(56,189,248,.9);color:#082f49}
+  .d-b.alt{width:64px;background:rgba(168,85,247,.9);color:#fff}
   .d-b.pr,.fx-b.pr{transform:scale(.94);filter:brightness(1.25)}
   #toast{position:fixed;top:20%;left:50%;transform:translateX(-50%);z-index:30;background:rgba(15,23,42,.92);border:2px solid #facc15;padding:8px 16px;border-radius:999px;font-weight:900;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s}
   #banner{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(2,6,23,.74)}
@@ -101,7 +103,7 @@
     <div class="home-top">
       <div>
         <div class="home-title">THAR 7-TOURNAMENT • 50 CARS • 10 HELICOPTERS • 10 TRAINS</div>
-        <div class="home-sub">Best Leaderboard • Agla Car Unlock • Side 10 Helicopters & 10 Trains Coin Unlock • Pump • +2000 Win Coins</div>
+        <div class="home-sub">Sabhi Chalte Hain: Car + Real Flying Helicopter (Space/Shift) + Real Track Train • Best Leaderboard • +2000 Win Coins</div>
       </div>
       <div class="home-stats">
         <span class="stat-pill" id="walletPill">🪙 0 Coins</span>
@@ -144,12 +146,12 @@
       </div>
 
       <div class="home-card">
-        <h2><span>🚁 10 Helicopters (Coin Unlock)</span></h2>
+        <h2><span>🚁 10 Helicopters (Fly + Unlock)</span></h2>
         <div class="side-list" id="heliList"></div>
       </div>
 
       <div class="home-card">
-        <h2><span>🚂 10 Trains (Coin Unlock)</span></h2>
+        <h2><span>🚂 10 Trains (Drive + Unlock)</span></h2>
         <div class="side-list" id="trainList"></div>
       </div>
     </div>
@@ -159,6 +161,7 @@
 <div id="hud">
   <div class="panel">
     <div class="row"><span id="hudMode">T1: Highway 100 KM</span><span id="hudTimer">FREE</span></div>
+    <div class="row" style="margin-top:3px"><span id="vehModeTag" style="color:#38bdf8">🚗 VEHICLE: CAR (F = Car)</span></div>
     <div class="row" style="margin-top:4px"><span>100 KM Race</span><span><span id="distVal">0.00</span> / 100 KM</span></div>
     <div class="bar"><div class="fill" id="distBar" style="background:#38bdf8;width:0%"></div></div>
   </div>
@@ -171,7 +174,7 @@
     <div class="bar"><div class="fill" id="fuelBar" style="background:#facc15"></div></div>
     <div class="row" style="margin-top:5px"><span>🛠️ Health <span id="engTag" style="color:#4ade80">[OK]</span></span><span><span id="hpVal">100</span>%</span></div>
     <div class="bar"><div class="fill" id="hpBar" style="background:#22c55e"></div></div>
-    <div class="row" style="margin-top:5px"><span>⚡ Nitro</span><span><span id="nosVal">100</span>%</span></div>
+    <div class="row" style="margin-top:5px"><span>⚡ Nitro / Alt</span><span><span id="nosVal">100</span>%</span></div>
     <div class="bar"><div class="fill" id="nosBar" style="background:#38bdf8"></div></div>
   </div>
   <div class="panel hud-lb">
@@ -207,10 +210,11 @@
 
 <div id="bottom">
   <div class="fx-row">
-    <button class="fx-b pmp" id="botPumpBtn">⛽ PETROL PUMP</button>
-    <button class="fx-b heli" id="heliBtn">🚁 HELI (G)</button>
-    <button class="fx-b heli" id="airdropBtn">🪂 AIRDROP</button>
+    <button class="fx-b car act-mode" id="carModeBtn">🚗 CAR (F)</button>
+    <button class="fx-b heli" id="heliBtn">🚁 FLY HELI (G)</button>
     <button class="fx-b trn" id="trainBtn">🚂 TRAIN (T)</button>
+    <button class="fx-b heli" id="airdropBtn">🪂 AIRDROP</button>
+    <button class="fx-b pmp" id="botPumpBtn">⛽ PUMP</button>
     <button class="fx-b" id="hornBtn">📢 HORN</button>
     <button class="fx-b" id="citiBtn">📯 CITI</button>
     <button class="fx-b" id="sirenBtn">🚨 SIREN</button>
@@ -219,6 +223,7 @@
     <button class="d-b" id="bLeft">◄ LEFT</button>
     <button class="d-b rev" id="bRev">REV ▼</button>
     <button class="d-b gas" id="bGas">GAS ▲</button>
+    <button class="d-b alt" id="bUp">UP ⬆</button>
     <button class="d-b nos" id="bNos">NITRO</button>
     <button class="d-b" id="bRight">RIGHT ►</button>
   </div>
@@ -277,32 +282,32 @@ const CARS = CAR_NAMES.map((name, i) => ({
 }));
 
 const HELICOPTERS = [
-  { code:'H01', name:'Chetak Patrol', price:1000, col:0xfacc15, skid:0x1e293b },
-  { code:'H02', name:'Dhruv ALH', price:1000, col:0x38bdf8, skid:0x0f172a },
-  { code:'H03', name:'Rudra Gunship', price:1000, col:0x22c55e, skid:0x14532d },
-  { code:'H04', name:'Apache Guardian', price:2000, col:0xef4444, skid:0x18181b },
-  { code:'H05', name:'Blackhawk Recon', price:2000, col:0x64748b, skid:0x090d16 },
-  { code:'H06', name:'Chinook Heavy', price:2000, col:0xf97316, skid:0x27272a },
-  { code:'H07', name:'SkyFalcon VIP', price:10000, col:0xf8fafc, skid:0xd97706 },
-  { code:'H08', name:'NightStalker', price:10000, col:0x7c3aed, skid:0x090d16 },
-  { code:'H09', name:'Golden Eagle X', price:10000, col:0xeab308, skid:0x451a03 },
-  { code:'H10', name:'Titan Apex Heli', price:10000, col:0xec4899, skid:0x111827 }
+  { code:'H01', name:'Chetak Patrol', price:1000, col:0xfacc15, skid:0x1e293b, spd:260 },
+  { code:'H02', name:'Dhruv ALH', price:1000, col:0x38bdf8, skid:0x0f172a, spd:280 },
+  { code:'H03', name:'Rudra Gunship', price:1000, col:0x22c55e, skid:0x14532d, spd:300 },
+  { code:'H04', name:'Apache Guardian', price:2000, col:0xef4444, skid:0x18181b, spd:330 },
+  { code:'H05', name:'Blackhawk Recon', price:2000, col:0x64748b, skid:0x090d16, spd:345 },
+  { code:'H06', name:'Chinook Heavy', price:2000, col:0xf97316, skid:0x27272a, spd:360 },
+  { code:'H07', name:'SkyFalcon VIP', price:10000, col:0xf8fafc, skid:0xd97706, spd:400 },
+  { code:'H08', name:'NightStalker', price:10000, col:0x7c3aed, skid:0x090d16, spd:420 },
+  { code:'H09', name:'Golden Eagle X', price:10000, col:0xeab308, skid:0x451a03, spd:440 },
+  { code:'H10', name:'Titan Apex Heli', price:10000, col:0xec4899, skid:0x111827, spd:470 }
 ];
 
 const TRAINS = [
-  { code:'TR01', name:'Vande Bharat Exp', price:1000, eng:0xf8fafc, stripe:0x2563eb },
-  { code:'TR02', name:'Rajdhani Super', price:1000, eng:0xdc2626, stripe:0xfacc15 },
-  { code:'TR03', name:'Shatabdi Blaze', price:1000, eng:0x0284c7, stripe:0xf8fafc },
-  { code:'TR04', name:'Duronto Swift', price:2000, eng:0x16a34a, stripe:0xfacc15 },
-  { code:'TR05', name:'Tejas Bullet', price:2000, eng:0xea580c, stripe:0x1e293b },
-  { code:'TR06', name:'Garib Rath X', price:2000, eng:0x0d9488, stripe:0xfde047 },
-  { code:'TR07', name:'Maharaja Royal', price:10000, eng:0x7c3aed, stripe:0xfacc15 },
-  { code:'TR08', name:'Shinkansen Maglev', price:10000, eng:0xec4899, stripe:0xf8fafc },
-  { code:'TR09', name:'Eurostar Thunder', price:10000, eng:0x1d4ed8, stripe:0x38bdf8 },
-  { code:'TR10', name:'Titan HyperRail', price:10000, eng:0xf59e0b, stripe:0xef4444 }
+  { code:'TR01', name:'Vande Bharat Exp', price:1000, eng:0xf8fafc, stripe:0x2563eb, spd:220 },
+  { code:'TR02', name:'Rajdhani Super', price:1000, eng:0xdc2626, stripe:0xfacc15, spd:235 },
+  { code:'TR03', name:'Shatabdi Blaze', price:1000, eng:0x0284c7, stripe:0xf8fafc, spd:250 },
+  { code:'TR04', name:'Duronto Swift', price:2000, eng:0x16a34a, stripe:0xfacc15, spd:270 },
+  { code:'TR05', name:'Tejas Bullet', price:2000, eng:0xea580c, stripe:0x1e293b, spd:290 },
+  { code:'TR06', name:'Garib Rath X', price:2000, eng:0x0d9488, stripe:0xfde047, spd:305 },
+  { code:'TR07', name:'Maharaja Royal', price:10000, eng:0x7c3aed, stripe:0xfacc15, spd:330 },
+  { code:'TR08', name:'Shinkansen Maglev', price:10000, eng:0xec4899, stripe:0xf8fafc, spd:360 },
+  { code:'TR09', name:'Eurostar Thunder', price:10000, eng:0x1d4ed8, stripe:0x38bdf8, spd:380 },
+  { code:'TR10', name:'Titan HyperRail', price:10000, eng:0xf59e0b, stripe:0xef4444, spd:410 }
 ];
 
-const K_COIN='thar_c_v4', K_OWN='thar_o_v4', K_HOWN='thar_ho_v4', K_HSEL='thar_hs_v4', K_TOWN='thar_to_v4', K_TSEL='thar_ts_v4', K_STR='thar_s_v4', K_BDG='thar_b_v4', K_LB='thar_l_v4', K_NM='thar_n_v4';
+const K_COIN='thar_c_v5', K_OWN='thar_o_v5', K_HOWN='thar_ho_v5', K_HSEL='thar_hs_v5', K_TOWN='thar_to_v5', K_TSEL='thar_ts_v5', K_STR='thar_s_v5', K_BDG='thar_b_v5', K_LB='thar_l_v5', K_NM='thar_n_v5';
 let wallet = +localStorage.getItem(K_COIN) || 0;
 let owned = JSON.parse(localStorage.getItem(K_OWN) || '[0]');
 if (!Array.isArray(owned) || !owned.length) owned = [0];
@@ -418,10 +423,11 @@ class AudioSys {
   crash(){ this.tone([110,72,52],.22); }
   chime(){ this.tone([523.3,659.3,784,1046.5],.18); }
   coin(amt){ this.tone(amt>=10000?[880,1174.7,1568]:[784,1046.5],.14); }
-  eng(spd,nos,blown,g){
+  eng(spd,nos,blown,g,mode){
     if(!this.ctx)return;
     if(blown||this.muted){this.eGain.gain.setTargetAtTime(.005,this.ctx.currentTime,.1);return;}
-    this.eOsc.frequency.setTargetAtTime(46+(Math.abs(spd)/340)*140+(g||1)*10+(nos?40:0),this.ctx.currentTime,.06);
+    const base = mode==='heli' ? 95 : mode==='train' ? 38 : 46;
+    this.eOsc.frequency.setTargetAtTime(base+(Math.abs(spd)/340)*140+(g||1)*10+(nos?40:0),this.ctx.currentTime,.06);
   }
   loopMus(){
     clearInterval(this.mTmr); this.mTmr=null;
@@ -466,7 +472,6 @@ const road = new THREE.Mesh(new THREE.PlaneGeometry(ROAD_W,1400), roadMat); road
 const gndMat = new THREE.MeshStandardMaterial({ color:0x15803d, roughness:1 });
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(950,1400), gndMat); ground.rotation.x=-Math.PI/2; ground.position.y=-.05; scene.add(ground);
 
-// Side Railway Track + Real 3D Train (Locomotive + 3 Coaches)
 const RAIL_X = 13.5;
 [-.45, .45].forEach(rx => {
   const rail = new THREE.Mesh(new THREE.BoxGeometry(.14, .18, 1400), new THREE.MeshStandardMaterial({color:0xcbd5e1,metalness:.85,roughness:.2}));
@@ -485,7 +490,6 @@ const trWheelGeo = new THREE.CylinderGeometry(.38, .38, .25, 14); trWheelGeo.rot
 const trWheelMat = new THREE.MeshStandardMaterial({color:0x1e293b,metalness:.7,roughness:.3});
 const trainWheels = [];
 
-// Locomotive
 const loco = new THREE.Group();
 const locoBody = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.85, 5.4), trEngMat); locoBody.position.y = 1.25;
 const locoStripe = new THREE.Mesh(new THREE.BoxGeometry(1.96, .35, 5.42), trStrMat); locoStripe.position.y = 1.1;
@@ -494,7 +498,6 @@ const headLight = new THREE.Mesh(new THREE.SphereGeometry(.22, 10, 10), new THRE
 loco.add(locoBody, locoStripe, locoCab, headLight);
 trainGrp.add(loco);
 
-// 3 Passenger Coaches
 [6.4, 12.6, 18.8].forEach(cz => {
   const coach = new THREE.Group();
   const cBody = new THREE.Mesh(new THREE.BoxGeometry(1.88, 1.75, 5.6), trEngMat); cBody.position.y = 1.22;
@@ -513,11 +516,9 @@ trainGrp.add(loco);
     });
   });
 });
-trainGrp.position.set(RAIL_X, 0, -90);
+trainGrp.position.set(RAIL_X, 0, -25);
 scene.add(trainGrp);
 
-let trainFast = false;
-let trainPosZ = -90;
 function applyTrainSpec(idx){
   const tr = TRAINS[idx] || TRAINS[0];
   trEngMat.color.setHex(tr.eng);
@@ -583,9 +584,8 @@ mainRotor.position.set(0,.82,-.2);
 const tailRotor = new THREE.Mesh(new THREE.BoxGeometry(.08,1.25,.22), new THREE.MeshStandardMaterial({color:0xf8fafc}));
 tailRotor.position.set(.22,.25,4.75);
 heliGrp.add(heliBody,heliCab,tailBoom,tailFin,skidL,skidR,strutL,strutR,mainRotor,tailRotor);
-heliGrp.position.set(4,14.5,-35);
+heliGrp.position.set(4,6.5,-22);
 scene.add(heliGrp);
-let heliBoost = false;
 
 function applyHeliSpec(idx){
   const h = HELICOPTERS[idx] || HELICOPTERS[0];
@@ -666,23 +666,37 @@ const traffic = Array.from({length:20},(_,i)=>{
 });
 
 const st = {
-  t: TOURNAMENTS[0], spd:0, fuel:100, pumping:false, dist:0, runCoin:0, score:0, hp:100, blown:false,
-  nos:100, cx:0, cy:0, vy:0, vx:0, cam:0, sh:0, wx:0, done:false, sCd:0, tLeft:0,
-  L:false, R:false, G:false, RV:false, N:false,
+  t: TOURNAMENTS[0], mode:'car', spd:0, fuel:100, pumping:false, dist:0, runCoin:0, score:0, hp:100, blown:false,
+  nos:100, cx:0, cy:0, vy:0, vx:0, hx:3.5, hy:6.5, hvx:0, hvy:0, hspd:0,
+  trSpd:0, trPosZ:-25, cam:0, sh:0, wx:0, done:false, sCd:0, tLeft:0,
+  L:false, R:false, G:false, RV:false, N:false, UP:false,
   tun:{ max:285, grip:.62, sus:.45, nos:1.5 }
 };
 
-function toggleHeli(){
-  heliBoost = !heliBoost;
-  document.getElementById('heliBtn').classList.toggle('on', heliBoost);
-  toast(heliBoost ? `🚁 ${HELICOPTERS[curHeli].name} BOOST ON!` : `🚁 ${HELICOPTERS[curHeli].name} PATROL`, '#38bdf8');
+function setVehMode(m){
+  st.mode = m;
+  document.getElementById('carModeBtn').classList.toggle('act-mode', m==='car');
+  document.getElementById('heliBtn').classList.toggle('act-mode', m==='heli');
+  document.getElementById('trainBtn').classList.toggle('act-mode', m==='train');
+  const tag = document.getElementById('vehModeTag');
+  if(m==='heli'){
+    st.hy = Math.max(4.5, st.hy);
+    tag.textContent = `🚁 FLYING: ${HELICOPTERS[curHeli].name} (Space=Up, Shift=Down, F=Car)`;
+    tag.style.color = '#38bdf8';
+    toast(`🚁 ${HELICOPTERS[curHeli].name} FLY MODE! (W/S/A/D + Space)`, '#38bdf8');
+  } else if(m==='train'){
+    st.trSpd = Math.max(st.trSpd, 110);
+    sfx.trainHorn();
+    tag.textContent = `🚂 DRIVING: ${TRAINS[curTrain].name} (W/S Speed, F=Car)`;
+    tag.style.color = '#fb923c';
+    toast(`🚂 ${TRAINS[curTrain].name} TRAIN MODE!`, '#fb923c');
+  } else {
+    tag.textContent = `🚗 DRIVING: ${CARS[curCar].name} (G=Heli, T=Train)`;
+    tag.style.color = '#4ade80';
+    toast(`🚗 ${CARS[curCar].name} CAR MODE!`, '#4ade80');
+  }
 }
-function toggleTrain(){
-  trainFast = !trainFast;
-  document.getElementById('trainBtn').classList.toggle('on', trainFast);
-  sfx.trainHorn();
-  toast(trainFast ? `🚂 ${TRAINS[curTrain].name} EXPRESS SPEED!` : `🚂 ${TRAINS[curTrain].name} CRUISE`, '#fb923c');
-}
+
 function dropCoinsFromHeli(){
   let dropped = 0;
   coins.forEach((c, i) => {
@@ -732,14 +746,16 @@ function startTourn(idx){
   localStorage.setItem(K_NM, pName);
   sfx.init();
   const t = TOURNAMENTS[idx]||TOURNAMENTS[0];
-  st.t=t; st.spd=0; st.dist=0; st.runCoin=0; st.score=0; st.cx=0; st.cy=0; st.vy=0; st.vx=0;
-  st.done=false; st.tLeft=t.sec||0; trainPosZ=-90;
+  st.t=t; st.spd=0; st.hspd=0; st.trSpd=0; st.dist=0; st.runCoin=0; st.score=0;
+  st.cx=0; st.cy=0; st.vy=0; st.vx=0; st.hx=3.5; st.hy=6.5; st.hvx=0; st.trPosZ=-25;
+  st.done=false; st.tLeft=t.sec||0;
   gndMat.color.setHex(t.gnd); roadMat.color.setHex(t.road); scene.background.setHex(t.sky); scene.fog.color.setHex(t.sky); scene.fog.density=t.fog;
   buildScen(t.theme);
   coins.forEach((c,i)=>{ c.position.set(7.6,1.15,-65-i*44); c.userData.got=false; c.visible=true; });
   pumps.forEach((p,i)=>{ p.position.set(0,0,-210-i*360); p.userData.bon=false; });
   traffic.forEach((m,i)=>{ m.visible=i<t.traf; m.position.z=-75-i*40; m.userData.nm=false; });
   serviceCar(true);
+  setVehMode('car');
   document.getElementById('hudMode').textContent = `${t.short}: ${t.name}`;
   document.getElementById('hudTimer').textContent = t.sec ? `${t.sec}s` : 'FREE';
   setLbView(t.id);
@@ -803,8 +819,8 @@ function renderHelis(){
     const isOwn = hOwned.includes(i);
     const isAct = curHeli === i && isOwn;
     return `<div class="s-row ${isAct?'act-h':''}">
-      <div><b>#${h.code} ${h.name}</b><br><span style="color:#94a3b8;font-size:9.5px">${h.price} Coins</span></div>
-      <button class="s-btn ${isOwn?'own':''}" data-hi="${i}">${isAct?'ACTIVE':isOwn?'SELECT':'UNLOCK'}</button>
+      <div><b>#${h.code} ${h.name}</b><br><span style="color:#94a3b8;font-size:9.5px">${h.spd} KM/H • ${h.price} Coins</span></div>
+      <button class="s-btn ${isOwn?'own':''}" data-hi="${i}">${isAct?'FLYING':isOwn?'FLY':'UNLOCK'}</button>
     </div>`;
   }).join('');
   heliListEl.querySelectorAll('.s-btn').forEach(btn => {
@@ -812,7 +828,8 @@ function renderHelis(){
       const i = +btn.dataset.hi, h = HELICOPTERS[i];
       if(hOwned.includes(i)){
         curHeli = i; saveHelis(); applyHeliSpec(i); renderHelis();
-        toast(`🚁 ${h.name} ACTIVE!`,'#38bdf8');
+        if(document.getElementById('homepage').style.display==='none') setVehMode('heli');
+        toast(`🚁 ${h.name} READY TO FLY!`,'#38bdf8');
       } else if(wallet >= h.price){
         wallet -= h.price; saveWallet(); hOwned.push(i); curHeli = i; saveHelis();
         applyHeliSpec(i); renderHelis(); sfx.chime();
@@ -830,8 +847,8 @@ function renderTrains(){
     const isOwn = tOwned.includes(i);
     const isAct = curTrain === i && isOwn;
     return `<div class="s-row ${isAct?'act-t':''}">
-      <div><b>#${tr.code} ${tr.name}</b><br><span style="color:#94a3b8;font-size:9.5px">${tr.price} Coins</span></div>
-      <button class="s-btn ${isOwn?'own':''}" data-ti="${i}">${isAct?'ACTIVE':isOwn?'SELECT':'UNLOCK'}</button>
+      <div><b>#${tr.code} ${tr.name}</b><br><span style="color:#94a3b8;font-size:9.5px">${tr.spd} KM/H • ${tr.price} Coins</span></div>
+      <button class="s-btn ${isOwn?'own':''}" data-ti="${i}">${isAct?'DRIVING':isOwn?'DRIVE':'UNLOCK'}</button>
     </div>`;
   }).join('');
   trainListEl.querySelectorAll('.s-btn').forEach(btn => {
@@ -839,7 +856,8 @@ function renderTrains(){
       const i = +btn.dataset.ti, tr = TRAINS[i];
       if(tOwned.includes(i)){
         curTrain = i; saveTrains(); applyTrainSpec(i); renderTrains(); sfx.trainHorn();
-        toast(`🚂 ${tr.name} ACTIVE ON TRACK!`,'#fb923c');
+        if(document.getElementById('homepage').style.display==='none') setVehMode('train');
+        toast(`🚂 ${tr.name} READY TO DRIVE!`,'#fb923c');
       } else if(wallet >= tr.price){
         wallet -= tr.price; saveWallet(); tOwned.push(i); curTrain = i; saveTrains();
         applyTrainSpec(i); renderTrains(); sfx.trainHorn();
@@ -894,8 +912,9 @@ document.getElementById('wxBtn').onclick=()=>{
 document.getElementById('svcBtn').onclick=()=>serviceCar(false);
 document.getElementById('garPumpBtn').onclick=refillPump;
 document.getElementById('botPumpBtn').onclick=refillPump;
-document.getElementById('heliBtn').onclick=toggleHeli;
-document.getElementById('trainBtn').onclick=toggleTrain;
+document.getElementById('carModeBtn').onclick=()=>setVehMode('car');
+document.getElementById('heliBtn').onclick=()=>setVehMode(st.mode==='heli'?'car':'heli');
+document.getElementById('trainBtn').onclick=()=>setVehMode(st.mode==='train'?'car':'train');
 document.getElementById('airdropBtn').onclick=dropCoinsFromHeli;
 document.getElementById('muteBtn').onclick=()=>sfx.toggleMute();
 document.getElementById('musToggleBtn').onclick=()=>sfx.toggleMus();
@@ -907,7 +926,7 @@ function holdBtn(id, k){
   const up=e=>{ e.preventDefault(); st[k]=false; el.classList.remove('pr'); };
   el.onpointerdown=dn; el.onpointerup=up; el.onpointerleave=up; el.onpointercancel=up;
 }
-holdBtn('bLeft','L'); holdBtn('bRight','R'); holdBtn('bGas','G'); holdBtn('bRev','RV'); holdBtn('bNos','N');
+holdBtn('bLeft','L'); holdBtn('bRight','R'); holdBtn('bGas','G'); holdBtn('bRev','RV'); holdBtn('bNos','N'); holdBtn('bUp','UP');
 
 const hb=document.getElementById('hornBtn'); hb.onpointerdown=e=>{e.preventDefault();sfx.horn(true);hb.classList.add('pr')}; hb.onpointerup=hb.onpointerleave=()=>{sfx.horn(false);hb.classList.remove('pr')};
 const cb=document.getElementById('citiBtn'); cb.onpointerdown=e=>{e.preventDefault();sfx.setCiti(true);cb.classList.add('pr')}; cb.onpointerup=cb.onpointerleave=()=>{sfx.setCiti(false);cb.classList.remove('pr')};
@@ -921,9 +940,10 @@ onkeydown=e=>{
   if(e.code==='KeyM') sfx.toggleMus();
   if(e.code==='KeyU') sfx.toggleMute();
   if(e.code==='KeyN') document.getElementById('wxBtn').click();
-  if(e.code==='KeyH') sfx.siren();
-  if(e.code==='KeyG') toggleHeli();
-  if(e.code==='KeyT') toggleTrain();
+  if(e.code==='KeyH'){ sfx.siren(); if(st.mode==='train') sfx.trainHorn(); }
+  if(e.code==='KeyG') setVehMode(st.mode==='heli'?'car':'heli');
+  if(e.code==='KeyT') setVehMode(st.mode==='train'?'car':'train');
+  if(e.code==='KeyF') setVehMode('car');
 };
 onkeyup=e=>keys[e.code]=false;
 
@@ -937,25 +957,12 @@ function anim(){
   st.sCd=Math.max(0,st.sCd-dt);
   sfx.tickCiti();
 
-  const heliUnlocked = hOwned.includes(curHeli);
-  heliGrp.visible = heliUnlocked || heliBoost;
-  mainRotor.rotation.y += (heliBoost ? 30 : 18) * dt;
-  tailRotor.rotation.x += 24 * dt;
-  const nowMs = performance.now();
-  heliGrp.position.x = THREE.MathUtils.lerp(heliGrp.position.x, st.cx + Math.sin(nowMs*.0012)*5.5, dt*1.5);
-  heliGrp.position.y = (heliBoost ? 11.2 : 14.5) + Math.sin(nowMs*.003)*.75;
-  heliGrp.position.z = -35 + Math.cos(nowMs*.0015)*12;
-  heliGrp.rotation.z = -Math.cos(nowMs*.0012)*.08;
-  heliGrp.rotation.x = heliBoost ? -.12 : -.03;
-
-  // Real 3D Train running along side track
-  const trainSpd = (trainFast ? 145 : 75) + st.spd * 0.35;
-  trainPosZ += (trainSpd / 3.6) * dt;
-  if (trainPosZ > 65) trainPosZ = -560;
-  trainGrp.position.z = trainPosZ;
-  trainWheels.forEach(w => { w.rotation.x -= (trainSpd / 10) * dt; });
+  const L=st.L||keys['KeyA']||keys['ArrowLeft'], R=st.R||keys['KeyD']||keys['ArrowRight'];
+  const RV=st.RV||keys['KeyS']||keys['ArrowDown'], GAS=st.G||keys['KeyW']||keys['ArrowUp'];
+  const UP=st.UP||keys['Space'], DN=st.N||keys['ShiftLeft']||keys['ShiftRight'];
 
   const inHome=document.getElementById('homepage').style.display!=='none';
+  let worldSpd = 0;
 
   if(!st.done && !inHome){
     if(st.t.sec){
@@ -969,41 +976,72 @@ function anim(){
         document.getElementById('banner').style.display='flex';
       }
     }
-    const L=st.L||keys['KeyA']||keys['ArrowLeft'], R=st.R||keys['KeyD']||keys['ArrowRight'], RV=st.RV||keys['KeyS']||keys['ArrowDown'];
-    const ok=!st.blown && (st.fuel>.2 || st.pumping);
-    const gas=ok && !RV && (L||R||st.G||keys['KeyW']||keys['ArrowUp']);
-    const nos=(st.N||keys['ShiftLeft']||keys['ShiftRight']) && st.nos>2 && ok && !RV;
-    const maxS=st.tun.max*(ok?(.65+.35*(st.hp/100)):0)*(nos?st.tun.nos:1);
 
-    if(RV&&ok) st.spd=st.spd>5?st.spd-210*dt:Math.max(-95,st.spd-110*dt);
-    else if(gas||nos){ st.spd+=(nos?190:135)*dt; if(!st.pumping)st.fuel=Math.max(0,st.fuel-(nos?2.5:1.1)*dt); }
-    else if(!ok) st.spd=THREE.MathUtils.lerp(st.spd,0,dt*2.2);
-    else st.spd=st.spd>0?Math.max(0,st.spd-48*dt):Math.min(0,st.spd+55*dt);
-    st.spd=THREE.MathUtils.clamp(st.spd,-95,maxS);
+    if(st.mode==='heli'){
+      const hSpec = HELICOPTERS[curHeli] || HELICOPTERS[0];
+      const maxH = hSpec.spd * (DN ? 1.35 : 1);
+      if(GAS||DN) st.hspd = Math.min(maxH, st.hspd + (DN?220:155)*dt);
+      else if(RV) st.hspd = Math.max(-70, st.hspd - 140*dt);
+      else st.hspd = THREE.MathUtils.lerp(st.hspd, 0, dt*2.5);
 
-    if(nos){ st.nos=Math.max(0,st.nos-25*dt); flames.forEach(f=>f.visible=true); }
-    else { st.nos=Math.min(100,st.nos+11*dt); flames.forEach(f=>f.visible=false); }
-    const gNum=st.spd<-2?-1:st.spd<=2?0:Math.min(6,Math.ceil(st.spd/45));
-    sfx.eng(st.spd,nos,st.blown,gNum);
+      const hDir = (R?1:0) - (L?1:0);
+      st.hvx = THREE.MathUtils.lerp(st.hvx, hDir * 24, dt*6);
+      st.hx = THREE.MathUtils.clamp(st.hx + st.hvx*dt, -38, 38);
+      if(UP) st.hy = Math.min(34, st.hy + 12*dt);
+      else if(DN) st.hy = Math.max(2.2, st.hy - 12*dt);
+      else st.hy += Math.sin(performance.now()*.004)*0.015;
 
-    if(sfx.srn && sRed && sBlu){
-      const fl=Math.floor(nowMs/110)%2===0;
-      sRed.material.color.setHex(fl?0xff1e1e:0x550000); sBlu.material.color.setHex(fl?0x001155:0x1e90ff);
+      worldSpd = st.hspd;
+      sfx.eng(st.hspd, DN, false, 3, 'heli');
+      flames.forEach(f=>f.visible=false);
+    } else if(st.mode==='train'){
+      const tSpec = TRAINS[curTrain] || TRAINS[0];
+      if(GAS) st.trSpd = Math.min(tSpec.spd, st.trSpd + 115*dt);
+      else if(RV) st.trSpd = Math.max(-50, st.trSpd - 130*dt);
+      else st.trSpd = THREE.MathUtils.lerp(st.trSpd, 65, dt*1.2);
+
+      worldSpd = st.trSpd;
+      sfx.eng(st.trSpd, false, false, 4, 'train');
+      flames.forEach(f=>f.visible=false);
+    } else {
+      const ok=!st.blown && (st.fuel>.2 || st.pumping);
+      const gas=ok && !RV && (L||R||GAS);
+      const nos=DN && st.nos>2 && ok && !RV;
+      const maxS=st.tun.max*(ok?(.65+.35*(st.hp/100)):0)*(nos?st.tun.nos:1);
+
+      if(RV&&ok) st.spd=st.spd>5?st.spd-210*dt:Math.max(-95,st.spd-110*dt);
+      else if(gas||nos){ st.spd+=(nos?190:135)*dt; if(!st.pumping)st.fuel=Math.max(0,st.fuel-(nos?2.5:1.1)*dt); }
+      else if(!ok) st.spd=THREE.MathUtils.lerp(st.spd,0,dt*2.2);
+      else st.spd=st.spd>0?Math.max(0,st.spd-48*dt):Math.min(0,st.spd+55*dt);
+      st.spd=THREE.MathUtils.clamp(st.spd,-95,maxS);
+
+      if(nos){ st.nos=Math.max(0,st.nos-25*dt); flames.forEach(f=>f.visible=true); }
+      else { st.nos=Math.min(100,st.nos+11*dt); flames.forEach(f=>f.visible=false); }
+      const gNum=st.spd<-2?-1:st.spd<=2?0:Math.min(6,Math.ceil(st.spd/45));
+      sfx.eng(st.spd,nos,st.blown,gNum,'car');
+
+      if(sfx.srn && sRed && sBlu){
+        const fl=Math.floor(performance.now()/110)%2===0;
+        sRed.material.color.setHex(fl?0xff1e1e:0x550000); sBlu.material.color.setHex(fl?0x001155:0x1e90ff);
+      }
+
+      const grp=st.tun.grip*WX[st.wx].g*st.t.grip;
+      const stDir=((R?1:0)-(L?1:0))*(st.spd<-2?-1:1);
+      st.vx=THREE.MathUtils.lerp(st.vx,stDir*(18+Math.abs(st.spd)*.036)*(.65+grp*.45),Math.min(1,dt*(5+grp*9)));
+      st.cx=THREE.MathUtils.clamp(st.cx+st.vx*dt,-ROAD_W/2+1.4,ROAD_W/2-1.4);
+      worldSpd = st.spd;
     }
 
-    const grp=st.tun.grip*WX[st.wx].g*st.t.grip;
-    const stDir=((R?1:0)-(L?1:0))*(st.spd<-2?-1:1);
-    st.vx=THREE.MathUtils.lerp(st.vx,stDir*(18+Math.abs(st.spd)*.036)*(.65+grp*.45),Math.min(1,dt*(5+grp*9)));
-    st.cx=THREE.MathUtils.clamp(st.cx+st.vx*dt,-ROAD_W/2+1.4,ROAD_W/2-1.4);
-
-    const wv=(st.spd/3.6)*dt;
+    const wv=(worldSpd/3.6)*dt;
     markers.forEach(m=>{ m.position.z+=wv; if(m.position.z>60)m.position.z-=780; if(m.position.z<-720)m.position.z+=780; });
     scenItems.forEach(it=>{ it.position.z+=wv; if(it.position.z>70)it.position.z-=720; if(it.position.z<-660)it.position.z+=720; });
 
+    const pickerX = st.mode==='heli' ? st.hx : st.mode==='train' ? RAIL_X : st.cx;
+    const pickerSpan = st.mode==='heli' ? 4.2 : 2.3;
     coins.forEach(c=>{
       c.position.z+=wv; c.rotation.y+=3*dt;
       if(c.position.z>35){ c.position.z=-635-Math.random()*50; c.userData.got=false; c.visible=true; }
-      if(!c.userData.got && c.visible && Math.abs(c.position.z)<3.4 && Math.abs(st.cx-7.6)<2.3){
+      if(!c.userData.got && c.visible && Math.abs(c.position.z)<3.6 && Math.abs(pickerX-7.6)<pickerSpan){
         c.userData.got=true; c.visible=false;
         const amt=COIN_TIERS[c.userData.tier].amt;
         st.runCoin+=amt; wallet+=amt; st.score+=amt; saveWallet(); sfx.coin(amt); toast(`🪙 +${amt} COINS!`,amt>=10000?'#f43f5e':'#facc15');
@@ -1013,7 +1051,7 @@ function anim(){
     let inPmp=false;
     pumps.forEach(p=>{
       p.position.z+=wv; if(p.position.z>40){p.position.z=-620;p.userData.bon=false;}
-      if(Math.abs(p.position.z)<9.5 && Math.abs(st.cx-p.userData.lx)<3.2 && st.fuel<99.9){
+      if(st.mode==='car' && Math.abs(p.position.z)<9.5 && Math.abs(st.cx-p.userData.lx)<3.2 && st.fuel<99.9){
         inPmp=true; st.fuel=Math.min(100,st.fuel+34*dt);
         if(!p.userData.bon){p.userData.bon=true;st.score+=150;sfx.chime();}
         if(st.fuel>=99.9){st.fuel=100;toast('⛽ PUMP SE TANK FULL!','#fde047');}
@@ -1023,32 +1061,34 @@ function anim(){
     document.getElementById('pumpBar').style.display=inPmp?'block':'none';
 
     holes.forEach(h=>{ h.position.z+=wv; h.userData.cd=Math.max(0,h.userData.cd-dt); if(h.position.z>35)h.position.z=-630;
-      if(h.userData.cd<=0 && Math.abs(h.position.z)<1.8 && Math.abs(st.cx-h.position.x)<1.8 && st.cy<.2){
+      if(st.mode==='car' && h.userData.cd<=0 && Math.abs(h.position.z)<1.8 && Math.abs(st.cx-h.position.x)<1.8 && st.cy<.2){
         h.userData.cd=1.2; st.vy=3.5; st.sh=.35; st.hp=Math.max(0,st.hp-5); sfx.crash(); toast('POTHOLE!','#fb923c');
       }
     });
     svcPads.forEach(p=>{ p.position.z+=wv; if(p.position.z>35)p.position.z=-620;
-      if(Math.abs(p.position.z)<7 && Math.abs(st.cx-p.position.x)<2.6 && st.sCd<=0){st.sCd=3;serviceCar(false);}
+      if(st.mode==='car' && Math.abs(p.position.z)<7 && Math.abs(st.cx-p.position.x)<2.6 && st.sCd<=0){st.sCd=3;serviceCar(false);}
     });
     ramps.forEach(r=>{ r.position.z+=wv; if(r.position.z>35)r.position.z=-600;
-      if(Math.abs(r.position.z)<2.6 && Math.abs(st.cx-r.position.x)<2.1 && st.cy<=.1 && st.spd>20) st.vy=6.5+(st.spd/75)*st.tun.sus;
+      if(st.mode==='car' && Math.abs(r.position.z)<2.6 && Math.abs(st.cx-r.position.x)<2.1 && st.cy<=.1 && st.spd>20) st.vy=6.5+(st.spd/75)*st.tun.sus;
     });
     if(st.cy>0||st.vy>0){ st.cy+=st.vy*dt; st.vy-=19.6*dt; if(st.cy<=0){st.cy=0;st.vy=0;} }
 
     traffic.forEach(m=>{
       if(!m.visible)return;
-      m.position.z+=((st.spd-m.userData.spd)/3.6)*dt;
+      m.position.z+=((worldSpd-m.userData.spd)/3.6)*dt;
       if(m.position.z>40){m.position.z=-640-Math.random()*140;m.position.x=[-6.5,-2.5,2.5][Math.floor(Math.random()*3)];m.userData.nm=false;}
-      if(!m.userData.nm && m.position.z>1.5 && m.position.z<5 && Math.abs(st.cx-m.position.x)<3.1 && st.spd>150){
-        m.userData.nm=true; const p=Math.round(250*st.t.mult); st.score+=p; st.nos=Math.min(100,st.nos+12); toast(`NEAR MISS! +${p}`,'#38bdf8');
-      }
-      if(Math.abs(m.position.z)<3.9 && Math.abs(st.cx-m.position.x)<1.95 && st.cy<1.1){
-        st.hp=Math.max(0,st.hp-22/CARS[curCar].hpMult); st.spd*=.45; st.sh=.55; sfx.crash(); m.position.z=-660;
+      if(st.mode==='car'){
+        if(!m.userData.nm && m.position.z>1.5 && m.position.z<5 && Math.abs(st.cx-m.position.x)<3.1 && st.spd>150){
+          m.userData.nm=true; const p=Math.round(250*st.t.mult); st.score+=p; st.nos=Math.min(100,st.nos+12); toast(`NEAR MISS! +${p}`,'#38bdf8');
+        }
+        if(Math.abs(m.position.z)<3.9 && Math.abs(st.cx-m.position.x)<1.95 && st.cy<1.1){
+          st.hp=Math.max(0,st.hp-22/CARS[curCar].hpMult); st.spd*=.45; st.sh=.55; sfx.crash(); m.position.z=-660;
+        }
       }
     });
     if(st.hp<=0 && !st.blown){ st.blown=true; sfx.crash(); toast('ENGINE CRASHED! PRESS R','#ef4444'); }
 
-    if(st.spd>0){ st.dist+=(st.spd/3600)*dt*18; st.score+=Math.round(st.spd*dt*.2*st.t.mult); }
+    if(worldSpd>0){ st.dist+=(worldSpd/3600)*dt*18; st.score+=Math.round(worldSpd*dt*.2*st.t.mult); }
     if(st.dist>=100 && st.t.id!=='t3'){
       st.dist=100; st.done=true;
       document.getElementById('banTitle').textContent=`🏆 ${st.t.name} CHAMPION!`;
@@ -1058,22 +1098,61 @@ function anim(){
     }
   }
 
+  // Update Car, Helicopter, and Train meshes
   carGrp.position.set(st.cx,st.cy,0); carGrp.rotation.z=-st.vx*.012; carGrp.rotation.y=-st.vx*.015;
   wheels.forEach(w=>w.rotation.x-=(st.spd/12)*dt);
+
+  mainRotor.rotation.y += (st.mode==='heli' ? 34 : 18) * dt;
+  tailRotor.rotation.x += 26 * dt;
+  if(st.mode==='heli'){
+    heliGrp.position.set(st.hx, st.hy, -16);
+    heliGrp.rotation.z = -st.hvx * 0.015;
+    heliGrp.rotation.x = -(st.hspd / 500) * 0.18;
+  } else {
+    const nowMs = performance.now();
+    heliGrp.position.x = THREE.MathUtils.lerp(heliGrp.position.x, st.cx + Math.sin(nowMs*.0012)*5.5, dt*1.5);
+    heliGrp.position.y = 14.5 + Math.sin(nowMs*.003)*.75;
+    heliGrp.position.z = -35 + Math.cos(nowMs*.0015)*12;
+    heliGrp.rotation.z = -Math.cos(nowMs*.0012)*.08;
+    heliGrp.rotation.x = -.03;
+  }
+
+  if(st.mode==='train'){
+    trainGrp.position.set(RAIL_X, 0, -18);
+    trainWheels.forEach(w => { w.rotation.x -= (st.trSpd / 10) * dt; });
+  } else {
+    const autoTrSpd = 75 + st.spd * 0.3;
+    st.trPosZ += (autoTrSpd / 3.6) * dt;
+    if(st.trPosZ > 65) st.trPosZ = -560;
+    trainGrp.position.set(RAIL_X, 0, st.trPosZ);
+    trainWheels.forEach(w => { w.rotation.x -= (autoTrSpd / 10) * dt; });
+  }
+
   st.sh=Math.max(0,st.sh-dt*1.8);
   const sx=(Math.random()-.5)*st.sh, sy=(Math.random()-.5)*st.sh;
-  if(st.cam===0){ camera.position.lerp(new THREE.Vector3(st.cx*.65+sx,3.85+st.cy+sy,8.2),.16); camera.lookAt(st.cx*.45,1.3+st.cy,-18); }
-  else if(st.cam===1){ camera.position.set(st.cx+sx,1.85+st.cy+sy,-.4); camera.lookAt(st.cx,1.4+st.cy,-30); }
-  else { camera.position.lerp(new THREE.Vector3(st.cx*0.5,16.5,11),.12); camera.lookAt(st.cx*0.3,1.2,-24); }
 
+  if(st.mode==='heli'){
+    camera.position.lerp(new THREE.Vector3(st.hx*.85, st.hy + 3.4, -5.5), .16);
+    camera.lookAt(st.hx*.75, st.hy - .5, -28);
+  } else if(st.mode==='train'){
+    camera.position.lerp(new THREE.Vector3(RAIL_X - 4.8, 5.2, -7.5), .16);
+    camera.lookAt(RAIL_X, 1.5, -28);
+  } else {
+    if(st.cam===0){ camera.position.lerp(new THREE.Vector3(st.cx*.65+sx,3.85+st.cy+sy,8.2),.16); camera.lookAt(st.cx*.45,1.3+st.cy,-18); }
+    else if(st.cam===1){ camera.position.set(st.cx+sx,1.85+st.cy+sy,-.4); camera.lookAt(st.cx,1.4+st.cy,-30); }
+    else { camera.position.lerp(new THREE.Vector3(st.cx*0.5,16.5,11),.12); camera.lookAt(st.cx*0.3,1.2,-24); }
+  }
+
+  const dispSpd = st.mode==='heli' ? st.hspd : st.mode==='train' ? st.trSpd : st.spd;
   distVal.textContent=st.dist.toFixed(2); distBar.style.width=st.dist+'%';
-  spdVal.textContent=Math.round(Math.abs(st.spd));
-  gearTag.textContent=st.spd<-2?'[R]':st.spd<=2?'[N]':`[G${Math.min(6,Math.ceil(st.spd/45))}]`;
+  spdVal.textContent=Math.round(Math.abs(dispSpd));
+  gearTag.textContent = st.mode==='heli' ? `[ALT ${st.hy.toFixed(0)}m]` : st.mode==='train' ? `[TRN]` : (st.spd<-2?'[R]':st.spd<=2?'[N]':`[G${Math.min(6,Math.ceil(st.spd/45))}]`);
   fuelVal.textContent=Math.round(st.fuel); fuelBar.style.width=st.fuel+'%';
   runCoins.textContent=st.runCoin; scoreVal.textContent=st.score;
   hpVal.textContent=Math.round(st.hp); hpBar.style.width=st.hp+'%';
   engTag.textContent=st.blown?'[CRASHED - R]':st.pumping?'[PUMPING]':st.fuel<=.2?'[NO PETROL]':st.hp<50?'[DAMAGED]':'[OK]';
-  nosVal.textContent=Math.round(st.nos); nosBar.style.width=st.nos+'%';
+  nosVal.textContent=st.mode==='heli' ? Math.round((st.hy/34)*100) : Math.round(st.nos);
+  nosBar.style.width=(st.mode==='heli' ? (st.hy/34)*100 : st.nos)+'%';
   renderer.render(scene,camera);
 }
 onresize=()=>{ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); };
