@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Thar 7-Tournament • Real Petrol Pump • 50 Cars</title>
+<title>Thar 7-Tournament • Helicopter • Real Petrol Pump • 50 Cars</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;user-select:none}
   body{overflow:hidden;background:#090d16;font-family:system-ui,-apple-system,sans-serif;color:#f8fafc}
   #homepage{position:fixed;inset:0;z-index:50;overflow-y:auto;padding:18px;background:radial-gradient(circle at top,#1e293b 0%,#090d16 70%);display:flex;justify-content:center;align-items:flex-start}
   .home-wrap{width:100%;max-width:1080px;display:flex;flex-direction:column;gap:14px}
   .home-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;background:rgba(15,23,42,.88);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:14px 18px}
-  .home-title{font-size:21px;font-weight:900;background:linear-gradient(90deg,#facc15,#38bdf8,#4ade80);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .home-title{font-size:20px;font-weight:900;background:linear-gradient(90deg,#facc15,#38bdf8,#4ade80);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
   .home-sub{font-size:12px;color:#cbd5e1;margin-top:2px}
   .home-stats{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
   .stat-pill{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800;color:#fde047}
@@ -67,7 +67,8 @@
   .fx-row,.drive-row{display:flex;gap:7px;align-items:center;flex-wrap:wrap;justify-content:center}
   .fx-b{padding:7px 11px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(15,23,42,.86);color:#f8fafc;font-weight:900;font-size:11px;cursor:pointer}
   .fx-b.pmp{background:rgba(234,179,8,.92);color:#090d16}
-  .fx-b.on{background:#ef4444;color:#fff}
+  .fx-b.heli{background:rgba(56,189,248,.22);border-color:#38bdf8;color:#e0f2fe}
+  .fx-b.on,.fx-b.heli.on{background:#ef4444;border-color:#fca5a5;color:#fff}
   .d-b{width:66px;height:52px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(15,23,42,.86);color:#fff;font-weight:900;font-size:12px;cursor:pointer}
   .d-b.gas{width:76px;background:rgba(34,197,94,.9);color:#052e16}
   .d-b.rev{width:64px;background:rgba(249,115,22,.9);color:#fff}
@@ -87,8 +88,8 @@
   <div class="home-wrap">
     <div class="home-top">
       <div>
-        <div class="home-title">THAR 7-TOURNAMENT • REAL PETROL PUMP • 50 CARS</div>
-        <div class="home-sub">Side Coin Lane (1000 / 2000 / 10000) • Real Petrol Pump • Game Jeetne Par +2000 Coins</div>
+        <div class="home-title">THAR 7-TOURNAMENT • HELICOPTER • REAL PETROL PUMP • 50 CARS</div>
+        <div class="home-sub">3D Helicopter • Side Coins (1000/2000/10000) • Real Petrol Pump • +2000 Win Coins</div>
       </div>
       <div class="home-stats">
         <span class="stat-pill" id="walletPill">🪙 0 Coins</span>
@@ -181,6 +182,7 @@
 <div id="bottom">
   <div class="fx-row">
     <button class="fx-b pmp" id="botPumpBtn">⛽ PETROL PUMP</button>
+    <button class="fx-b heli" id="heliBtn">🚁 HELI (G)</button>
     <button class="fx-b" id="hornBtn">📢 HORN</button>
     <button class="fx-b" id="citiBtn">📯 CITI</button>
     <button class="fx-b" id="sirenBtn">🚨 SIREN</button>
@@ -215,12 +217,12 @@
 import * as THREE from 'three';
 
 const TOURNAMENTS = [
-  { id:'t1', short:'T1 Highway', icon:'🛣️', grad:'linear-gradient(135deg,#38bdf8,#0284c7)', name:'Highway 100 KM', desc:'Real Petrol Pump + Coins +100 KM', gnd:0x15803d, road:0x1e293b, sky:0x87ceeb, fog:.0032, traf:16, sec:0, mult:1, grip:1, theme:'hwy' },
+  { id:'t1', short:'T1 Highway', icon:'🛣️', grad:'linear-gradient(135deg,#38bdf8,#0284c7)', name:'Highway 100 KM', desc:'Helicopter + Pump + Coins +100 KM', gnd:0x15803d, road:0x1e293b, sky:0x87ceeb, fog:.0032, traf:16, sec:0, mult:1, grip:1, theme:'hwy' },
   { id:'t2', short:'T2 596 GO', icon:'⚡', grad:'linear-gradient(135deg,#facc15,#ea580c)', name:'596 GO Sprint', desc:'596s Sprint • 2X Score • +2000 Win', gnd:0x166534, road:0x1e293b, sky:0x38bdf8, fog:.0028, traf:18, sec:596, mult:2, grip:1, theme:'hwy' },
-  { id:'t3', short:'T3 Practice', icon:'🎯', grad:'linear-gradient(135deg,#4ade80,#059669)', name:'Practice Track', desc:'No Traffic • Petrol Pump & Coins', gnd:0x1f6f43, road:0x273449, sky:0xbae6fd, fog:.0022, traf:0, sec:0, mult:1, grip:1.05, theme:'prc' },
-  { id:'t4', short:'T4 Jungle', icon:'🌴', grad:'linear-gradient(135deg,#22c55e,#14532d)', name:'Jungle Racing', desc:'Jungle Trees • Pump • +2000 Win', gnd:0x0b3b1e, road:0x292524, sky:0x14532d, fog:.0055, traf:12, sec:240, mult:1.5, grip:.88, theme:'jng' },
-  { id:'t5', short:'T5 Lake', icon:'🌊', grad:'linear-gradient(135deg,#22d3ee,#0369a1)', name:'Lake Racing', desc:'Blue Lake • Pump • +2000 Win', gnd:0x0284c7, road:0x1e293b, sky:0x7dd3fc, fog:.003, traf:14, sec:240, mult:1.5, grip:.94, theme:'lak' },
-  { id:'t6', short:'T6 Pahar', icon:'⛰️', grad:'linear-gradient(135deg,#fbbf24,#78716c)', name:'Pahar Racing', desc:'Hill Peaks • Pump • +2000 Win', gnd:0x57534e, road:0x1c1917, sky:0x93c5fd, fog:.0036, traf:15, sec:260, mult:1.75, grip:.9, theme:'pah' },
+  { id:'t3', short:'T3 Practice', icon:'🎯', grad:'linear-gradient(135deg,#4ade80,#059669)', name:'Practice Track', desc:'No Traffic • Heli, Pump & Coins', gnd:0x1f6f43, road:0x273449, sky:0xbae6fd, fog:.0022, traf:0, sec:0, mult:1, grip:1.05, theme:'prc' },
+  { id:'t4', short:'T4 Jungle', icon:'🌴', grad:'linear-gradient(135deg,#22c55e,#14532d)', name:'Jungle Racing', desc:'Jungle Trees • Heli • +2000 Win', gnd:0x0b3b1e, road:0x292524, sky:0x14532d, fog:.0055, traf:12, sec:240, mult:1.5, grip:.88, theme:'jng' },
+  { id:'t5', short:'T5 Lake', icon:'🌊', grad:'linear-gradient(135deg,#22d3ee,#0369a1)', name:'Lake Racing', desc:'Blue Lake • Heli • +2000 Win', gnd:0x0284c7, road:0x1e293b, sky:0x7dd3fc, fog:.003, traf:14, sec:240, mult:1.5, grip:.94, theme:'lak' },
+  { id:'t6', short:'T6 Pahar', icon:'⛰️', grad:'linear-gradient(135deg,#fbbf24,#78716c)', name:'Pahar Racing', desc:'Hill Peaks • Heli • +2000 Win', gnd:0x57534e, road:0x1c1917, sky:0x93c5fd, fog:.0036, traf:15, sec:260, mult:1.75, grip:.9, theme:'pah' },
   { id:'t7', short:'T7 Midnight', icon:'🌙', grad:'linear-gradient(135deg,#a855f7,#312e81)', name:'Midnight Storm', desc:'Night Fog • 2X • +2000 Win', gnd:0x0f172a, road:0x111827, sky:0x050811, fog:.0075, traf:20, sec:210, mult:2, grip:.85, theme:'hwy' }
 ];
 
@@ -300,7 +302,6 @@ function toast(msg, col='#facc15'){
   clearTimeout(toastTimer); toastTimer = setTimeout(()=>toastEl.style.opacity='0', 1400);
 }
 
-// Audio Engine (Engine, Horn, Citi, Siren, 7 Music Tracks, Mute)
 const TRACKS = [
   { b:[55,55,65.4,73.4,55,55,82.4,73.4], l:[220,261.6,329.6,293.7,392,329.6,261.6,293.7], ms:170 },
   { b:[73.4,73.4,87.3,98,73.4,65.4,87.3,98], l:[293.7,349.2,440,392,523.3,440,392,349.2], ms:145 },
@@ -386,7 +387,6 @@ class AudioSys {
 }
 const sfx = new AudioSys();
 
-// 3D Scene + Real Petrol Pump + Side Coin Lane
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x87ceeb);
 scene.fog = new THREE.FogExp2(0x87ceeb, .0032);
@@ -425,7 +425,6 @@ const coins = Array.from({length:14},(_,i)=>{
   scene.add(m); return m;
 });
 
-// Real Petrol Pump Stations
 const pumps = [0,1].map(i=>{
   const g=new THREE.Group(), lx=i===0?-6.5:-2.5;
   const pad=new THREE.Mesh(new THREE.BoxGeometry(4.4,.08,18), new THREE.MeshBasicMaterial({color:0xfacc15,transparent:true,opacity:.45}));
@@ -442,6 +441,22 @@ const pumps = [0,1].map(i=>{
   g.add(can,sgn); g.position.set(0,0,-210-i*360); g.userData={lx, bon:false};
   scene.add(g); return g;
 });
+
+// 3D Helicopter
+const heliGrp = new THREE.Group();
+const heliBody = new THREE.Mesh(new THREE.BoxGeometry(1.7,1.25,3.8), new THREE.MeshStandardMaterial({color:0xfacc15,metalness:.45,roughness:.35}));
+const heliCab = new THREE.Mesh(new THREE.BoxGeometry(1.55,.95,1.5), new THREE.MeshStandardMaterial({color:0x0f172a,metalness:.8,roughness:.15}));
+heliCab.position.set(0,-.05,-1.25);
+const tailBoom = new THREE.Mesh(new THREE.BoxGeometry(.35,.35,3.2), new THREE.MeshStandardMaterial({color:0xd97706}));
+tailBoom.position.set(0,.15,3.2);
+const mainRotor = new THREE.Mesh(new THREE.BoxGeometry(6.4,.08,.32), new THREE.MeshStandardMaterial({color:0x1e293b}));
+mainRotor.position.set(0,.82,-.2);
+const tailRotor = new THREE.Mesh(new THREE.BoxGeometry(.08,1.15,.22), new THREE.MeshStandardMaterial({color:0xf8fafc}));
+tailRotor.position.set(.22,.25,4.65);
+heliGrp.add(heliBody,heliCab,tailBoom,mainRotor,tailRotor);
+heliGrp.position.set(4,14.5,-35);
+scene.add(heliGrp);
+let heliBoost = false;
 
 const scenGrp = new THREE.Group(); scene.add(scenGrp);
 let scenItems = [];
@@ -514,7 +529,6 @@ const traffic = Array.from({length:20},(_,i)=>{
   scene.add(m); return m;
 });
 
-// State & Controls
 const st = {
   t: TOURNAMENTS[0], spd:0, fuel:100, pumping:false, dist:0, runCoin:0, score:0, hp:100, blown:false,
   nos:100, cx:0, cy:0, vy:0, vx:0, cam:0, sh:0, wx:0, done:false, sCd:0, tLeft:0,
@@ -522,6 +536,11 @@ const st = {
   tun:{ max:285, grip:.62, sus:.45, nos:1.5 }
 };
 
+function toggleHeli(){
+  heliBoost = !heliBoost;
+  document.getElementById('heliBtn').classList.toggle('on', heliBoost);
+  toast(heliBoost ? '🚁 HELI CHASE & ROTOR BOOST ON!' : '🚁 HELI NORMAL FLIGHT', '#38bdf8');
+}
 function refillPump(){
   st.fuel=100; st.pumping=false; document.getElementById('pumpBar').style.display='none';
   st.score+=150; sfx.chime(); toast('⛽ REAL PETROL PUMP FULL (100%)! +150','#fde047');
@@ -572,7 +591,6 @@ function startTourn(idx){
   sfx.chime(); toast(`🏁 ${t.name} START!`,'#4ade80');
 }
 
-// UI Population
 const tGrid = document.getElementById('tournGrid');
 TOURNAMENTS.forEach((t,i)=>{
   const b=document.createElement('button'); b.className='t-card';
@@ -645,6 +663,7 @@ document.getElementById('wxBtn').onclick=()=>{
 document.getElementById('svcBtn').onclick=()=>serviceCar(false);
 document.getElementById('garPumpBtn').onclick=refillPump;
 document.getElementById('botPumpBtn').onclick=refillPump;
+document.getElementById('heliBtn').onclick=toggleHeli;
 document.getElementById('muteBtn').onclick=()=>sfx.toggleMute();
 document.getElementById('musToggleBtn').onclick=()=>sfx.toggleMus();
 document.getElementById('sirenBtn').onclick=()=>sfx.siren();
@@ -670,19 +689,30 @@ onkeydown=e=>{
   if(e.code==='KeyU') sfx.toggleMute();
   if(e.code==='KeyN') document.getElementById('wxBtn').click();
   if(e.code==='KeyH') sfx.siren();
+  if(e.code==='KeyG') toggleHeli();
 };
 onkeyup=e=>keys[e.code]=false;
 
 document.getElementById('homeName').value=pName;
 renderMeta(); syncCars(); setLbView('t1'); pickCar(0);
 
-// Loop
 const clk=new THREE.Clock();
 function anim(){
   requestAnimationFrame(anim);
   const dt=Math.min(clk.getDelta(),.05);
   st.sCd=Math.max(0,st.sCd-dt);
   sfx.tickCiti();
+
+  // 3D Helicopter Rotor & Flight
+  mainRotor.rotation.y += (heliBoost ? 28 : 18) * dt;
+  tailRotor.rotation.x += 24 * dt;
+  const nowMs = performance.now();
+  heliGrp.position.x = THREE.MathUtils.lerp(heliGrp.position.x, st.cx + Math.sin(nowMs*.0012)*5, dt*1.5);
+  heliGrp.position.y = (heliBoost ? 11.5 : 14.5) + Math.sin(nowMs*.003)*.7;
+  heliGrp.position.z = -35 + Math.cos(nowMs*.0015)*12;
+  heliGrp.rotation.z = -Math.cos(nowMs*.0012)*.08;
+  heliGrp.rotation.x = heliBoost ? -.12 : -.03;
+
   const inHome=document.getElementById('homepage').style.display!=='none';
 
   if(!st.done && !inHome){
@@ -715,7 +745,7 @@ function anim(){
     sfx.eng(st.spd,nos,st.blown,gNum);
 
     if(sfx.srn && sRed && sBlu){
-      const fl=Math.floor(performance.now()/110)%2===0;
+      const fl=Math.floor(nowMs/110)%2===0;
       sRed.material.color.setHex(fl?0xff1e1e:0x550000); sBlu.material.color.setHex(fl?0x001155:0x1e90ff);
     }
 
