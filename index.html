@@ -3,52 +3,119 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>3D Thar Racing — Homepage, 7 Tournaments, Jungle, Lake & Pahar</title>
+  <title>3D Thar Racing — Large Stylish Homepage & 7 Tournaments</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { overflow: hidden; background: #070b14; color: #fff; user-select: none; touch-action: none; }
 
-    /* HOMEPAGE OVERLAY */
+    /* LARGE STYLISH HOMEPAGE */
     #homepage {
       position: fixed; inset: 0; z-index: 40;
-      background: radial-gradient(circle at top, rgba(14, 116, 144, 0.35), rgba(5, 10, 20, 0.96) 70%);
-      backdrop-filter: blur(10px);
-      display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(250, 204, 21, 0.16), transparent 35%),
+        radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.2), transparent 40%),
+        linear-gradient(160deg, #060a14 0%, #0d1526 55%, #070b14 100%);
+      backdrop-filter: blur(12px);
+      display: flex; align-items: flex-start; justify-content: center;
+      padding: 20px 18px 32px; overflow-y: auto;
     }
-    .home-panel {
-      width: 100%; max-width: 780px;
-      background: rgba(15, 23, 42, 0.92); border: 1.5px solid rgba(56, 189, 248, 0.35);
-      border-radius: 20px; padding: 20px 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.75);
+    .home-shell {
+      width: 100%; max-width: 1060px;
+      background: rgba(15, 23, 42, 0.86);
+      border: 1.5px solid rgba(125, 211, 252, 0.28);
+      border-radius: 24px; padding: 24px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.82);
     }
-    .home-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
-    .home-title h1 { font-size: 22px; color: #4ade80; letter-spacing: 0.4px; }
-    .home-title p { font-size: 12.5px; color: #cbd5e1; margin-top: 2px; }
-    .home-player { display: flex; gap: 6px; align-items: center; }
+    .hero-banner {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 16px; padding-bottom: 18px; border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .hero-copy h1 {
+      font-size: 28px; font-weight: 900; letter-spacing: 0.5px;
+      background: linear-gradient(90deg, #4ade80, #38bdf8, #facc15);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero-copy p { font-size: 13.5px; color: #cbd5e1; margin-top: 4px; }
+
+    .hero-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .name-pill {
+      display: flex; align-items: center; gap: 6px;
+      background: #090e1a; border: 1.5px solid rgba(56, 189, 248, 0.45);
+      border-radius: 12px; padding: 6px 10px;
+    }
+    .name-pill span { font-size: 11px; font-weight: 800; color: #38bdf8; }
     #homeNameInput {
-      padding: 7px 10px; border-radius: 9px; font-size: 12.5px;
-      background: #090d16; color: #fff; border: 1px solid #38bdf8; user-select: text; min-width: 165px;
+      background: transparent; border: none; color: #fff; font-size: 13px; font-weight: 700;
+      outline: none; width: 155px; user-select: text;
     }
 
-    .section-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.7px; color: #94a3b8; margin: 10px 0 6px; font-weight: 700; }
-    .home-car-row { display: flex; gap: 8px; flex-wrap: wrap; }
-    .home-car-btn {
-      flex: 1; min-width: 110px; padding: 8px 10px; border-radius: 10px; font-size: 12px; font-weight: 700;
-      background: #1e293b; border: 1.5px solid rgba(255,255,255,0.16); color: #f8fafc;
+    .top-strip {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px; margin-top: 16px;
     }
-    .home-car-btn.active { background: #0284c7; border-color: #7dd3fc; color: #fff; }
+    .setup-box {
+      background: rgba(9, 14, 26, 0.8); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px; padding: 14px;
+    }
+    .box-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.7px; color: #94a3b8; margin-bottom: 10px; display: block; }
 
-    .tourn-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 9px; margin-top: 4px;
+    .car-picker { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .car-pick-btn {
+      padding: 10px 8px; border-radius: 12px; background: #162036;
+      border: 1.5px solid rgba(255,255,255,0.12); color: #e2e8f0;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; font-weight: 800; font-size: 12px;
     }
-    .tourn-card {
-      text-align: left; padding: 10px 12px; border-radius: 12px;
-      background: #0b1222; border: 1.5px solid rgba(255,255,255,0.14);
-      display: flex; flex-direction: column; gap: 3px; cursor: pointer; transition: transform 0.12s, border-color 0.15s;
+    .car-pick-btn .c-ico { font-size: 20px; }
+    .car-pick-btn .c-sub { font-size: 10px; color: #94a3b8; font-weight: 600; }
+    .car-pick-btn.active { background: linear-gradient(145deg, #0369a1, #0284c7); border-color: #7dd3fc; color: #fff; }
+
+    .paint-row { display: flex; gap: 8px; margin-top: 10px; align-items: center; }
+    .paint-dot { width: 22px; height: 22px; border-radius: 50%; cursor: pointer; border: 2px solid rgba(255,255,255,0.45); }
+    .paint-dot.selected { border-color: #facc15; transform: scale(1.15); }
+
+    .home-lb-list { display: flex; flex-direction: column; gap: 5px; }
+    .home-lb-row {
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(30, 41, 59, 0.55); padding: 6px 10px; border-radius: 9px; font-size: 12px;
     }
-    .tourn-card:hover { transform: translateY(-2px); border-color: #facc15; background: #111c34; }
-    .tourn-card .t-badge { font-size: 10.5px; font-weight: 800; color: #facc15; }
-    .tourn-card .t-name { font-size: 14px; font-weight: 800; color: #fff; }
-    .tourn-card .t-desc { font-size: 11px; color: #94a3b8; line-height: 1.35; }
+    .home-lb-row .rank { color: #facc15; font-weight: 800; margin-right: 6px; }
+    .home-lb-row .sc { color: #4ade80; font-weight: 800; }
+
+    .tourn-heading { margin: 20px 0 10px; display: flex; justify-content: space-between; align-items: center; }
+    .tourn-heading h2 { font-size: 16px; font-weight: 800; color: #f8fafc; }
+    .tourn-heading span { font-size: 11.5px; color: #94a3b8; }
+
+    .stylish-tourn-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px;
+    }
+    .style-card {
+      position: relative; text-align: left; padding: 14px 15px; border-radius: 16px;
+      background: linear-gradient(145deg, rgba(17, 26, 46, 0.96), rgba(9, 14, 26, 0.98));
+      border: 1.5px solid rgba(255,255,255,0.14);
+      display: flex; align-items: center; gap: 13px; cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .style-card:hover {
+      transform: translateY(-3px);
+      border-color: #facc15;
+      box-shadow: 0 12px 28px rgba(250, 204, 21, 0.16);
+    }
+    .style-avatar {
+      width: 48px; height: 48px; border-radius: 14px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 23px; font-weight: 900; color: #090d16;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+    }
+    .style-info { flex: 1; min-width: 0; }
+    .style-meta { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 3px; }
+    .style-tag { font-size: 10px; font-weight: 800; letter-spacing: 0.6px; color: #38bdf8; text-transform: uppercase; }
+    .style-mult { font-size: 10.5px; font-weight: 800; color: #facc15; background: rgba(250, 204, 21, 0.14); padding: 1px 6px; border-radius: 99px; }
+    .style-title { font-size: 15px; font-weight: 800; color: #fff; }
+    .style-sub { font-size: 11.5px; color: #94a3b8; margin-top: 2px; line-height: 1.35; }
+    .style-go {
+      padding: 7px 11px; border-radius: 10px; background: #16a34a; color: #fff;
+      font-size: 11px; font-weight: 800; flex-shrink: 0;
+    }
 
     /* HUD & GARAGE */
     #hud {
@@ -186,28 +253,56 @@
 </head>
 <body>
 
-<!-- HOMEPAGE (7 TOURNAMENTS & TRACKS) -->
+<!-- LARGE STYLISH HOMEPAGE -->
 <div id="homepage">
-  <div class="home-panel">
-    <div class="home-top">
-      <div class="home-title">
-        <h1>🏎️ 3D THAR RACING HOMEPAGE</h1>
-        <p>अपना नाम डालें, गाड़ी चुनें और 7 टूर्नामेंट / ट्रैक्स में से कोई भी शुरू करें</p>
+  <div class="home-shell">
+    <div class="hero-banner">
+      <div class="hero-copy">
+        <h1>🏎️ 3D THAR TOURNAMENT ARENA</h1>
+        <p>अलग-अलग ट्रैक्स, स्टाइलिश टूर्नामेंट कार्ड्स और लाइव लीडरबोर्ड के साथ रेस शुरू करें</p>
       </div>
-      <div class="home-player">
-        <input id="homeNameInput" type="text" maxlength="16" placeholder="Apna Name likhein..." />
+      <div class="hero-controls">
+        <div class="name-pill">
+          <span>DRIVER</span>
+          <input id="homeNameInput" type="text" maxlength="16" placeholder="Apna Name likhein..." />
+        </div>
       </div>
     </div>
 
-    <div class="section-label">गाड़ी चुनें (Vehicle Selection)</div>
-    <div class="home-car-row">
-      <button class="home-car-btn active" data-car="0">🚙 Thar 4x4 (Off-Road)</button>
-      <button class="home-car-btn" data-car="1">🏎️ Hyper GT (380 KM/H)</button>
-      <button class="home-car-btn" data-car="2">💪 Muscle V8 (Power)</button>
+    <div class="top-strip">
+      <div class="setup-box">
+        <span class="box-label">गाड़ी और रंग चुनें (Vehicle & Paint)</span>
+        <div class="car-picker">
+          <button class="car-pick-btn active" data-car="0">
+            <span class="c-ico">🚙</span>
+            <span>Thar 4x4</span>
+            <span class="c-sub">310 KM/H</span>
+          </button>
+          <button class="car-pick-btn" data-car="1">
+            <span class="c-ico">🏎️</span>
+            <span>Hyper GT</span>
+            <span class="c-sub">380 KM/H</span>
+          </button>
+          <button class="car-pick-btn" data-car="2">
+            <span class="c-ico">💪</span>
+            <span>Muscle V8</span>
+            <span class="c-sub">350 KM/H</span>
+          </button>
+        </div>
+        <div class="paint-row" id="homePaintRow"></div>
+      </div>
+
+      <div class="setup-box">
+        <span class="box-label">🏅 टॉप लीडरबोर्ड (Top Champions)</span>
+        <div class="home-lb-list" id="homeLbList"></div>
+      </div>
     </div>
 
-    <div class="section-label">7 टूर्नामेंट और अलग-अलग ट्रैक्स चुनें (Tournaments & Tracks)</div>
-    <div class="tourn-grid" id="tournamentGrid"></div>
+    <div class="tourn-heading">
+      <h2>🏆 7 स्टाइलिश टूर्नामेंट और ट्रैक्स</h2>
+      <span>किसी भी कार्ड पर क्लिक करके रेस शुरू करें</span>
+    </div>
+    <div class="stylish-tourn-grid" id="tournamentGrid"></div>
   </div>
 </div>
 
@@ -340,50 +435,57 @@ import * as THREE from 'three';
 // ==========================================
 const TOURNAMENTS = [
   {
-    id: 't1', badge: 'TOURNAMENT 1', name: 'Highway 100 KM Cup',
-    desc: 'हाईवे, दुकानें और ट्रैफिक के बीच 100 KM रेस।',
+    id: 't1', badge: 'TOURNAMENT 01', icon: '🛣️', grad: 'linear-gradient(135deg,#38bdf8,#0284c7)',
+    name: 'Highway 100 KM Cup',
+    desc: 'दुकानों व ट्रैफिक वाले हाईवे पर 100 KM रेस।',
     groundColor: 0x15803d, roadColor: 0x1e293b, skyColor: 0x87ceeb, fogDensity: 0.0032,
     trafficCount: 16, hasTimer: false, timerSec: 0, scoreMult: 1, gripMult: 1.0,
     propTheme: 'highway'
   },
   {
-    id: 't2', badge: 'TOURNAMENT 2', name: '596 GO Sprint',
-    desc: '596 सेकंड का हाई-स्पीड टूर्नामेंट (2X पॉइंट्स)।',
+    id: 't2', badge: 'TOURNAMENT 02', icon: '⚡', grad: 'linear-gradient(135deg,#facc15,#ea580c)',
+    name: '596 GO Sprint',
+    desc: '596 सेकंड का तेज़ टूर्नामेंट — 2X स्कोर बूस्ट।',
     groundColor: 0x166534, roadColor: 0x1e293b, skyColor: 0x38bdf8, fogDensity: 0.0028,
     trafficCount: 18, hasTimer: true, timerSec: 596, scoreMult: 2, gripMult: 1.0,
     propTheme: 'highway'
   },
   {
-    id: 't3', badge: 'TOURNAMENT 3', name: 'Practice Track',
-    desc: 'बिना ट्रैफिक और बिना टाइमर — गियर, ब्रेक व प्रैक्टिस।',
+    id: 't3', badge: 'TOURNAMENT 03', icon: '🎯', grad: 'linear-gradient(135deg,#4ade80,#059669)',
+    name: 'Practice Track',
+    desc: 'बिना ट्रैफिक और टाइमर — गियर, ब्रेक व प्रैक्टिस।',
     groundColor: 0x1f6f43, roadColor: 0x273449, skyColor: 0xbae6fd, fogDensity: 0.0022,
     trafficCount: 0, hasTimer: false, timerSec: 0, scoreMult: 1, gripMult: 1.05,
     propTheme: 'practice'
   },
   {
-    id: 't4', badge: 'TOURNAMENT 4', name: 'Jungle Racing',
-    desc: 'घने जंगल के पेड़ों और ऑफ-रोड जंगल ट्रैक पर रेस।',
+    id: 't4', badge: 'TOURNAMENT 04', icon: '🌴', grad: 'linear-gradient(135deg,#22c55e,#14532d)',
+    name: 'Jungle Racing',
+    desc: 'घने जंगल के पेड़ों व ऑफ-रोड ट्रैक पर रेस।',
     groundColor: 0x0b3b1e, roadColor: 0x292524, skyColor: 0x14532d, fogDensity: 0.0055,
     trafficCount: 12, hasTimer: true, timerSec: 240, scoreMult: 1.5, gripMult: 0.88,
     propTheme: 'jungle'
   },
   {
-    id: 't5', badge: 'TOURNAMENT 5', name: 'Lake Racing',
+    id: 't5', badge: 'TOURNAMENT 05', icon: '🌊', grad: 'linear-gradient(135deg,#22d3ee,#0369a1)',
+    name: 'Lake Racing',
     desc: 'नीली झील (Lake) के किनारे चमकते ट्रैक पर रेस।',
     groundColor: 0x0284c7, roadColor: 0x1e293b, skyColor: 0x7dd3fc, fogDensity: 0.003,
     trafficCount: 14, hasTimer: true, timerSec: 240, scoreMult: 1.5, gripMult: 0.94,
     propTheme: 'lake'
   },
   {
-    id: 't6', badge: 'TOURNAMENT 6', name: 'Pahar Racing',
-    desc: 'ऊँचे पहाड़ों (Pahar) के बीच पहाड़ी हाईवे टूर्नामेंट।',
+    id: 't6', badge: 'TOURNAMENT 06', icon: '⛰️', grad: 'linear-gradient(135deg,#fbbf24,#78716c)',
+    name: 'Pahar Racing',
+    desc: 'ऊँचे पहाड़ों (Pahar) के बीच पहाड़ी हाईवे रेस।',
     groundColor: 0x57534e, roadColor: 0x1c1917, skyColor: 0x93c5fd, fogDensity: 0.0036,
     trafficCount: 15, hasTimer: true, timerSec: 260, scoreMult: 1.75, gripMult: 0.9,
     propTheme: 'pahar'
   },
   {
-    id: 't7', badge: 'TOURNAMENT 7', name: 'Midnight Storm Cup',
-    desc: 'रात के अंधेरे और तेज़ रफ़्तार का आखिरी चैलेंज।',
+    id: 't7', badge: 'TOURNAMENT 07', icon: '🌙', grad: 'linear-gradient(135deg,#a855f7,#312e81)',
+    name: 'Midnight Storm Cup',
+    desc: 'रात के अंधेरे और कोहरे में 2X हाई-स्पीड चैलेंज।',
     groundColor: 0x0f172a, roadColor: 0x111827, skyColor: 0x050811, fogDensity: 0.0075,
     trafficCount: 20, hasTimer: true, timerSec: 210, scoreMult: 2, gripMult: 0.85,
     propTheme: 'highway'
@@ -425,10 +527,13 @@ function loadLeaderboard() {
 let leaderboard = loadLeaderboard();
 
 function renderLeaderboard() {
-  const el = document.getElementById('lbList');
-  el.innerHTML = leaderboard
-    .slice(0, 4)
+  const top4 = leaderboard.slice(0, 4);
+  document.getElementById('lbList').innerHTML = top4
     .map((row, idx) => `<div class="lb-item"><span>#${idx + 1} ${row.name}</span><span class="pts">${row.pts}</span></div>`)
+    .join('');
+
+  document.getElementById('homeLbList').innerHTML = top4
+    .map((row, idx) => `<div class="home-lb-row"><span><span class="rank">#${idx + 1}</span>${row.name}</span><span class="sc">${row.pts} PTS</span></div>`)
     .join('');
 }
 
@@ -746,7 +851,6 @@ for (let z = -650; z < 150; z += 14) {
   scene.add(rail);
 });
 
-// Track Scenery Pool (Switches between Highway/Dukana, Jungle Trees, Lake Water, and Pahar Peaks)
 const sceneryGroup = new THREE.Group();
 scene.add(sceneryGroup);
 let sceneryItems = [];
@@ -769,7 +873,6 @@ function buildTrackScenery(theme) {
       const idx = i + sIdx * 4;
 
       if (theme === 'jungle') {
-        // Dense Jungle Trees + Bushes
         const trunk = new THREE.Mesh(
           new THREE.CylinderGeometry(0.45, 0.65, 3.6, 8),
           new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.9 })
@@ -783,7 +886,6 @@ function buildTrackScenery(theme) {
         item.add(trunk, foliage);
         item.position.set(sideSign * (15 + (idx % 3) * 3.5), 0, z + sIdx * 14);
       } else if (theme === 'lake') {
-        // Lake Shoreline Rocks, Piers & Water Strip
         const shore = new THREE.Mesh(
           new THREE.BoxGeometry(10, 0.2, 26),
           new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.2, metalness: 0.3 })
@@ -797,7 +899,6 @@ function buildTrackScenery(theme) {
         item.add(shore, rock);
         item.position.set(sideSign * 18.5, 0, z + sIdx * 15);
       } else if (theme === 'pahar') {
-        // Pahar / Mountain Peaks & Rocky Slopes
         const peakH = 12 + (idx % 4) * 5.5;
         const peak = new THREE.Mesh(
           new THREE.ConeGeometry(8.5 + (idx % 3) * 2.2, peakH, 6),
@@ -807,7 +908,6 @@ function buildTrackScenery(theme) {
         item.add(peak);
         item.position.set(sideSign * (18.5 + (idx % 2) * 4), 0, z + sIdx * 16);
       } else {
-        // Highway Houses & Dukana (Shops)
         const isDukana = (sideSign === -1 && i % 3 === 1) || (sideSign === 1 && i % 3 === 0);
         const w = 6.4, h = isDukana ? 4.3 : 4.8 + (idx % 2) * 1.4, d = 7.0;
         const walls = new THREE.Mesh(
@@ -854,7 +954,6 @@ function buildTrackScenery(theme) {
 
 buildTrackScenery('highway');
 
-// Petrol Stations, Potholes, Service Zones & Ramps
 const petrolStations = [];
 for (let i = 0; i < 2; i++) {
   const pGroup = new THREE.Group();
@@ -1181,23 +1280,30 @@ function launchTournament(tIdx) {
   showToast(`🏁 ${t.name} START!`, '#4ade80');
 }
 
-// Render 7 Tournament Cards on Homepage
+// Render Stylish Tournament Cards on Homepage
 const tournGrid = document.getElementById('tournamentGrid');
 TOURNAMENTS.forEach((t, idx) => {
   const card = document.createElement('button');
-  card.className = 'tourn-card';
+  card.className = 'style-card';
   card.innerHTML = `
-    <span class="t-badge">${t.badge} • ${t.scoreMult}X PTS</span>
-    <span class="t-name">${t.name}</span>
-    <span class="t-desc">${t.desc}</span>
+    <div class="style-avatar" style="background:${t.grad}">${t.icon}</div>
+    <div class="style-info">
+      <div class="style-meta">
+        <span class="style-tag">${t.badge}</span>
+        <span class="style-mult">${t.scoreMult}X PTS</span>
+      </div>
+      <div class="style-title">${t.name}</div>
+      <div class="style-sub">${t.desc}</div>
+    </div>
+    <div class="style-go">PLAY ▶</div>
   `;
   card.onclick = () => launchTournament(idx);
   tournGrid.appendChild(card);
 });
 
-document.querySelectorAll('.home-car-btn').forEach(btn => {
+document.querySelectorAll('.car-pick-btn').forEach(btn => {
   btn.onclick = () => {
-    document.querySelectorAll('.home-car-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.car-pick-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     selectCar(+btn.dataset.car);
   };
@@ -1205,9 +1311,11 @@ document.querySelectorAll('.home-car-btn').forEach(btn => {
 
 document.getElementById('openHomeBtn').onclick = () => {
   homeNameInput.value = getActivePlayerLabel();
+  renderLeaderboard();
   document.getElementById('homepage').style.display = 'flex';
 };
 document.getElementById('bannerHomeBtn').onclick = () => {
+  renderLeaderboard();
   document.getElementById('banner').style.display = 'none';
   document.getElementById('homepage').style.display = 'flex';
 };
@@ -1324,6 +1432,7 @@ const tNos = document.getElementById('tNos');
 function selectCar(idx) {
   currentCarIdx = idx;
   [0, 1, 2].forEach(i => document.getElementById(`car${i}`).classList.toggle('active', i === idx));
+  document.querySelectorAll('.car-pick-btn').forEach(b => b.classList.toggle('active', +b.dataset.car === idx));
   const spec = CAR_SPECS[idx];
   tSpeed.value = spec.speed;
   tGrip.value = spec.grip;
@@ -1342,15 +1451,28 @@ function selectCar(idx) {
 });
 
 const swatchBox = document.getElementById('colorSwatches');
-PAINT_COLORS.forEach(hex => {
+const homePaintRow = document.getElementById('homePaintRow');
+PAINT_COLORS.forEach((hex, idx) => {
+  const hexStr = '#' + hex.toString(16).padStart(6, '0');
   const d = document.createElement('div');
   d.className = 'swatch';
-  d.style.background = '#' + hex.toString(16).padStart(6, '0');
+  d.style.background = hexStr;
   d.onclick = () => {
     currentPaint = hex;
     if (bodyMat) bodyMat.color.setHex(hex);
   };
   swatchBox.appendChild(d);
+
+  const hd = document.createElement('div');
+  hd.className = 'paint-dot' + (idx === 0 ? ' selected' : '');
+  hd.style.background = hexStr;
+  hd.onclick = () => {
+    document.querySelectorAll('.paint-dot').forEach(el => el.classList.remove('selected'));
+    hd.classList.add('selected');
+    currentPaint = hex;
+    if (bodyMat) bodyMat.color.setHex(hex);
+  };
+  homePaintRow.appendChild(hd);
 });
 
 tSpeed.oninput = () => { state.tuning.maxSpeed = +tSpeed.value; document.getElementById('tSpeedLbl').textContent = `${tSpeed.value} KM/H`; };
