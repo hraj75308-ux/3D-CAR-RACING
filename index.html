@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>3D Thar 100 KM Highway — Siren, Horn, Potholes & Houses</title>
+  <title>3D Thar 100 KM — Houses, Reverse, Citi, Siren & Tournament 596 GO</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { overflow: hidden; background: #070b14; color: #fff; user-select: none; touch-action: none; }
 
     #hud {
       position: fixed; top: 10px; left: 10px; display: flex; flex-direction: column; gap: 6px;
-      background: rgba(10, 15, 28, 0.84); backdrop-filter: blur(8px);
+      background: rgba(10, 15, 28, 0.85); backdrop-filter: blur(8px);
       padding: 11px 14px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.14);
-      min-width: 235px; z-index: 10;
+      min-width: 242px; z-index: 10;
     }
     .stat-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
     .label { font-size: 10.5px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.6px; }
@@ -23,11 +23,17 @@
     .bar-fill.dmg { width: 100%; background: linear-gradient(90deg, #ef4444, #22c55e); }
     .bar-fill.nos { width: 100%; background: linear-gradient(90deg, #f97316, #facc15); }
 
+    #tourney-badge {
+      display: none; margin-top: 4px; padding: 6px 9px; border-radius: 8px;
+      background: rgba(234, 179, 8, 0.18); border: 1px solid #facc15;
+      font-size: 11.5px; font-weight: 700; color: #fef08a; justify-content: space-between;
+    }
+
     #garage {
-      position: fixed; top: 10px; right: 10px; width: 248px;
-      background: rgba(10, 15, 28, 0.85); backdrop-filter: blur(8px);
+      position: fixed; top: 10px; right: 10px; width: 252px;
+      background: rgba(10, 15, 28, 0.86); backdrop-filter: blur(8px);
       padding: 11px 13px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.14); z-index: 10;
-      max-height: 70vh; overflow-y: auto;
+      max-height: 68vh; overflow-y: auto;
     }
     #garage h3 { font-size: 12px; margin-bottom: 7px; color: #f8fafc; display: flex; justify-content: space-between; align-items: center; }
     .car-tabs { display: flex; gap: 4px; margin-bottom: 7px; }
@@ -50,41 +56,50 @@
     }
     button:hover { background: #334155; }
     button.service { background: #15803d; border-color: #4ade80; }
+    button.tourney { background: #b45309; border-color: #facc15; color: #fef08a; font-weight: 800; }
+    button.tourney.active { background: #eab308; color: #090d16; }
     button.siren-on { background: #dc2626; border-color: #fca5a5; animation: pulseSiren 0.45s infinite alternate; }
     @keyframes pulseSiren { from { box-shadow: 0 0 8px #ef4444; } to { box-shadow: 0 0 14px #3b82f6; } }
 
     /* Bottom Action & Hold-to-Move Controls */
     #bottom-controls {
-      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
-      display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 20;
+      position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 7px; z-index: 20;
     }
-    .top-fx-row { display: flex; gap: 10px; }
+    .top-fx-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
     .fx-btn {
-      padding: 9px 15px; border-radius: 12px; font-size: 12px; font-weight: 800;
-      background: rgba(15, 23, 42, 0.9); border: 1.5px solid rgba(255,255,255,0.25); color: #fef08a;
+      padding: 8px 12px; border-radius: 11px; font-size: 11.5px; font-weight: 800;
+      background: rgba(15, 23, 42, 0.92); border: 1.5px solid rgba(255,255,255,0.28); color: #fef08a;
       box-shadow: 0 6px 16px rgba(0,0,0,0.45);
     }
-    .fx-btn:active, .fx-btn.pressed { background: #eab308; color: #090d16; transform: scale(0.96); }
+    .fx-btn:active, .fx-btn.pressed { background: #eab308; color: #090d16; transform: scale(0.95); }
 
-    .steer-row { display: flex; gap: 10px; align-items: center; }
+    .steer-row { display: flex; gap: 8px; align-items: center; }
     .steer-btn {
-      width: 96px; height: 62px; border-radius: 15px;
-      background: rgba(15, 23, 42, 0.9); border: 2px solid rgba(56, 189, 248, 0.75);
-      color: #fff; font-size: 15px; font-weight: 800; letter-spacing: 0.6px;
+      width: 88px; height: 60px; border-radius: 14px;
+      background: rgba(15, 23, 42, 0.92); border: 2px solid rgba(56, 189, 248, 0.78);
+      color: #fff; font-size: 14px; font-weight: 800;
       box-shadow: 0 8px 20px rgba(0,0,0,0.55); cursor: pointer;
-      display: flex; align-items: center; justify-content: center; gap: 4px;
+      display: flex; align-items: center; justify-content: center;
     }
-    .steer-btn:active, .steer-btn.pressed {
-      background: #0284c7; border-color: #7dd3fc; transform: scale(0.95);
-    }
+    .steer-btn:active, .steer-btn.pressed { background: #0284c7; border-color: #7dd3fc; transform: scale(0.95); }
+
     .gas-btn {
-      width: 82px; height: 62px; border-radius: 15px;
+      width: 74px; height: 60px; border-radius: 14px;
       background: rgba(21, 128, 61, 0.92); border: 2px solid #4ade80;
-      color: #fff; font-size: 13px; font-weight: 800; cursor: pointer;
+      color: #fff; font-size: 12.5px; font-weight: 800; cursor: pointer;
     }
     .gas-btn:active, .gas-btn.pressed { background: #16a34a; transform: scale(0.95); }
+
+    .rev-btn {
+      width: 72px; height: 60px; border-radius: 14px;
+      background: rgba(185, 28, 28, 0.9); border: 2px solid #f87171;
+      color: #fff; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .rev-btn:active, .rev-btn.pressed { background: #dc2626; transform: scale(0.95); }
+
     .nitro-btn {
-      width: 76px; height: 62px; border-radius: 15px;
+      width: 72px; height: 60px; border-radius: 14px;
       background: rgba(124, 45, 18, 0.92); border: 2px solid #fb923c;
       color: #fef08a; font-size: 12px; font-weight: 800; cursor: pointer;
     }
@@ -92,20 +107,20 @@
 
     #toast {
       position: fixed; top: 20%; left: 50%; transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.92); border: 1px solid #facc15; color: #fef08a;
+      background: rgba(15, 23, 42, 0.94); border: 1px solid #facc15; color: #fef08a;
       padding: 8px 18px; border-radius: 99px; font-weight: 700; font-size: 13px;
       opacity: 0; transition: opacity 0.25s; pointer-events: none; z-index: 25;
     }
 
     #banner {
       position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
-      background: rgba(5, 10, 20, 0.86); z-index: 30; text-align: center; padding: 24px;
+      background: rgba(5, 10, 20, 0.88); z-index: 30; text-align: center; padding: 24px;
     }
     .card {
       background: #0f172a; border: 1px solid #38bdf8; border-radius: 18px;
       padding: 26px 34px; max-width: 440px; box-shadow: 0 20px 50px rgba(0,0,0,0.7);
     }
-    .card h1 { font-size: 26px; margin-bottom: 10px; color: #4ade80; }
+    .card h1 { font-size: 25px; margin-bottom: 10px; color: #4ade80; }
     .card p { color: #cbd5e1; margin-bottom: 16px; line-height: 1.5; font-size: 14px; }
   </style>
 </head>
@@ -119,8 +134,8 @@
   <div class="bar-bg"><div id="distBar" class="bar-fill"></div></div>
 
   <div class="stat-row">
-    <span class="label">Speed & Pts</span>
-    <span class="val"><span id="speedVal">0</span> KM/H <span id="scoreVal" style="font-size:12px;color:#facc15">(0)</span></span>
+    <span class="label">Speed & Gear</span>
+    <span class="val"><span id="speedVal">0</span> KM/H <span id="gearTag" style="font-size:12px;color:#4ade80">[D]</span></span>
   </div>
 
   <div class="stat-row">
@@ -130,10 +145,15 @@
   <div class="bar-bg"><div id="hpBar" class="bar-fill dmg"></div></div>
 
   <div class="stat-row">
-    <span class="label">Nitro</span>
-    <span class="val" style="font-size:13px;color:#facc15"><span id="nosVal">100</span>%</span>
+    <span class="label">Nitro & Score</span>
+    <span class="val" style="font-size:13px;color:#facc15"><span id="nosVal">100</span>% | <span id="scoreVal">0</span> pts</span>
   </div>
   <div class="bar-bg"><div id="nosBar" class="bar-fill nos"></div></div>
+
+  <div id="tourney-badge">
+    <span>🏆 TOURNAMENT 596 GO</span>
+    <span id="tourneyTimer">596s</span>
+  </div>
 </div>
 
 <div id="garage">
@@ -166,7 +186,7 @@
 
   <div class="btn-row">
     <button id="serviceBtn" class="service">Service (R)</button>
-    <button id="sirenGarageBtn">Siren (H)</button>
+    <button id="tourneyBtn" class="tourney">🏆 596 GO</button>
   </div>
   <div class="btn-row">
     <button id="musicBtn">Music: OFF (M)</button>
@@ -177,10 +197,12 @@
 <div id="bottom-controls">
   <div class="top-fx-row">
     <button id="btnHorn" class="fx-btn">📢 HORN</button>
+    <button id="btnCiti" class="fx-btn">📯 CITI</button>
     <button id="btnSiren" class="fx-btn">🚨 SIREN</button>
   </div>
   <div class="steer-row">
     <button id="btnLeft" class="steer-btn">◄ LEFT</button>
+    <button id="btnRev" class="rev-btn">REV ▼</button>
     <button id="btnGas" class="gas-btn">GAS ▲</button>
     <button id="btnNitro" class="nitro-btn">NITRO</button>
     <button id="btnRight" class="steer-btn">RIGHT ►</button>
@@ -209,7 +231,7 @@
 import * as THREE from 'three';
 
 // ==========================================
-// 1. WEB AUDIO: MUSIC, ENGINE, HORN, SIREN & CRASH
+// 1. WEB AUDIO: MUSIC, ENGINE, HORN, CITI (WHISTLE) & SIREN
 // ==========================================
 class SoundEngine {
   constructor() {
@@ -225,6 +247,9 @@ class SoundEngine {
     this.hornOsc1 = null;
     this.hornOsc2 = null;
     this.hornGain = null;
+    this.citiOsc = null;
+    this.citiGain = null;
+    this.citiActive = false;
   }
 
   init() {
@@ -262,6 +287,16 @@ class SoundEngine {
     this.hornGain.connect(this.ctx.destination);
     this.hornOsc1.start();
     this.hornOsc2.start();
+
+    // Police/Traffic Citi (High-pitched Pea Whistle)
+    this.citiOsc = this.ctx.createOscillator();
+    this.citiGain = this.ctx.createGain();
+    this.citiOsc.type = 'sine';
+    this.citiOsc.frequency.value = 2850;
+    this.citiGain.gain.value = 0;
+    this.citiOsc.connect(this.citiGain);
+    this.citiGain.connect(this.ctx.destination);
+    this.citiOsc.start();
   }
 
   setHorn(active) {
@@ -270,16 +305,25 @@ class SoundEngine {
     this.hornGain.gain.setTargetAtTime(active ? 0.11 : 0, this.ctx.currentTime, 0.02);
   }
 
+  setCiti(active) {
+    this.init();
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    this.citiActive = active;
+    this.citiGain.gain.setTargetAtTime(active ? 0.12 : 0, this.ctx.currentTime, 0.015);
+  }
+
+  updateCitiModulation() {
+    if (!this.ctx || !this.citiActive || !this.citiOsc) return;
+    // Rapid trill effect for authentic police whistle (citi)
+    const trill = 2780 + Math.sin(performance.now() * 0.09) * 240;
+    this.citiOsc.frequency.setValueAtTime(trill, this.ctx.currentTime);
+  }
+
   toggleSiren() {
     this.init();
     if (this.ctx.state === 'suspended') this.ctx.resume();
     this.sirenOn = !this.sirenOn;
-
-    const b1 = document.getElementById('btnSiren');
-    const b2 = document.getElementById('sirenGarageBtn');
-    b1.classList.toggle('siren-on', this.sirenOn);
-    b2.classList.toggle('siren-on', this.sirenOn);
-    b2.textContent = this.sirenOn ? 'Siren: ON (H)' : 'Siren (H)';
+    document.getElementById('btnSiren').classList.toggle('siren-on', this.sirenOn);
 
     if (this.sirenOn && !this.sirenTimer) {
       this.sirenTimer = setInterval(() => {
@@ -325,9 +369,10 @@ class SoundEngine {
       this.engineGain.gain.setTargetAtTime(0.005, this.ctx.currentTime, 0.1);
       return;
     }
-    const baseFreq = 44 + (speed / 340) * 140 + (nitro ? 35 : 0);
+    const absSpd = Math.abs(speed);
+    const baseFreq = 44 + (absSpd / 340) * 140 + (nitro ? 35 : 0);
     this.engineOsc.frequency.setTargetAtTime(baseFreq, this.ctx.currentTime, 0.06);
-    this.engineGain.gain.setTargetAtTime(0.03 + (speed / 380) * 0.06, this.ctx.currentTime, 0.08);
+    this.engineGain.gain.setTargetAtTime(0.03 + (absSpd / 380) * 0.06, this.ctx.currentTime, 0.08);
   }
 
   playCrash(severity = 1) {
@@ -418,33 +463,33 @@ class SoundEngine {
 const sfx = new SoundEngine();
 
 // ==========================================
-// 2. THREE.JS SCENE, HIGHWAY, HOUSES & POTHOLES
+// 2. THREE.JS SCENE, HIGHWAY, ROADSIDE HOUSES & POTHOLES
 // ==========================================
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x87ceeb);
-scene.fog = new THREE.FogExp2(0x87ceeb, 0.0038);
+scene.fog = new THREE.FogExp2(0x87ceeb, 0.0032);
 
-const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 650);
+const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 650);
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 document.body.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0x334155, 1.15));
+scene.add(new THREE.HemisphereLight(0xffffff, 0x334155, 1.2));
 const dirLight = new THREE.DirectionalLight(0xffffff, 1.6);
 dirLight.position.set(45, 85, 30);
 scene.add(dirLight);
 
 const ROAD_WIDTH = 22;
 const road = new THREE.Mesh(
-  new THREE.PlaneGeometry(ROAD_WIDTH, 1300),
+  new THREE.PlaneGeometry(ROAD_WIDTH, 1400),
   new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85 })
 );
 road.rotation.x = -Math.PI / 2;
 scene.add(road);
 
 const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(900, 1300),
+  new THREE.PlaneGeometry(950, 1400),
   new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 1 })
 );
 ground.rotation.x = -Math.PI / 2;
@@ -454,7 +499,7 @@ scene.add(ground);
 const laneMarkers = [];
 const lineGeo = new THREE.BoxGeometry(0.28, 0.05, 4.5);
 const lineMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
-for (let z = -600; z < 100; z += 14) {
+for (let z = -650; z < 150; z += 14) {
   [-3.6, 3.6].forEach(x => {
     const m = new THREE.Mesh(lineGeo, lineMat);
     m.position.set(x, 0.03, z);
@@ -463,58 +508,82 @@ for (let z = -600; z < 100; z += 14) {
   });
 }
 
-[-ROAD_WIDTH / 2 - 0.4, ROAD_WIDTH / 2 + 0.4].forEach(x => {
+[-ROAD_WIDTH / 2 - 0.35, ROAD_WIDTH / 2 + 0.35].forEach(x => {
   const rail = new THREE.Mesh(
-    new THREE.BoxGeometry(0.5, 1.1, 1300),
+    new THREE.BoxGeometry(0.45, 0.9, 1400),
     new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.6, roughness: 0.3 })
   );
-  rail.position.set(x, 0.55, -450);
+  rail.position.set(x, 0.45, -450);
   scene.add(rail);
 });
 
-// Houses Along Both Sides of the Highway
-const houses = [];
-const wallColors = [0xfde68a, 0xfdba74, 0xfca5a5, 0x93c5fd, 0xe2e8f0, 0xfef08a];
-const roofColors = [0xb91c1c, 0x1d4ed8, 0x047857, 0x7c2d12, 0x334155];
+// Prominent Roadside Houses & Trees Right Next to the Highway
+const roadsideProps = [];
+const wallColors = [0xfef08a, 0xfdba74, 0xfca5a5, 0x93c5fd, 0xf8fafc, 0xc4b5fd];
+const roofColors = [0xdc2626, 0x1d4ed8, 0x059669, 0x9a3412, 0x475569];
 
-function createHouse(xPos, zPos, idx) {
-  const hGroup = new THREE.Group();
-  const w = 6.5 + (idx % 3) * 1.4;
-  const h = 4.2 + (idx % 2) * 1.8;
-  const d = 7.2;
+function createRoadsideHouse(sideSign, zPos, idx) {
+  const group = new THREE.Group();
+  const w = 6.2 + (idx % 3) * 1.2;
+  const h = 4.6 + (idx % 2) * 1.6;
+  const d = 6.8;
 
+  // House Walls
   const walls = new THREE.Mesh(
     new THREE.BoxGeometry(w, h, d),
-    new THREE.MeshStandardMaterial({ color: wallColors[idx % wallColors.length], roughness: 0.75 })
+    new THREE.MeshStandardMaterial({ color: wallColors[idx % wallColors.length], roughness: 0.7 })
   );
   walls.position.y = h / 2;
-  hGroup.add(walls);
+  group.add(walls);
 
+  // Sloped Roof
   const roof = new THREE.Mesh(
-    new THREE.ConeGeometry(Math.max(w, d) * 0.72, 2.5, 4),
-    new THREE.MeshStandardMaterial({ color: roofColors[idx % roofColors.length], roughness: 0.6 })
+    new THREE.ConeGeometry(Math.max(w, d) * 0.74, 2.6, 4),
+    new THREE.MeshStandardMaterial({ color: roofColors[idx % roofColors.length], roughness: 0.55 })
   );
   roof.rotation.y = Math.PI / 4;
-  roof.position.y = h + 1.25;
-  hGroup.add(roof);
+  roof.position.y = h + 1.3;
+  group.add(roof);
 
-  // Windows
+  // Front Door & Glowing Windows facing the highway
+  const roadFacingX = -sideSign * (w / 2 + 0.06);
+  const door = new THREE.Mesh(
+    new THREE.BoxGeometry(0.14, 2.1, 1.15),
+    new THREE.MeshStandardMaterial({ color: 0x451a03 })
+  );
+  door.position.set(roadFacingX, 1.05, 0);
+  group.add(door);
+
   const winMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-  [-w * 0.24, w * 0.24].forEach(wx => {
-    const win = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.1, 0.16), winMat);
-    win.position.set(wx, h * 0.55, xPos < 0 ? d / 2 + 0.05 : -d / 2 - 0.05);
-    hGroup.add(win);
+  [-1.9, 1.9].forEach(wz => {
+    const win = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.2, 1.2), winMat);
+    win.position.set(roadFacingX, h * 0.62, wz);
+    group.add(win);
   });
 
-  hGroup.position.set(xPos, 0, zPos);
-  scene.add(hGroup);
-  return hGroup;
+  // Tree next to house
+  const trunk = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.28, 0.36, 2.6, 8),
+    new THREE.MeshStandardMaterial({ color: 0x78350f })
+  );
+  trunk.position.set(-sideSign * 1.2, 1.3, d / 2 + 2.2);
+  const leaves = new THREE.Mesh(
+    new THREE.ConeGeometry(1.8, 3.8, 8),
+    new THREE.MeshStandardMaterial({ color: 0x166534 })
+  );
+  leaves.position.set(-sideSign * 1.2, 4.1, d / 2 + 2.2);
+  group.add(trunk, leaves);
+
+  // Placed right next to the road guardrail (x = ±15.2) so clearly visible in camera view
+  group.position.set(sideSign * 15.2, 0, zPos);
+  scene.add(group);
+  return group;
 }
 
-for (let i = 0; i < 14; i++) {
-  const z = -650 + i * 52;
-  houses.push(createHouse(-18.5 - (i % 2) * 2.5, z, i));
-  houses.push(createHouse(18.5 + (i % 2) * 2.5, z + 26, i + 3));
+for (let i = 0; i < 22; i++) {
+  const z = -660 + i * 34;
+  roadsideProps.push(createRoadsideHouse(-1, z, i));
+  roadsideProps.push(createRoadsideHouse(1, z + 17, i + 4));
 }
 
 // Potholes (गड्ढे) on the Road
@@ -543,7 +612,7 @@ for (let i = 0; i < 2; i++) {
 }
 
 // ==========================================
-// 3. THAR 4x4 & OTHER CARS + SIREN LIGHTS
+// 3. THAR 4x4 & OTHER CARS + REVERSE & SIREN LIGHTS
 // ==========================================
 const CAR_SPECS = [
   { id: 'thar', name: 'Thar 4x4', bw: 2.25, bh: 0.92, bl: 4.5, cw: 1.98, ch: 0.76, cl: 2.35, wheelR: 0.54, speed: 310, grip: 80, susp: 85, hpMult: 1.45 },
@@ -562,6 +631,7 @@ let bodyGeo, origBodyPos, cabinGeo, origCabinPos, bodyMat;
 let parts = null;
 let wheels = [];
 let flames = [];
+let reverseLights = [];
 let sirenRedLight, sirenBlueLight;
 const flyingDebris = [];
 
@@ -569,6 +639,7 @@ function buildCarModel(carIdx, paintHex) {
   while (carGroup.children.length) carGroup.remove(carGroup.children[0]);
   wheels = [];
   flames = [];
+  reverseLights = [];
 
   const s = CAR_SPECS[carIdx];
   bodyGeo = new THREE.BoxGeometry(s.bw, s.bh, s.bl, 8, 4, 14);
@@ -625,6 +696,7 @@ function buildCarModel(carIdx, paintHex) {
   sirenBlueLight.position.set(0.34, roofTopY, 0.1);
   carGroup.add(sirenRedLight, sirenBlueLight);
 
+  // Front Headlights & Rear Tail/Reverse Lights
   [-s.bw * 0.35, s.bw * 0.35].forEach(x => {
     const hl = new THREE.Mesh(
       new THREE.BoxGeometry(0.32, 0.2, 0.12),
@@ -632,6 +704,14 @@ function buildCarModel(carIdx, paintHex) {
     );
     hl.position.set(x, s.wheelR + s.bh * 0.58, -s.bl / 2 - 0.04);
     carGroup.add(hl);
+
+    const rl = new THREE.Mesh(
+      new THREE.BoxGeometry(0.34, 0.18, 0.12),
+      new THREE.MeshBasicMaterial({ color: 0xef4444 })
+    );
+    rl.position.set(x, s.wheelR + s.bh * 0.55, s.bl / 2 + 0.04);
+    carGroup.add(rl);
+    reverseLights.push(rl);
   });
 
   const bumper = new THREE.Mesh(
@@ -711,10 +791,10 @@ function spawnParticle(pos, color, vel) {
 }
 
 // ==========================================
-// 5. GAME STATE & CONTROLS
+// 5. GAME STATE, REVERSE & TOURNAMENT 596 GO
 // ==========================================
 const state = {
-  speed: 0,
+  speed: 0,           // Positive = Forward, Negative = Reverse
   distanceKm: 0,
   score: 0,
   hp: 100,
@@ -732,7 +812,10 @@ const state = {
   holdLeft: false,
   holdRight: false,
   holdGas: false,
+  holdRev: false,
   holdNitro: false,
+  tourneyActive: false,
+  tourneyTimeLeft: 596,
   tuning: { maxSpeed: 310, grip: 0.8, suspension: 0.85, nitroMult: 1.5 }
 };
 
@@ -742,7 +825,24 @@ function showToast(msg, borderCol = '#facc15') {
   t.style.borderColor = borderCol;
   t.style.opacity = '1';
   clearTimeout(t._timer);
-  t._timer = setTimeout(() => { t.style.opacity = '0'; }, 1350);
+  t._timer = setTimeout(() => { t.style.opacity = '0'; }, 1400);
+}
+
+function startTournament596() {
+  sfx.init();
+  if (sfx.ctx && sfx.ctx.state === 'suspended') sfx.ctx.resume();
+  state.tourneyActive = true;
+  state.tourneyTimeLeft = 596;
+  state.distanceKm = 0;
+  state.score = 0;
+  state.speed = 0;
+  state.finished = false;
+  fullServiceCar(true);
+  document.getElementById('banner').style.display = 'none';
+  document.getElementById('tourney-badge').style.display = 'flex';
+  document.getElementById('tourneyBtn').classList.add('active');
+  sfx.playServiceChime();
+  showToast('🏆 TOURNAMENT 596 GO STARTED! 2X SCORE & 596s TIMER', '#facc15');
 }
 
 function deformCarMesh(impactSide, severity) {
@@ -818,6 +918,7 @@ function bindHoldButton(el, flagKey) {
 }
 
 bindHoldButton(document.getElementById('btnLeft'), 'holdLeft');
+bindHoldButton(document.getElementById('btnRev'), 'holdRev');
 bindHoldButton(document.getElementById('btnGas'), 'holdGas');
 bindHoldButton(document.getElementById('btnNitro'), 'holdNitro');
 bindHoldButton(document.getElementById('btnRight'), 'holdRight');
@@ -833,8 +934,19 @@ hornBtn.addEventListener('pointercancel', hornUp);
 hornBtn.addEventListener('touchstart', hornDown, { passive: false });
 hornBtn.addEventListener('touchend', hornUp, { passive: false });
 
+// Citi (Whistle) Hold Button
+const citiBtn = document.getElementById('btnCiti');
+const citiDown = e => { e.preventDefault(); citiBtn.classList.add('pressed'); sfx.setCiti(true); };
+const citiUp = e => { e.preventDefault(); citiBtn.classList.remove('pressed'); sfx.setCiti(false); };
+citiBtn.addEventListener('pointerdown', citiDown);
+citiBtn.addEventListener('pointerup', citiUp);
+citiBtn.addEventListener('pointerleave', citiUp);
+citiBtn.addEventListener('pointercancel', citiUp);
+citiBtn.addEventListener('touchstart', citiDown, { passive: false });
+citiBtn.addEventListener('touchend', citiUp, { passive: false });
+
 document.getElementById('btnSiren').onclick = () => sfx.toggleSiren();
-document.getElementById('sirenGarageBtn').onclick = () => sfx.toggleSiren();
+document.getElementById('tourneyBtn').onclick = startTournament596;
 
 // Garage UI Setup
 const tSpeed = document.getElementById('tSpeed');
@@ -880,9 +992,9 @@ tSusp.oninput = () => { state.tuning.suspension = +tSusp.value / 100; document.g
 tNos.oninput = () => { state.tuning.nitroMult = +tNos.value / 100; document.getElementById('tNosLbl').textContent = `${state.tuning.nitroMult.toFixed(2)}x`; };
 
 const weathers = [
-  { name: 'DAY', sky: 0x87ceeb, fog: 0.0038, gripMult: 1.0 },
-  { name: 'NIGHT', sky: 0x060913, fog: 0.0068, gripMult: 0.92 },
-  { name: 'RAIN', sky: 0x1e293b, fog: 0.009, gripMult: 0.68 }
+  { name: 'DAY', sky: 0x87ceeb, fog: 0.0032, gripMult: 1.0 },
+  { name: 'NIGHT', sky: 0x060913, fog: 0.0062, gripMult: 0.92 },
+  { name: 'RAIN', sky: 0x1e293b, fog: 0.0085, gripMult: 0.68 }
 ];
 function toggleWeather() {
   state.weatherIndex = (state.weatherIndex + 1) % weathers.length;
@@ -898,6 +1010,7 @@ document.getElementById('musicBtn').onclick = () => sfx.toggleMusic();
 document.getElementById('weatherBtn').onclick = toggleWeather;
 document.getElementById('restartBtn').onclick = () => {
   state.speed = 0; state.distanceKm = 0; state.score = 0; state.carX = 0; state.finished = false;
+  if (state.tourneyActive) state.tourneyTimeLeft = 596;
   fullServiceCar(true);
   document.getElementById('banner').style.display = 'none';
 };
@@ -918,7 +1031,7 @@ window.addEventListener('keyup', e => { keys[e.code] = false; });
 selectCar(0);
 
 // ==========================================
-// 6. MAIN GAME LOOP
+// 6. MAIN GAME LOOP (FORWARD, REVERSE & TOURNAMENT 596 GO)
 // ==========================================
 const clock = new THREE.Clock();
 
@@ -926,28 +1039,54 @@ function animate() {
   requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), 0.05);
   state.serviceCooldown = Math.max(0, state.serviceCooldown - dt);
+  sfx.updateCitiModulation();
 
   if (!state.finished) {
+    // Tournament 596 GO Countdown
+    if (state.tourneyActive) {
+      state.tourneyTimeLeft = Math.max(0, state.tourneyTimeLeft - dt);
+      document.getElementById('tourneyTimer').textContent = `${Math.ceil(state.tourneyTimeLeft)}s`;
+      if (state.tourneyTimeLeft <= 0) {
+        state.finished = true;
+        document.getElementById('bannerTitle').textContent = 'TOURNAMENT 596 TIME UP!';
+        document.getElementById('bannerText').textContent = `आपने ${state.distanceKm.toFixed(2)} KM तय किया और ${state.score} टूर्नामेंट पॉइंट्स बनाए!`;
+        document.getElementById('banner').style.display = 'flex';
+      }
+    }
+
     const leftActive = state.holdLeft || keys['KeyA'] || keys['ArrowLeft'];
     const rightActive = state.holdRight || keys['KeyD'] || keys['ArrowRight'];
-    const brakePressed = keys['KeyS'] || keys['ArrowDown'];
+    const revActive = state.holdRev || keys['KeyS'] || keys['ArrowDown'];
 
-    const accelPressed = !state.engineBlown && !brakePressed && (
+    const accelPressed = !state.engineBlown && !revActive && (
       leftActive || rightActive || state.holdGas || keys['KeyW'] || keys['ArrowUp']
     );
-    const nitroActive = (state.holdNitro || keys['ShiftLeft'] || keys['ShiftRight']) && state.nitro > 2 && !state.engineBlown;
+    const nitroActive = (state.holdNitro || keys['ShiftLeft'] || keys['ShiftRight']) && state.nitro > 2 && !state.engineBlown && !revActive;
 
     const healthFactor = state.engineBlown ? 0 : (0.65 + 0.35 * (state.hp / 100));
     const effectiveMaxSpeed = state.tuning.maxSpeed * healthFactor * (nitroActive ? state.tuning.nitroMult : 1);
 
-    if (accelPressed || nitroActive) {
+    // Forward, Brake & Reverse Gear Physics
+    if (revActive && !state.engineBlown) {
+      if (state.speed > 5) {
+        state.speed -= 210 * dt; // Braking first
+      } else {
+        state.speed = Math.max(-95, state.speed - 110 * dt); // Reverse gear up to -95 KM/H
+      }
+    } else if (accelPressed || nitroActive) {
       state.speed += (nitroActive ? 190 : 135) * dt;
-    } else if (brakePressed || state.engineBlown) {
-      state.speed -= (state.engineBlown ? 85 : 190) * dt;
+    } else if (state.engineBlown) {
+      state.speed = THREE.MathUtils.lerp(state.speed, 0, dt * 2);
     } else {
-      state.speed -= 48 * dt;
+      // Natural drag back to 0 from either forward or reverse
+      if (state.speed > 0) state.speed = Math.max(0, state.speed - 48 * dt);
+      else if (state.speed < 0) state.speed = Math.min(0, state.speed + 55 * dt);
     }
-    state.speed = THREE.MathUtils.clamp(state.speed, 0, effectiveMaxSpeed);
+    state.speed = THREE.MathUtils.clamp(state.speed, -95, effectiveMaxSpeed);
+
+    // Reverse Light Visuals
+    const isReversing = state.speed < -2;
+    reverseLights.forEach(rl => rl.material.color.setHex(isReversing ? 0xffffff : 0xef4444));
 
     if (nitroActive) {
       state.nitro = Math.max(0, state.nitro - 25 * dt);
@@ -968,8 +1107,9 @@ function animate() {
 
     const weatherGrip = weathers[state.weatherIndex].gripMult;
     const grip = state.tuning.grip * weatherGrip;
-    const steerInput = (rightActive ? 1 : 0) - (leftActive ? 1 : 0);
-    const targetVx = steerInput * (18 + state.speed * 0.036) * (0.65 + grip * 0.45);
+    const revSign = state.speed < -2 ? -1 : 1;
+    const steerInput = ((rightActive ? 1 : 0) - (leftActive ? 1 : 0)) * revSign;
+    const targetVx = steerInput * (18 + Math.abs(state.speed) * 0.036) * (0.65 + grip * 0.45);
     state.vx = THREE.MathUtils.lerp(state.vx, targetVx, Math.min(1, dt * (5 + grip * 9)));
     state.carX += state.vx * dt;
 
@@ -977,7 +1117,7 @@ function animate() {
     if (Math.abs(state.carX) > maxLateral) {
       const side = Math.sign(state.carX);
       state.carX = side * maxLateral;
-      if (state.speed > 45) {
+      if (Math.abs(state.speed) > 45) {
         const armor = CAR_SPECS[currentCarIdx].hpMult;
         state.hp = Math.max(0, state.hp - (16 / armor) * dt);
         state.speed *= 0.96;
@@ -989,20 +1129,23 @@ function animate() {
 
     const worldVel = (state.speed / 3.6) * dt;
 
-    // Move Houses Along Highway
-    houses.forEach(h => {
-      h.position.z += worldVel;
-      if (h.position.z > 65) h.position.z -= 730;
+    // Move Roadside Houses & Trees
+    roadsideProps.forEach(p => {
+      p.position.z += worldVel;
+      if (p.position.z > 70) p.position.z -= 748;
+      if (p.position.z < -680) p.position.z += 748;
     });
 
-    // Move & Check Potholes (गड्ढे)
+    // Potholes
     potholes.forEach(hole => {
       hole.position.z += worldVel;
       hole.userData.hitCooldown = Math.max(0, hole.userData.hitCooldown - dt);
-      if (hole.position.z > 30) {
+      if (hole.position.z > 35) {
         hole.position.z = -620 - Math.random() * 80;
         hole.position.x = (Math.floor(Math.random() * 3) - 1) * 5.2;
       }
+      if (hole.position.z < -660) hole.position.z += 690;
+
       if (hole.userData.hitCooldown <= 0 && Math.abs(hole.position.z) < 1.8 && Math.abs(state.carX - hole.position.x) < 1.8 && state.carY < 0.2) {
         hole.userData.hitCooldown = 1.2;
         state.velY = 3.6 * (1.3 - state.tuning.suspension * 0.5);
@@ -1015,7 +1158,8 @@ function animate() {
 
     serviceZones.forEach(pad => {
       pad.position.z += worldVel;
-      if (pad.position.z > 30) pad.position.z = -620;
+      if (pad.position.z > 35) pad.position.z = -620;
+      if (pad.position.z < -650) pad.position.z += 680;
       if (Math.abs(pad.position.z) < 7 && Math.abs(state.carX - pad.position.x) < 2.6 && state.serviceCooldown <= 0) {
         state.serviceCooldown = 3;
         fullServiceCar(false);
@@ -1024,8 +1168,9 @@ function animate() {
 
     ramps.forEach(ramp => {
       ramp.position.z += worldVel;
-      if (ramp.position.z > 30) ramp.position.z = -600;
-      if (Math.abs(ramp.position.z) < 2.6 && Math.abs(state.carX - ramp.position.x) < 2.1 && state.carY <= 0.1) {
+      if (ramp.position.z > 35) ramp.position.z = -600;
+      if (ramp.position.z < -630) ramp.position.z += 660;
+      if (Math.abs(ramp.position.z) < 2.6 && Math.abs(state.carX - ramp.position.x) < 2.1 && state.carY <= 0.1 && state.speed > 20) {
         state.velY = 6.5 + (state.speed / 75) * (0.6 + state.tuning.suspension);
       }
     });
@@ -1038,23 +1183,26 @@ function animate() {
 
     laneMarkers.forEach(m => {
       m.position.z += worldVel;
-      if (m.position.z > 40) m.position.z -= 700;
+      if (m.position.z > 60) m.position.z -= 780;
+      if (m.position.z < -720) m.position.z += 780;
     });
 
+    const scoreMult = state.tourneyActive ? 2 : 1;
     traffic.forEach(t => {
       const relVel = ((state.speed - t.userData.speed) / 3.6) * dt;
       t.position.z += relVel;
-      if (t.position.z > 35) {
+      if (t.position.z > 40) {
         t.position.z = -640 - Math.random() * 140;
         t.position.x = (Math.floor(Math.random() * 3) - 1) * 5.2;
         t.userData.nearMissed = false;
       }
+      if (t.position.z < -780) t.position.z += 810;
 
       if (!t.userData.nearMissed && t.position.z > 1.5 && t.position.z < 5 && Math.abs(state.carX - t.position.x) < 3.1 && state.speed > 150) {
         t.userData.nearMissed = true;
-        state.score += 250;
+        state.score += 250 * scoreMult;
         state.nitro = Math.min(100, state.nitro + 12);
-        showToast('NEAR MISS! +250 PTS & +NITRO', '#38bdf8');
+        showToast(`NEAR MISS! +${250 * scoreMult} PTS`, '#38bdf8');
       }
 
       if (Math.abs(t.position.z) < 3.9 && Math.abs(state.carX - t.position.x) < 1.95 && state.carY < 1.1) {
@@ -1064,7 +1212,7 @@ function animate() {
         const side = Math.sign(t.position.x - state.carX) || 1;
 
         state.hp = Math.max(0, state.hp - (severity * 26) / armor);
-        state.speed *= 0.52;
+        state.speed *= 0.45;
         state.shake = 0.6;
         sfx.playCrash(severity);
         deformCarMesh(side, severity);
@@ -1097,20 +1245,23 @@ function animate() {
       }
     }
 
-    state.distanceKm += (state.speed / 3600) * dt * 18;
-    state.score += Math.round((state.speed * dt) * 0.2);
+    if (state.speed > 0) {
+      state.distanceKm += (state.speed / 3600) * dt * 18;
+      state.score += Math.round((state.speed * dt) * 0.2 * scoreMult);
+    }
 
     if (state.distanceKm >= 100) {
       state.distanceKm = 100;
       state.finished = true;
       sfx.playServiceChime();
+      document.getElementById('bannerTitle').textContent = state.tourneyActive ? '🏆 TOURNAMENT 596 CHAMPION!' : '100 KM COMPLETED!';
       document.getElementById('bannerText').textContent = `आपने ${CAR_SPECS[currentCarIdx].name} से 100 KM की रेस ${state.score} पॉइंट्स के साथ जीत ली है!`;
       document.getElementById('banner').style.display = 'flex';
     }
   }
 
   const suspRoll = -state.vx * 0.012 * (1.2 - state.tuning.suspension * 0.6);
-  const bump = state.speed > 5 ? Math.sin(performance.now() * 0.03) * 0.025 * (1.2 - state.tuning.suspension) : 0;
+  const bump = Math.abs(state.speed) > 5 ? Math.sin(performance.now() * 0.03) * 0.025 * (1.2 - state.tuning.suspension) : 0;
   carGroup.position.set(state.carX, state.carY + bump, 0);
   carGroup.rotation.z = suspRoll;
   carGroup.rotation.y = -state.vx * 0.015;
@@ -1139,8 +1290,8 @@ function animate() {
   const sx = (Math.random() - 0.5) * state.shake;
   const sy = (Math.random() - 0.5) * state.shake;
   if (state.cameraMode === 0) {
-    camera.position.lerp(new THREE.Vector3(state.carX * 0.75 + sx, 3.65 + state.carY + sy, 7.9), 0.16);
-    camera.lookAt(state.carX * 0.5, 1.2 + state.carY, -18);
+    camera.position.lerp(new THREE.Vector3(state.carX * 0.65 + sx, 3.85 + state.carY + sy, 8.2), 0.16);
+    camera.lookAt(state.carX * 0.45, 1.3 + state.carY, -18);
   } else {
     camera.position.set(state.carX + sx, 1.85 + state.carY + sy, -0.4);
     camera.lookAt(state.carX, 1.4 + state.carY, -30);
@@ -1148,8 +1299,14 @@ function animate() {
 
   document.getElementById('distVal').textContent = state.distanceKm.toFixed(2);
   document.getElementById('distBar').style.width = `${state.distanceKm}%`;
-  document.getElementById('speedVal').textContent = Math.round(state.speed);
-  document.getElementById('scoreVal').textContent = `(${state.score})`;
+  document.getElementById('speedVal').textContent = Math.round(Math.abs(state.speed));
+
+  const gearEl = document.getElementById('gearTag');
+  if (state.speed < -2) { gearEl.textContent = '[R]'; gearEl.style.color = '#f87171'; }
+  else if (state.speed > 2) { gearEl.textContent = '[D]'; gearEl.style.color = '#4ade80'; }
+  else { gearEl.textContent = '[N]'; gearEl.style.color = '#94a3b8'; }
+
+  document.getElementById('scoreVal').textContent = state.score;
   document.getElementById('hpVal').textContent = Math.round(state.hp);
   document.getElementById('hpBar').style.width = `${state.hp}%`;
 
