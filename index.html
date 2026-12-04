@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>3D Thar 100 KM — Leaderboard, Dukana, Petrol Pump & Gears</title>
+  <title>3D Thar 100 KM — Petrol Pump Button & Custom Name Leaderboard</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { overflow: hidden; background: #070b14; color: #fff; user-select: none; touch-action: none; }
@@ -12,7 +12,7 @@
       position: fixed; top: 10px; left: 10px; display: flex; flex-direction: column; gap: 5px;
       background: rgba(10, 15, 28, 0.86); backdrop-filter: blur(8px);
       padding: 10px 13px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.14);
-      min-width: 245px; z-index: 10;
+      min-width: 248px; z-index: 10;
     }
     .stat-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
     .label { font-size: 10px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.6px; }
@@ -32,6 +32,14 @@
     .lb-item { display: flex; justify-content: space-between; color: #e2e8f0; padding: 1px 0; }
     .lb-item span.pts { color: #4ade80; font-weight: 700; }
 
+    .name-row { display: flex; gap: 4px; margin-top: 5px; }
+    #playerNameInput {
+      flex: 1; padding: 4px 7px; border-radius: 7px; font-size: 11px;
+      background: rgba(15, 23, 42, 0.95); color: #fff; border: 1px solid rgba(255,255,255,0.22);
+      user-select: text;
+    }
+    #saveNameBtn { padding: 4px 8px; font-size: 10.5px; background: #0284c7; border-color: #38bdf8; }
+
     #tourney-badge {
       display: none; margin-top: 3px; padding: 5px 8px; border-radius: 8px;
       background: rgba(234, 179, 8, 0.18); border: 1px solid #facc15;
@@ -42,7 +50,7 @@
       position: fixed; top: 10px; right: 10px; width: 250px;
       background: rgba(10, 15, 28, 0.86); backdrop-filter: blur(8px);
       padding: 10px 13px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.14); z-index: 10;
-      max-height: 66vh; overflow-y: auto;
+      max-height: 64vh; overflow-y: auto;
     }
     #garage h3 { font-size: 12px; margin-bottom: 6px; color: #f8fafc; display: flex; justify-content: space-between; align-items: center; }
     .car-tabs { display: flex; gap: 4px; margin-bottom: 6px; }
@@ -65,6 +73,7 @@
     }
     button:hover { background: #334155; }
     button.service { background: #15803d; border-color: #4ade80; }
+    button.petrol-btn { background: #ca8a04; border-color: #fde047; color: #090d16; font-weight: 800; }
     button.tourney { background: #b45309; border-color: #facc15; color: #fef08a; font-weight: 800; }
     button.tourney.active { background: #eab308; color: #090d16; }
     button.siren-on { background: #dc2626; border-color: #fca5a5; animation: pulseSiren 0.45s infinite alternate; }
@@ -74,12 +83,13 @@
       position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
       display: flex; flex-direction: column; align-items: center; gap: 7px; z-index: 20;
     }
-    .top-fx-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    .top-fx-row { display: flex; gap: 7px; flex-wrap: wrap; justify-content: center; }
     .fx-btn {
-      padding: 8px 12px; border-radius: 11px; font-size: 11.5px; font-weight: 800;
+      padding: 8px 11px; border-radius: 11px; font-size: 11px; font-weight: 800;
       background: rgba(15, 23, 42, 0.92); border: 1.5px solid rgba(255,255,255,0.28); color: #fef08a;
       box-shadow: 0 6px 16px rgba(0,0,0,0.45);
     }
+    .fx-btn.pump { background: rgba(161, 98, 7, 0.94); border-color: #fde047; color: #fff; }
     .fx-btn:active, .fx-btn.pressed { background: #eab308; color: #090d16; transform: scale(0.95); }
 
     .steer-row { display: flex; gap: 8px; align-items: center; }
@@ -172,6 +182,10 @@
   <div id="leaderboard-box">
     <div class="lb-title">🏅 LEADERBOARD (TOP SCORES)</div>
     <div id="lbList"></div>
+    <div class="name-row">
+      <input id="playerNameInput" type="text" maxlength="16" placeholder="Apna Name likhein..." />
+      <button id="saveNameBtn">Save</button>
+    </div>
   </div>
 </div>
 
@@ -204,10 +218,11 @@
   </div>
 
   <div class="btn-row">
-    <button id="serviceBtn" class="service">Service & Fuel (R)</button>
-    <button id="tourneyBtn" class="tourney">🏆 596 GO</button>
+    <button id="serviceBtn" class="service">Service (R)</button>
+    <button id="petrolGarageBtn" class="petrol-btn">⛽ PETROL</button>
   </div>
   <div class="btn-row">
+    <button id="tourneyBtn" class="tourney">🏆 596 GO</button>
     <button id="musicBtn">Music: OFF (M)</button>
     <button id="weatherBtn">Sky (N)</button>
   </div>
@@ -215,6 +230,7 @@
 
 <div id="bottom-controls">
   <div class="top-fx-row">
+    <button id="btnPetrolPump" class="fx-btn pump">⛽ PETROL PUMP</button>
     <button id="btnHorn" class="fx-btn">📢 HORN</button>
     <button id="btnCiti" class="fx-btn">📯 CITI</button>
     <button id="btnSiren" class="fx-btn">🚨 SIREN</button>
@@ -250,9 +266,16 @@
 import * as THREE from 'three';
 
 // ==========================================
-// 0. LEADERBOARD SYSTEM (LOCAL STORAGE)
+// 0. LEADERBOARD & CUSTOM PLAYER NAME
 // ==========================================
-const LB_KEY = 'thar_100km_leaderboard_v1';
+const LB_KEY = 'thar_100km_leaderboard_v2';
+const NAME_KEY = 'thar_100km_player_name_v1';
+
+let playerName = '';
+try { playerName = localStorage.getItem(NAME_KEY) || ''; } catch {}
+const nameInput = document.getElementById('playerNameInput');
+nameInput.value = playerName;
+
 function loadLeaderboard() {
   try {
     const raw = JSON.parse(localStorage.getItem(LB_KEY) || 'null');
@@ -273,15 +296,35 @@ function renderLeaderboard() {
     .map((row, idx) => `<div class="lb-item"><span>#${idx + 1} ${row.name}</span><span class="pts">${row.pts}</span></div>`)
     .join('');
 }
+
+function getActivePlayerLabel() {
+  const typed = (nameInput.value || '').trim();
+  if (typed) {
+    playerName = typed;
+    try { localStorage.setItem(NAME_KEY, playerName); } catch {}
+    return playerName;
+  }
+  return state.tourneyActive ? '596GO_Racer' : 'Thar4x4_Driver';
+}
+
 function recordScore(pts) {
   if (pts <= 0) return;
-  const tag = state.tourneyActive ? '596GO' : 'Thar4x4';
-  leaderboard.push({ name: tag, pts: Math.round(pts) });
+  const label = getActivePlayerLabel();
+  leaderboard.push({ name: label, pts: Math.round(pts) });
   leaderboard.sort((a, b) => b.pts - a.pts);
   leaderboard = leaderboard.slice(0, 4);
   try { localStorage.setItem(LB_KEY, JSON.stringify(leaderboard)); } catch {}
   renderLeaderboard();
 }
+
+document.getElementById('saveNameBtn').onclick = () => {
+  const label = getActivePlayerLabel();
+  showToast(`NAME SAVED: ${label}`, '#38bdf8');
+};
+nameInput.addEventListener('keydown', e => {
+  e.stopPropagation();
+  if (e.key === 'Enter') document.getElementById('saveNameBtn').click();
+});
 renderLeaderboard();
 
 // ==========================================
@@ -584,7 +627,6 @@ for (let z = -650; z < 150; z += 14) {
   scene.add(rail);
 });
 
-// Roadside Houses & Dukana (Shops with colorful signboards & shutters)
 const roadsideProps = [];
 const wallColors = [0xfef08a, 0xfdba74, 0xfca5a5, 0x93c5fd, 0xf8fafc, 0xc4b5fd];
 const roofColors = [0xdc2626, 0x1d4ed8, 0x059669, 0x9a3412, 0x475569];
@@ -616,7 +658,6 @@ function createRoadsideBuilding(sideSign, zPos, idx, isDukana) {
   const roadFacingX = -sideSign * (w / 2 + 0.08);
 
   if (isDukana) {
-    // Colorful Dukana Signboard & Shop Shutter facing road
     const sign = new THREE.Mesh(
       new THREE.BoxGeometry(0.2, 0.95, 5.2),
       new THREE.MeshBasicMaterial({ color: dukanaSignColors[idx % dukanaSignColors.length] })
@@ -657,7 +698,6 @@ for (let i = 0; i < 22; i++) {
   roadsideProps.push(createRoadsideBuilding(1, z + 17, i + 4, i % 3 === 0));
 }
 
-// Petrol Pump Stations on Highway (Yellow/Red Canopy + Refill Strip)
 const petrolStations = [];
 for (let i = 0; i < 2; i++) {
   const pGroup = new THREE.Group();
@@ -690,7 +730,6 @@ for (let i = 0; i < 2; i++) {
   petrolStations.push(pGroup);
 }
 
-// Potholes (गड्ढे)
 const potholes = [];
 for (let i = 0; i < 7; i++) {
   const hole = new THREE.Mesh(
@@ -703,7 +742,6 @@ for (let i = 0; i < 7; i++) {
   potholes.push(hole);
 }
 
-// Highway Servicing Pit Zones
 const serviceZones = [];
 for (let i = 0; i < 2; i++) {
   const pad = new THREE.Mesh(
@@ -893,11 +931,11 @@ function spawnParticle(pos, color, vel) {
 }
 
 // ==========================================
-// 5. GAME STATE, PETROL, GEARS & TOURNAMENT 596 GO
+// 5. GAME STATE & PETROL REFILL
 // ==========================================
 const state = {
   speed: 0,
-  gear: 0,            // 0 = Neutral, -1 = Reverse, 1..6 = Forward Gears
+  gear: 0,
   fuel: 100,
   distanceKm: 0,
   score: 0,
@@ -941,6 +979,13 @@ function showToast(msg, borderCol = '#facc15') {
   t.style.opacity = '1';
   clearTimeout(t._timer);
   t._timer = setTimeout(() => { t.style.opacity = '0'; }, 1400);
+}
+
+function refillPetrolAction() {
+  state.fuel = 100;
+  state.score += 150;
+  sfx.playServiceChime();
+  showToast('⛽ PETROL TANK FULL (100%)! +150 PTS', '#fde047');
 }
 
 function startTournament596() {
@@ -1040,6 +1085,9 @@ bindHoldButton(document.getElementById('btnGas'), 'holdGas');
 bindHoldButton(document.getElementById('btnNitro'), 'holdNitro');
 bindHoldButton(document.getElementById('btnRight'), 'holdRight');
 
+document.getElementById('btnPetrolPump').onclick = refillPetrolAction;
+document.getElementById('petrolGarageBtn').onclick = refillPetrolAction;
+
 const hornBtn = document.getElementById('btnHorn');
 const hornDown = e => { e.preventDefault(); hornBtn.classList.add('pressed'); sfx.setHorn(true); };
 const hornUp = e => { e.preventDefault(); hornBtn.classList.remove('pressed'); sfx.setHorn(false); };
@@ -1131,6 +1179,7 @@ document.getElementById('restartBtn').onclick = () => {
 
 const keys = {};
 window.addEventListener('keydown', e => {
+  if (document.activeElement === nameInput) return;
   sfx.init();
   if (sfx.ctx && sfx.ctx.state === 'suspended') sfx.ctx.resume();
   keys[e.code] = true;
@@ -1163,7 +1212,7 @@ function animate() {
         state.finished = true;
         recordScore(state.score);
         document.getElementById('bannerTitle').textContent = 'TOURNAMENT 596 TIME UP!';
-        document.getElementById('bannerText').textContent = `आपने ${state.distanceKm.toFixed(2)} KM तय किया और ${state.score} टूर्नामेंट पॉइंट्स बनाए!`;
+        document.getElementById('bannerText').textContent = `${getActivePlayerLabel()}, आपने ${state.distanceKm.toFixed(2)} KM तय किया और ${state.score} टूर्नामेंट पॉइंट्स बनाए!`;
         document.getElementById('banner').style.display = 'flex';
       }
     }
@@ -1197,7 +1246,6 @@ function animate() {
     }
     state.speed = THREE.MathUtils.clamp(state.speed, -95, effectiveMaxSpeed);
 
-    // Gear Calculation & Shift Sound
     const nextGear = computeGear(state.speed);
     if (nextGear !== state.gear && nextGear !== 0) {
       sfx.playGearShift();
@@ -1253,7 +1301,6 @@ function animate() {
       if (p.position.z < -680) p.position.z += 748;
     });
 
-    // Petrol Pump Refill Zone
     petrolStations.forEach(station => {
       station.position.z += worldVel;
       station.userData.refuelCooldown = Math.max(0, station.userData.refuelCooldown - dt);
@@ -1262,10 +1309,7 @@ function animate() {
 
       if (station.userData.refuelCooldown <= 0 && Math.abs(station.position.z) < 7.5 && Math.abs(state.carX - station.position.x) < 2.8) {
         station.userData.refuelCooldown = 3.5;
-        state.fuel = 100;
-        state.score += 150;
-        sfx.playServiceChime();
-        showToast('⛽ PETROL FULL 100%! +150 PTS', '#fde047');
+        refillPetrolAction();
       }
     });
 
@@ -1388,7 +1432,7 @@ function animate() {
       recordScore(state.score);
       sfx.playServiceChime();
       document.getElementById('bannerTitle').textContent = state.tourneyActive ? '🏆 TOURNAMENT 596 CHAMPION!' : '100 KM COMPLETED!';
-      document.getElementById('bannerText').textContent = `आपने ${CAR_SPECS[currentCarIdx].name} से 100 KM की रेस ${state.score} पॉइंट्स के साथ जीत ली है!`;
+      document.getElementById('bannerText').textContent = `${getActivePlayerLabel()}, आपने ${CAR_SPECS[currentCarIdx].name} से 100 KM की रेस ${state.score} पॉइंट्स के साथ जीत ली है!`;
       document.getElementById('banner').style.display = 'flex';
     }
   }
