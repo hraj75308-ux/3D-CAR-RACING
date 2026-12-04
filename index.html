@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>3D Thar Racing — Large Stylish Homepage & 7 Tournaments</title>
+  <title>3D Thar Racing — Per-Tournament Leaderboard, Stars & Badges</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { overflow: hidden; background: #070b14; color: #fff; user-select: none; touch-action: none; }
@@ -17,27 +17,31 @@
         linear-gradient(160deg, #060a14 0%, #0d1526 55%, #070b14 100%);
       backdrop-filter: blur(12px);
       display: flex; align-items: flex-start; justify-content: center;
-      padding: 20px 18px 32px; overflow-y: auto;
+      padding: 20px 18px 34px; overflow-y: auto;
     }
     .home-shell {
-      width: 100%; max-width: 1060px;
-      background: rgba(15, 23, 42, 0.86);
+      width: 100%; max-width: 1080px;
+      background: rgba(15, 23, 42, 0.88);
       border: 1.5px solid rgba(125, 211, 252, 0.28);
       border-radius: 24px; padding: 24px;
       box-shadow: 0 28px 80px rgba(0, 0, 0, 0.82);
     }
     .hero-banner {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 16px; padding-bottom: 18px; border-bottom: 1px solid rgba(255,255,255,0.1);
+      gap: 16px; padding-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.1);
     }
     .hero-copy h1 {
-      font-size: 28px; font-weight: 900; letter-spacing: 0.5px;
+      font-size: 27px; font-weight: 900; letter-spacing: 0.4px;
       background: linear-gradient(90deg, #4ade80, #38bdf8, #facc15);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
-    .hero-copy p { font-size: 13.5px; color: #cbd5e1; margin-top: 4px; }
+    .hero-copy p { font-size: 13px; color: #cbd5e1; margin-top: 4px; }
 
     .hero-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .star-summary-pill {
+      background: rgba(250, 204, 21, 0.14); border: 1.5px solid #facc15;
+      color: #fef08a; padding: 7px 12px; border-radius: 12px; font-size: 12.5px; font-weight: 800;
+    }
     .name-pill {
       display: flex; align-items: center; gap: 6px;
       background: #090e1a; border: 1.5px solid rgba(56, 189, 248, 0.45);
@@ -46,18 +50,25 @@
     .name-pill span { font-size: 11px; font-weight: 800; color: #38bdf8; }
     #homeNameInput {
       background: transparent; border: none; color: #fff; font-size: 13px; font-weight: 700;
-      outline: none; width: 155px; user-select: text;
+      outline: none; width: 150px; user-select: text;
     }
 
     .top-strip {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
       gap: 14px; margin-top: 16px;
     }
     .setup-box {
-      background: rgba(9, 14, 26, 0.8); border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(9, 14, 26, 0.82); border: 1px solid rgba(255,255,255,0.1);
       border-radius: 16px; padding: 14px;
     }
     .box-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.7px; color: #94a3b8; margin-bottom: 10px; display: block; }
+
+    .lb-track-pills { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+    .lb-pill-btn {
+      padding: 4px 7px; font-size: 10px; border-radius: 7px;
+      background: #162036; border: 1px solid rgba(255,255,255,0.14); color: #cbd5e1;
+    }
+    .lb-pill-btn.active { background: #0284c7; border-color: #7dd3fc; color: #fff; font-weight: 800; }
 
     .car-picker { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .car-pick-btn {
@@ -81,7 +92,20 @@
     .home-lb-row .rank { color: #facc15; font-weight: 800; margin-right: 6px; }
     .home-lb-row .sc { color: #4ade80; font-weight: 800; }
 
-    .tourn-heading { margin: 20px 0 10px; display: flex; justify-content: space-between; align-items: center; }
+    .badges-strip { margin-top: 14px; background: rgba(9, 14, 26, 0.82); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 12px 14px; }
+    .badges-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .badge-chip {
+      padding: 6px 10px; border-radius: 99px; font-size: 11px; font-weight: 700;
+      display: flex; align-items: center; gap: 5px;
+    }
+    .badge-chip.unlocked {
+      background: rgba(250, 204, 21, 0.16); border: 1px solid #facc15; color: #fef08a;
+    }
+    .badge-chip.locked {
+      background: rgba(30, 41, 59, 0.45); border: 1px solid rgba(255,255,255,0.1); color: #64748b;
+    }
+
+    .tourn-heading { margin: 18px 0 10px; display: flex; justify-content: space-between; align-items: center; }
     .tourn-heading h2 { font-size: 16px; font-weight: 800; color: #f8fafc; }
     .tourn-heading span { font-size: 11.5px; color: #94a3b8; }
 
@@ -109,7 +133,7 @@
     .style-info { flex: 1; min-width: 0; }
     .style-meta { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 3px; }
     .style-tag { font-size: 10px; font-weight: 800; letter-spacing: 0.6px; color: #38bdf8; text-transform: uppercase; }
-    .style-mult { font-size: 10.5px; font-weight: 800; color: #facc15; background: rgba(250, 204, 21, 0.14); padding: 1px 6px; border-radius: 99px; }
+    .style-stars { font-size: 12px; font-weight: 800; color: #facc15; letter-spacing: 1px; }
     .style-title { font-size: 15px; font-weight: 800; color: #fff; }
     .style-sub { font-size: 11.5px; color: #94a3b8; margin-top: 2px; line-height: 1.35; }
     .style-go {
@@ -144,7 +168,9 @@
       margin-top: 4px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.12);
       font-size: 11px;
     }
-    #leaderboard-box .lb-title { font-weight: 800; color: #facc15; margin-bottom: 3px; font-size: 10.5px; letter-spacing: 0.5px; }
+    .lb-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; }
+    #leaderboard-box .lb-title { font-weight: 800; color: #facc15; font-size: 10.5px; letter-spacing: 0.4px; }
+    #hudLbCycleBtn { padding: 2px 6px; font-size: 9.5px; border-radius: 6px; background: #1e293b; }
     .lb-item { display: flex; justify-content: space-between; color: #e2e8f0; padding: 1px 0; }
     .lb-item span.pts { color: #4ade80; font-weight: 700; }
 
@@ -157,10 +183,10 @@
     #saveNameBtn { padding: 4px 8px; font-size: 10.5px; background: #0284c7; border-color: #38bdf8; }
 
     #garage {
-      position: fixed; top: 10px; right: 10px; width: 250px;
+      position: fixed; top: 10px; right: 10px; width: 256px;
       background: rgba(10, 15, 28, 0.86); backdrop-filter: blur(8px);
       padding: 10px 13px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.14); z-index: 10;
-      max-height: 64vh; overflow-y: auto;
+      max-height: 66vh; overflow-y: auto;
     }
     #garage h3 { font-size: 12px; margin-bottom: 6px; color: #f8fafc; display: flex; justify-content: space-between; align-items: center; }
     .car-tabs { display: flex; gap: 4px; margin-bottom: 6px; }
@@ -175,6 +201,10 @@
     .ctrl { margin-bottom: 5px; }
     .ctrl label { display: flex; justify-content: space-between; font-size: 10.5px; color: #cbd5e1; margin-bottom: 2px; }
     .ctrl input[type=range] { width: 100%; accent-color: #38bdf8; cursor: pointer; }
+
+    .music-track-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; margin: 5px 0; }
+    .music-track-row button { padding: 4px 2px; font-size: 10px; }
+    .music-track-row button.active-track { background: #d97706; border-color: #fde047; color: #fff; font-weight: 800; }
 
     .btn-row { display: flex; gap: 5px; margin-top: 5px; }
     button {
@@ -245,23 +275,28 @@
     }
     .card {
       background: #0f172a; border: 1px solid #38bdf8; border-radius: 18px;
-      padding: 26px 34px; max-width: 440px; box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+      padding: 26px 34px; max-width: 450px; box-shadow: 0 20px 50px rgba(0,0,0,0.7);
     }
     .card h1 { font-size: 24px; margin-bottom: 10px; color: #4ade80; }
-    .card p { color: #cbd5e1; margin-bottom: 16px; line-height: 1.5; font-size: 14px; }
+    .card p { color: #cbd5e1; margin-bottom: 12px; line-height: 1.5; font-size: 14px; }
+    .reward-box {
+      background: rgba(250, 204, 21, 0.12); border: 1px solid rgba(250, 204, 21, 0.45);
+      border-radius: 12px; padding: 10px 12px; margin-bottom: 16px; font-size: 13px; color: #fef08a;
+    }
   </style>
 </head>
 <body>
 
-<!-- LARGE STYLISH HOMEPAGE -->
+<!-- LARGE STYLISH HOMEPAGE WITH STARS & BADGES -->
 <div id="homepage">
   <div class="home-shell">
     <div class="hero-banner">
       <div class="hero-copy">
         <h1>🏎️ 3D THAR TOURNAMENT ARENA</h1>
-        <p>अलग-अलग ट्रैक्स, स्टाइलिश टूर्नामेंट कार्ड्स और लाइव लीडरबोर्ड के साथ रेस शुरू करें</p>
+        <p>हर टूर्नामेंट का अलग लीडरबोर्ड, ⭐ स्टार्स, 🏅 बैजेस और 6 म्यूजिक ट्रैक्स के साथ रेस करें</p>
       </div>
       <div class="hero-controls">
+        <div class="star-summary-pill" id="homeStarSummary">⭐ 0 / 21 Stars • 🏅 0 Badges</div>
         <div class="name-pill">
           <span>DRIVER</span>
           <input id="homeNameInput" type="text" maxlength="16" placeholder="Apna Name likhein..." />
@@ -293,14 +328,20 @@
       </div>
 
       <div class="setup-box">
-        <span class="box-label">🏅 टॉप लीडरबोर्ड (Top Champions)</span>
+        <span class="box-label" id="homeLbTitle">🏅 लीडरबोर्ड — HIGHWAY 100 KM CUP</span>
+        <div class="lb-track-pills" id="homeLbTrackPills"></div>
         <div class="home-lb-list" id="homeLbList"></div>
       </div>
     </div>
 
+    <div class="badges-strip">
+      <span class="box-label">🏅 अनलॉक बैजेस (Achievement Badges)</span>
+      <div class="badges-grid" id="badgesGrid"></div>
+    </div>
+
     <div class="tourn-heading">
       <h2>🏆 7 स्टाइलिश टूर्नामेंट और ट्रैक्स</h2>
-      <span>किसी भी कार्ड पर क्लिक करके रेस शुरू करें</span>
+      <span>हर टूर्नामेंट में 3★ तक अनलॉक करें</span>
     </div>
     <div class="stylish-tourn-grid" id="tournamentGrid"></div>
   </div>
@@ -342,7 +383,10 @@
   <div class="bar-bg"><div id="nosBar" class="bar-fill nos"></div></div>
 
   <div id="leaderboard-box">
-    <div class="lb-title">🏅 LEADERBOARD (TOP SCORES)</div>
+    <div class="lb-header-row">
+      <div class="lb-title" id="hudLbTitle">🏅 LB: HIGHWAY</div>
+      <button id="hudLbCycleBtn" title="Switch Tournament Leaderboard">Next Track ↻</button>
+    </div>
     <div id="lbList"></div>
     <div class="name-row">
       <input id="playerNameInput" type="text" maxlength="16" placeholder="Apna Name likhein..." />
@@ -352,7 +396,7 @@
 </div>
 
 <div id="garage">
-  <h3><span>GARAGE & SERVICING</span> <span id="weatherTag" style="color:#38bdf8;font-size:11px">DAY</span></h3>
+  <h3><span>GARAGE & SOUND</span> <span id="weatherTag" style="color:#38bdf8;font-size:11px">DAY</span></h3>
 
   <div class="car-tabs">
     <button id="car0" class="active">Thar 4x4</button>
@@ -362,6 +406,10 @@
 
   <div class="colors" id="colorSwatches"></div>
 
+  <div class="ctrl">
+    <label><span>Master Sound Volume</span><span id="volLbl">150%</span></label>
+    <input id="volSlider" type="range" min="40" max="220" value="150" />
+  </div>
   <div class="ctrl">
     <label><span>Engine Top Speed</span><span id="tSpeedLbl">310 KM/H</span></label>
     <input id="tSpeed" type="range" min="220" max="460" value="310" />
@@ -379,13 +427,15 @@
     <input id="tNos" type="range" min="115" max="200" value="150" />
   </div>
 
+  <div class="music-track-row" id="musicTrackRow"></div>
+
   <div class="btn-row">
     <button id="serviceBtn" class="service">Service (R)</button>
     <button id="petrolGarageBtn" class="petrol-btn">⛽ PETROL</button>
   </div>
   <div class="btn-row">
     <button id="openHomeBtn" class="home-btn">🏠 HOMEPAGE</button>
-    <button id="musicBtn">Music (M)</button>
+    <button id="musicBtn">Music 1: OFF</button>
     <button id="weatherBtn">Sky (N)</button>
   </div>
 </div>
@@ -411,7 +461,8 @@
 <div id="banner">
   <div class="card">
     <h1 id="bannerTitle">100 KM COMPLETED!</h1>
-    <p id="bannerText">शानदार ड्राइविंग! आपकी Thar ने 100 KM की रेस पूरी कर ली है।</p>
+    <p id="bannerText">शानदार ड्राइविंग! आपकी Thar ने रेस पूरी कर ली है।</p>
+    <div class="reward-box" id="bannerReward">⭐ +1 Star Unlocked!</div>
     <div style="display:flex;gap:8px;justify-content:center;">
       <button id="restartBtn" class="service" style="padding:10px 18px;font-size:13.5px;">Play Again</button>
       <button id="bannerHomeBtn" class="home-btn" style="padding:10px 18px;font-size:13.5px;">Homepage</button>
@@ -431,11 +482,11 @@
 import * as THREE from 'three';
 
 // ==========================================
-// 0. 7 TOURNAMENTS & TRACK PRESETS + LEADERBOARD
+// 0. 7 TOURNAMENTS, PER-TRACK LEADERBOARDS, STARS & BADGES
 // ==========================================
 const TOURNAMENTS = [
   {
-    id: 't1', badge: 'TOURNAMENT 01', icon: '🛣️', grad: 'linear-gradient(135deg,#38bdf8,#0284c7)',
+    id: 't1', shortLabel: 'T1 Highway', badge: 'TOURNAMENT 01', icon: '🛣️', grad: 'linear-gradient(135deg,#38bdf8,#0284c7)',
     name: 'Highway 100 KM Cup',
     desc: 'दुकानों व ट्रैफिक वाले हाईवे पर 100 KM रेस।',
     groundColor: 0x15803d, roadColor: 0x1e293b, skyColor: 0x87ceeb, fogDensity: 0.0032,
@@ -443,7 +494,7 @@ const TOURNAMENTS = [
     propTheme: 'highway'
   },
   {
-    id: 't2', badge: 'TOURNAMENT 02', icon: '⚡', grad: 'linear-gradient(135deg,#facc15,#ea580c)',
+    id: 't2', shortLabel: 'T2 596 GO', badge: 'TOURNAMENT 02', icon: '⚡', grad: 'linear-gradient(135deg,#facc15,#ea580c)',
     name: '596 GO Sprint',
     desc: '596 सेकंड का तेज़ टूर्नामेंट — 2X स्कोर बूस्ट।',
     groundColor: 0x166534, roadColor: 0x1e293b, skyColor: 0x38bdf8, fogDensity: 0.0028,
@@ -451,7 +502,7 @@ const TOURNAMENTS = [
     propTheme: 'highway'
   },
   {
-    id: 't3', badge: 'TOURNAMENT 03', icon: '🎯', grad: 'linear-gradient(135deg,#4ade80,#059669)',
+    id: 't3', shortLabel: 'T3 Practice', badge: 'TOURNAMENT 03', icon: '🎯', grad: 'linear-gradient(135deg,#4ade80,#059669)',
     name: 'Practice Track',
     desc: 'बिना ट्रैफिक और टाइमर — गियर, ब्रेक व प्रैक्टिस।',
     groundColor: 0x1f6f43, roadColor: 0x273449, skyColor: 0xbae6fd, fogDensity: 0.0022,
@@ -459,7 +510,7 @@ const TOURNAMENTS = [
     propTheme: 'practice'
   },
   {
-    id: 't4', badge: 'TOURNAMENT 04', icon: '🌴', grad: 'linear-gradient(135deg,#22c55e,#14532d)',
+    id: 't4', shortLabel: 'T4 Jungle', badge: 'TOURNAMENT 04', icon: '🌴', grad: 'linear-gradient(135deg,#22c55e,#14532d)',
     name: 'Jungle Racing',
     desc: 'घने जंगल के पेड़ों व ऑफ-रोड ट्रैक पर रेस।',
     groundColor: 0x0b3b1e, roadColor: 0x292524, skyColor: 0x14532d, fogDensity: 0.0055,
@@ -467,7 +518,7 @@ const TOURNAMENTS = [
     propTheme: 'jungle'
   },
   {
-    id: 't5', badge: 'TOURNAMENT 05', icon: '🌊', grad: 'linear-gradient(135deg,#22d3ee,#0369a1)',
+    id: 't5', shortLabel: 'T5 Lake', badge: 'TOURNAMENT 05', icon: '🌊', grad: 'linear-gradient(135deg,#22d3ee,#0369a1)',
     name: 'Lake Racing',
     desc: 'नीली झील (Lake) के किनारे चमकते ट्रैक पर रेस।',
     groundColor: 0x0284c7, roadColor: 0x1e293b, skyColor: 0x7dd3fc, fogDensity: 0.003,
@@ -475,7 +526,7 @@ const TOURNAMENTS = [
     propTheme: 'lake'
   },
   {
-    id: 't6', badge: 'TOURNAMENT 06', icon: '⛰️', grad: 'linear-gradient(135deg,#fbbf24,#78716c)',
+    id: 't6', shortLabel: 'T6 Pahar', badge: 'TOURNAMENT 06', icon: '⛰️', grad: 'linear-gradient(135deg,#fbbf24,#78716c)',
     name: 'Pahar Racing',
     desc: 'ऊँचे पहाड़ों (Pahar) के बीच पहाड़ी हाईवे रेस।',
     groundColor: 0x57534e, roadColor: 0x1c1917, skyColor: 0x93c5fd, fogDensity: 0.0036,
@@ -483,7 +534,7 @@ const TOURNAMENTS = [
     propTheme: 'pahar'
   },
   {
-    id: 't7', badge: 'TOURNAMENT 07', icon: '🌙', grad: 'linear-gradient(135deg,#a855f7,#312e81)',
+    id: 't7', shortLabel: 'T7 Midnight', badge: 'TOURNAMENT 07', icon: '🌙', grad: 'linear-gradient(135deg,#a855f7,#312e81)',
     name: 'Midnight Storm Cup',
     desc: 'रात के अंधेरे और कोहरे में 2X हाई-स्पीड चैलेंज।',
     groundColor: 0x0f172a, roadColor: 0x111827, skyColor: 0x050811, fogDensity: 0.0075,
@@ -492,8 +543,121 @@ const TOURNAMENTS = [
   }
 ];
 
-const LB_KEY = 'thar_7tourn_leaderboard_v1';
+const STARS_KEY = 'thar_7tourn_stars_v1';
+const BADGES_KEY = 'thar_7tourn_badges_v1';
+const PER_TOURN_LB_KEY = 'thar_7tourn_per_track_lb_v1';
 const NAME_KEY = 'thar_7tourn_player_name_v1';
+
+let tournamentStars = {};
+try { tournamentStars = JSON.parse(localStorage.getItem(STARS_KEY) || '{}') || {}; } catch {}
+
+let unlockedBadges = [];
+try { unlockedBadges = JSON.parse(localStorage.getItem(BADGES_KEY) || '[]') || []; } catch {}
+
+const BADGE_DEFS = [
+  { id: 'highway_pro', icon: '🛣️', title: 'Highway Racer' },
+  { id: 'sprint_596', icon: '⚡', title: '596 GO Legend' },
+  { id: 'jungle_king', icon: '🌴', title: 'Jungle Explorer' },
+  { id: 'lake_master', icon: '🌊', title: 'Lake Master' },
+  { id: 'pahar_conqueror', icon: '⛰️', title: 'Pahar Conqueror' },
+  { id: 'star_collector', icon: '🌟', title: '10+ Stars Collector' }
+];
+
+function getDefaultLeaderboards() {
+  return {
+    t1: [{ name: 'HighwayKing', pts: 3200 }, { name: 'TharRider', pts: 2100 }],
+    t2: [{ name: 'Sprint_596', pts: 5400 }, { name: 'TurboBolt', pts: 3800 }],
+    t3: [{ name: 'DriftCoach', pts: 1900 }, { name: 'GearMaster', pts: 1200 }],
+    t4: [{ name: 'JungleWolf', pts: 4100 }, { name: 'Forest4x4', pts: 2700 }],
+    t5: [{ name: 'LakeWave', pts: 3600 }, { name: 'AquaGT', pts: 2450 }],
+    t6: [{ name: 'PaharSherpa', pts: 4500 }, { name: 'HillClimbV8', pts: 3100 }],
+    t7: [{ name: 'NightPhantom', pts: 5800 }, { name: 'StormRacer', pts: 4200 }]
+  };
+}
+
+function loadPerTrackLeaderboards() {
+  const defaults = getDefaultLeaderboards();
+  try {
+    const raw = JSON.parse(localStorage.getItem(PER_TOURN_LB_KEY) || 'null');
+    if (raw && typeof raw === 'object') {
+      TOURNAMENTS.forEach(t => {
+        if (!Array.isArray(raw[t.id])) raw[t.id] = defaults[t.id];
+      });
+      return raw;
+    }
+  } catch {}
+  return defaults;
+}
+
+let perTrackLb = loadPerTrackLeaderboards();
+let viewedLbTournamentId = 't1';
+
+function getTotalStars() {
+  return TOURNAMENTS.reduce((sum, t) => sum + (tournamentStars[t.id] || 0), 0);
+}
+
+function renderStarsString(count) {
+  const c = Math.max(0, Math.min(3, count || 0));
+  return `${'★'.repeat(c)}${'☆'.repeat(3 - c)}`;
+}
+
+function renderHomepageProgress() {
+  const totalStars = getTotalStars();
+  document.getElementById('homeStarSummary').textContent =
+    `⭐ ${totalStars} / 21 Stars • 🏅 ${unlockedBadges.length} / ${BADGE_DEFS.length} Badges`;
+
+  document.getElementById('badgesGrid').innerHTML = BADGE_DEFS.map(b => {
+    const isUnlocked = unlockedBadges.includes(b.id);
+    return `<div class="badge-chip ${isUnlocked ? 'unlocked' : 'locked'}">
+      <span>${isUnlocked ? b.icon : '🔒'}</span>
+      <span>${b.title}</span>
+    </div>`;
+  }).join('');
+
+  TOURNAMENTS.forEach(t => {
+    const el = document.getElementById(`stars_${t.id}`);
+    if (el) el.textContent = renderStarsString(tournamentStars[t.id] || 0);
+  });
+}
+
+function awardTournamentProgress(t, finalScore, completedGoal) {
+  let earnedStars = 0;
+  if (completedGoal) earnedStars = 3;
+  else if (finalScore >= 1500) earnedStars = 2;
+  else if (finalScore >= 300) earnedStars = 1;
+
+  const prevStars = tournamentStars[t.id] || 0;
+  const newStars = Math.max(prevStars, earnedStars);
+  tournamentStars[t.id] = newStars;
+  try { localStorage.setItem(STARS_KEY, JSON.stringify(tournamentStars)); } catch {}
+
+  const newlyUnlocked = [];
+  const grantBadge = (bId) => {
+    if (!unlockedBadges.includes(bId)) {
+      unlockedBadges.push(bId);
+      const def = BADGE_DEFS.find(b => b.id === bId);
+      if (def) newlyUnlocked.push(`${def.icon} ${def.title}`);
+    }
+  };
+
+  if (earnedStars >= 1) {
+    if (t.id === 't1') grantBadge('highway_pro');
+    if (t.id === 't2') grantBadge('sprint_596');
+    if (t.id === 't4') grantBadge('jungle_king');
+    if (t.id === 't5') grantBadge('lake_master');
+    if (t.id === 't6') grantBadge('pahar_conqueror');
+  }
+  if (getTotalStars() >= 10) grantBadge('star_collector');
+
+  try { localStorage.setItem(BADGES_KEY, JSON.stringify(unlockedBadges)); } catch {}
+  renderHomepageProgress();
+
+  const starText = earnedStars > 0
+    ? `⭐ ${'★'.repeat(earnedStars)}${'☆'.repeat(3 - earnedStars)} (${earnedStars} Star Unlocked)`
+    : '⭐ 300+ पॉइंट्स पर Star अनलॉक होगा';
+  const badgeText = newlyUnlocked.length ? ` • 🏅 नया बैज: ${newlyUnlocked.join(', ')}` : '';
+  return `${starText}${badgeText}`;
+}
 
 let playerName = '';
 try { playerName = localStorage.getItem(NAME_KEY) || ''; } catch {}
@@ -513,38 +677,52 @@ function getActivePlayerLabel() {
   return playerName || 'Thar_Champion';
 }
 
-function loadLeaderboard() {
-  try {
-    const raw = JSON.parse(localStorage.getItem(LB_KEY) || 'null');
-    if (Array.isArray(raw) && raw.length) return raw.slice(0, 4);
-  } catch {}
-  return [
-    { name: 'JungleKing_596', pts: 4800 },
-    { name: 'PaharRider', pts: 3400 },
-    { name: 'LakeRacer', pts: 2100 }
-  ];
-}
-let leaderboard = loadLeaderboard();
+function setViewedLeaderboardTrack(tId) {
+  viewedLbTournamentId = tId;
+  const tObj = TOURNAMENTS.find(item => item.id === tId) || TOURNAMENTS[0];
+  const list = (perTrackLb[tId] || []).slice(0, 4);
 
-function renderLeaderboard() {
-  const top4 = leaderboard.slice(0, 4);
-  document.getElementById('lbList').innerHTML = top4
+  document.getElementById('homeLbTitle').textContent = `🏅 लीडरबोर्ड — ${tObj.name.toUpperCase()}`;
+  document.getElementById('hudLbTitle').textContent = `🏅 LB: ${tObj.shortLabel.toUpperCase()}`;
+
+  document.querySelectorAll('#homeLbTrackPills button').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tid === tId);
+  });
+
+  document.getElementById('lbList').innerHTML = list
     .map((row, idx) => `<div class="lb-item"><span>#${idx + 1} ${row.name}</span><span class="pts">${row.pts}</span></div>`)
     .join('');
 
-  document.getElementById('homeLbList').innerHTML = top4
+  document.getElementById('homeLbList').innerHTML = list
     .map((row, idx) => `<div class="home-lb-row"><span><span class="rank">#${idx + 1}</span>${row.name}</span><span class="sc">${row.pts} PTS</span></div>`)
     .join('');
 }
 
-function recordScore(pts) {
+function recordScoreForTournament(tId, pts) {
   if (pts <= 0) return;
-  leaderboard.push({ name: getActivePlayerLabel(), pts: Math.round(pts) });
-  leaderboard.sort((a, b) => b.pts - a.pts);
-  leaderboard = leaderboard.slice(0, 4);
-  try { localStorage.setItem(LB_KEY, JSON.stringify(leaderboard)); } catch {}
-  renderLeaderboard();
+  const key = perTrackLb[tId] ? tId : 't1';
+  perTrackLb[key].push({ name: getActivePlayerLabel(), pts: Math.round(pts) });
+  perTrackLb[key].sort((a, b) => b.pts - a.pts);
+  perTrackLb[key] = perTrackLb[key].slice(0, 4);
+  try { localStorage.setItem(PER_TOURN_LB_KEY, JSON.stringify(perTrackLb)); } catch {}
+  setViewedLeaderboardTrack(key);
 }
+
+const homeLbTrackPills = document.getElementById('homeLbTrackPills');
+TOURNAMENTS.forEach((t, idx) => {
+  const b = document.createElement('button');
+  b.className = 'lb-pill-btn' + (idx === 0 ? ' active' : '');
+  b.dataset.tid = t.id;
+  b.textContent = t.shortLabel;
+  b.onclick = () => setViewedLeaderboardTrack(t.id);
+  homeLbTrackPills.appendChild(b);
+});
+
+document.getElementById('hudLbCycleBtn').onclick = () => {
+  const currIdx = TOURNAMENTS.findIndex(item => item.id === viewedLbTournamentId);
+  const nextT = TOURNAMENTS[(currIdx + 1) % TOURNAMENTS.length];
+  setViewedLeaderboardTrack(nextT.id);
+};
 
 document.getElementById('saveNameBtn').onclick = () => {
   syncPlayerName(nameInput.value);
@@ -553,17 +731,59 @@ document.getElementById('saveNameBtn').onclick = () => {
 nameInput.addEventListener('change', () => syncPlayerName(nameInput.value));
 homeNameInput.addEventListener('change', () => syncPlayerName(homeNameInput.value));
 [nameInput, homeNameInput].forEach(inp => inp.addEventListener('keydown', e => e.stopPropagation()));
-renderLeaderboard();
+setViewedLeaderboardTrack('t1');
 
 // ==========================================
-// 1. WEB AUDIO ENGINE
+// 1. BOOSTED WEB AUDIO ENGINE + 6 MUSIC TRACKS
 // ==========================================
+const MUSIC_TRACKS = [
+  {
+    name: 'M1: Highway Bass',
+    tempoMs: 170,
+    bass: [55, 55, 65.41, 73.42, 55, 55, 82.41, 73.42],
+    lead: [220, 261.63, 329.63, 293.66, 392.0, 329.63, 261.63, 293.66]
+  },
+  {
+    name: 'M2: Turbo Drift',
+    tempoMs: 145,
+    bass: [73.42, 73.42, 87.31, 98.0, 73.42, 65.41, 87.31, 98.0],
+    lead: [293.66, 349.23, 440.0, 392.0, 523.25, 440.0, 392.0, 349.23]
+  },
+  {
+    name: 'M3: Jungle Beat',
+    tempoMs: 185,
+    bass: [49.0, 49.0, 58.27, 73.42, 49.0, 65.41, 73.42, 58.27],
+    lead: [196.0, 246.94, 293.66, 369.99, 392.0, 329.63, 293.66, 246.94]
+  },
+  {
+    name: 'M4: Pahar Anthem',
+    tempoMs: 165,
+    bass: [65.41, 65.41, 77.78, 98.0, 87.31, 77.78, 65.41, 58.27],
+    lead: [261.63, 311.13, 392.0, 523.25, 466.16, 392.0, 349.23, 311.13]
+  },
+  {
+    name: 'M5: 596 Hyper',
+    tempoMs: 135,
+    bass: [82.41, 82.41, 98.0, 110.0, 82.41, 73.42, 98.0, 123.47],
+    lead: [329.63, 392.0, 493.88, 587.33, 659.25, 587.33, 493.88, 392.0]
+  },
+  {
+    name: 'M6: Midnight Pulse',
+    tempoMs: 160,
+    bass: [55.0, 73.42, 55.0, 82.41, 65.41, 87.31, 73.42, 98.0],
+    lead: [220.0, 293.66, 329.63, 440.0, 392.0, 329.63, 293.66, 220.0]
+  }
+];
+
 class SoundEngine {
   constructor() {
     this.ctx = null;
+    this.masterGain = null;
+    this.volumeScale = 1.5;
     this.engineOsc = null;
     this.engineGain = null;
     this.musicOn = false;
+    this.trackIdx = 0;
     this.sirenOn = false;
     this.step = 0;
     this.sirenPhase = 0;
@@ -582,19 +802,23 @@ class SoundEngine {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     this.ctx = new AudioCtx();
 
+    this.masterGain = this.ctx.createGain();
+    this.masterGain.gain.value = this.volumeScale;
+    this.masterGain.connect(this.ctx.destination);
+
     this.engineOsc = this.ctx.createOscillator();
     this.engineGain = this.ctx.createGain();
     const filter = this.ctx.createBiquadFilter();
     filter.type = 'lowpass';
-    filter.frequency.value = 250;
+    filter.frequency.value = 340;
 
     this.engineOsc.type = 'sawtooth';
-    this.engineOsc.frequency.value = 46;
-    this.engineGain.gain.value = 0.04;
+    this.engineOsc.frequency.value = 48;
+    this.engineGain.gain.value = 0.08;
 
     this.engineOsc.connect(filter);
     filter.connect(this.engineGain);
-    this.engineGain.connect(this.ctx.destination);
+    this.engineGain.connect(this.masterGain);
     this.engineOsc.start();
 
     this.hornOsc1 = this.ctx.createOscillator();
@@ -607,7 +831,7 @@ class SoundEngine {
     this.hornGain.gain.value = 0;
     this.hornOsc1.connect(this.hornGain);
     this.hornOsc2.connect(this.hornGain);
-    this.hornGain.connect(this.ctx.destination);
+    this.hornGain.connect(this.masterGain);
     this.hornOsc1.start();
     this.hornOsc2.start();
 
@@ -617,8 +841,15 @@ class SoundEngine {
     this.citiOsc.frequency.value = 2850;
     this.citiGain.gain.value = 0;
     this.citiOsc.connect(this.citiGain);
-    this.citiGain.connect(this.ctx.destination);
+    this.citiGain.connect(this.masterGain);
     this.citiOsc.start();
+  }
+
+  setVolumeScale(pct) {
+    this.volumeScale = pct / 100;
+    if (this.masterGain && this.ctx) {
+      this.masterGain.gain.setTargetAtTime(this.volumeScale, this.ctx.currentTime, 0.03);
+    }
   }
 
   playGearShift() {
@@ -627,27 +858,27 @@ class SoundEngine {
     const osc = this.ctx.createOscillator();
     const g = this.ctx.createGain();
     osc.type = 'triangle';
-    osc.frequency.setValueAtTime(160, now);
-    osc.frequency.exponentialRampToValueAtTime(95, now + 0.07);
-    g.gain.setValueAtTime(0.06, now);
-    g.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+    osc.frequency.setValueAtTime(175, now);
+    osc.frequency.exponentialRampToValueAtTime(95, now + 0.08);
+    g.gain.setValueAtTime(0.12, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
     osc.connect(g);
-    g.connect(this.ctx.destination);
+    g.connect(this.masterGain);
     osc.start(now);
-    osc.stop(now + 0.085);
+    osc.stop(now + 0.095);
   }
 
   setHorn(active) {
     this.init();
     if (this.ctx.state === 'suspended') this.ctx.resume();
-    this.hornGain.gain.setTargetAtTime(active ? 0.11 : 0, this.ctx.currentTime, 0.02);
+    this.hornGain.gain.setTargetAtTime(active ? 0.22 : 0, this.ctx.currentTime, 0.02);
   }
 
   setCiti(active) {
     this.init();
     if (this.ctx.state === 'suspended') this.ctx.resume();
     this.citiActive = active;
-    this.citiGain.gain.setTargetAtTime(active ? 0.12 : 0, this.ctx.currentTime, 0.015);
+    this.citiGain.gain.setTargetAtTime(active ? 0.22 : 0, this.ctx.currentTime, 0.015);
   }
 
   updateCitiModulation() {
@@ -672,10 +903,10 @@ class SoundEngine {
         const high = this.sirenPhase % 2 === 0;
         osc.frequency.setValueAtTime(high ? 620 : 880, now);
         osc.frequency.linearRampToValueAtTime(high ? 880 : 620, now + 0.24);
-        g.gain.setValueAtTime(0.08, now);
+        g.gain.setValueAtTime(0.16, now);
         g.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
         osc.connect(g);
-        g.connect(this.ctx.destination);
+        g.connect(this.masterGain);
         osc.start(now);
         osc.stop(now + 0.26);
         this.sirenPhase++;
@@ -690,27 +921,27 @@ class SoundEngine {
     const osc = this.ctx.createOscillator();
     const g = this.ctx.createGain();
     osc.type = 'sine';
-    osc.frequency.setValueAtTime(125, now);
-    osc.frequency.exponentialRampToValueAtTime(38, now + 0.16);
-    g.gain.setValueAtTime(0.18, now);
-    g.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+    osc.frequency.setValueAtTime(135, now);
+    osc.frequency.exponentialRampToValueAtTime(38, now + 0.18);
+    g.gain.setValueAtTime(0.32, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
     osc.connect(g);
-    g.connect(this.ctx.destination);
+    g.connect(this.masterGain);
     osc.start(now);
-    osc.stop(now + 0.18);
+    osc.stop(now + 0.2);
   }
 
   updateEngine(speed, nitro, blown, gearNum) {
     if (!this.ctx || !this.engineOsc) return;
     if (blown) {
-      this.engineGain.gain.setTargetAtTime(0.005, this.ctx.currentTime, 0.1);
+      this.engineGain.gain.setTargetAtTime(0.01, this.ctx.currentTime, 0.1);
       return;
     }
     const absSpd = Math.abs(speed);
-    const gearMod = (gearNum || 1) * 9;
-    const baseFreq = 44 + (absSpd / 340) * 125 + gearMod + (nitro ? 32 : 0);
+    const gearMod = (gearNum || 1) * 10;
+    const baseFreq = 46 + (absSpd / 340) * 135 + gearMod + (nitro ? 36 : 0);
     this.engineOsc.frequency.setTargetAtTime(baseFreq, this.ctx.currentTime, 0.06);
-    this.engineGain.gain.setTargetAtTime(0.03 + (absSpd / 380) * 0.06, this.ctx.currentTime, 0.08);
+    this.engineGain.gain.setTargetAtTime(0.06 + (absSpd / 380) * 0.11, this.ctx.currentTime, 0.08);
   }
 
   playCrash(severity = 1) {
@@ -728,14 +959,14 @@ class SoundEngine {
 
     const filter = this.ctx.createBiquadFilter();
     filter.type = 'bandpass';
-    filter.frequency.value = 320;
+    filter.frequency.value = 340;
 
     const gain = this.ctx.createGain();
-    gain.gain.value = Math.min(0.45, 0.18 + severity * 0.22);
+    gain.gain.value = Math.min(0.75, 0.32 + severity * 0.35);
 
     noise.connect(filter);
     filter.connect(gain);
-    gain.connect(this.ctx.destination);
+    gain.connect(this.masterGain);
     noise.start();
   }
 
@@ -747,58 +978,100 @@ class SoundEngine {
       const g = this.ctx.createGain();
       osc.type = 'triangle';
       osc.frequency.value = freq;
-      g.gain.setValueAtTime(0.08, this.ctx.currentTime + idx * 0.07);
+      g.gain.setValueAtTime(0.16, this.ctx.currentTime + idx * 0.07);
       g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + idx * 0.07 + 0.22);
       osc.connect(g);
-      g.connect(this.ctx.destination);
+      g.connect(this.masterGain);
       osc.start(this.ctx.currentTime + idx * 0.07);
       osc.stop(this.ctx.currentTime + idx * 0.07 + 0.24);
     });
+  }
+
+  restartMusicLoop() {
+    if (this.musicTimer) {
+      clearInterval(this.musicTimer);
+      this.musicTimer = null;
+    }
+    if (!this.musicOn || !this.ctx) return;
+
+    const track = MUSIC_TRACKS[this.trackIdx] || MUSIC_TRACKS[0];
+    this.musicTimer = setInterval(() => {
+      if (!this.musicOn || !this.ctx) return;
+      const now = this.ctx.currentTime;
+      const idx = this.step % track.bass.length;
+
+      const bOsc = this.ctx.createOscillator();
+      const bGain = this.ctx.createGain();
+      bOsc.type = 'sawtooth';
+      bOsc.frequency.value = track.bass[idx];
+      bGain.gain.setValueAtTime(0.13, now);
+      bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      bOsc.connect(bGain);
+      bGain.connect(this.masterGain);
+      bOsc.start(now);
+      bOsc.stop(now + 0.19);
+
+      if (this.step % 2 === 0) {
+        const lOsc = this.ctx.createOscillator();
+        const lGain = this.ctx.createGain();
+        lOsc.type = 'square';
+        lOsc.frequency.value = track.lead[(this.step / 2) % track.lead.length];
+        lGain.gain.setValueAtTime(0.065, now);
+        lGain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+        lOsc.connect(lGain);
+        lGain.connect(this.masterGain);
+        lOsc.start(now);
+        lOsc.stop(now + 0.27);
+      }
+      this.step++;
+    }, track.tempoMs);
+  }
+
+  updateMusicLabel() {
+    const mBtn = document.getElementById('musicBtn');
+    mBtn.textContent = `M${this.trackIdx + 1}: ${this.musicOn ? 'ON' : 'OFF'}`;
+    document.querySelectorAll('#musicTrackRow button').forEach((b, i) => {
+      b.classList.toggle('active-track', i === this.trackIdx);
+    });
+  }
+
+  setTrack(idx) {
+    this.init();
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    this.trackIdx = idx % MUSIC_TRACKS.length;
+    this.step = 0;
+    this.musicOn = true;
+    this.restartMusicLoop();
+    this.updateMusicLabel();
+    showToast(`🎵 ${MUSIC_TRACKS[this.trackIdx].name}`, '#facc15');
   }
 
   toggleMusic() {
     this.init();
     if (this.ctx.state === 'suspended') this.ctx.resume();
     this.musicOn = !this.musicOn;
-    document.getElementById('musicBtn').textContent = `Music: ${this.musicOn ? 'ON' : 'OFF'}`;
-
-    if (this.musicOn && !this.musicTimer) {
-      const bassNotes = [55, 55, 65.41, 73.42, 55, 55, 82.41, 73.42];
-      const leadNotes = [220, 261.63, 329.63, 293.66, 392.0, 329.63, 261.63, 293.66];
-      this.musicTimer = setInterval(() => {
-        if (!this.musicOn || !this.ctx) return;
-        const now = this.ctx.currentTime;
-        const idx = this.step % bassNotes.length;
-
-        const bOsc = this.ctx.createOscillator();
-        const bGain = this.ctx.createGain();
-        bOsc.type = 'sawtooth';
-        bOsc.frequency.value = bassNotes[idx];
-        bGain.gain.setValueAtTime(0.06, now);
-        bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-        bOsc.connect(bGain);
-        bGain.connect(this.ctx.destination);
-        bOsc.start(now);
-        bOsc.stop(now + 0.19);
-
-        if (this.step % 2 === 0) {
-          const lOsc = this.ctx.createOscillator();
-          const lGain = this.ctx.createGain();
-          lOsc.type = 'square';
-          lOsc.frequency.value = leadNotes[(this.step / 2) % leadNotes.length];
-          lGain.gain.setValueAtTime(0.03, now);
-          lGain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
-          lOsc.connect(lGain);
-          lGain.connect(this.ctx.destination);
-          lOsc.start(now);
-          lOsc.stop(now + 0.27);
-        }
-        this.step++;
-      }, 175);
-    }
+    this.restartMusicLoop();
+    this.updateMusicLabel();
   }
 }
 const sfx = new SoundEngine();
+
+const musicTrackRow = document.getElementById('musicTrackRow');
+MUSIC_TRACKS.forEach((_, idx) => {
+  const b = document.createElement('button');
+  b.textContent = `M${idx + 1}`;
+  b.title = MUSIC_TRACKS[idx].name;
+  if (idx === 0) b.classList.add('active-track');
+  b.onclick = () => sfx.setTrack(idx);
+  musicTrackRow.appendChild(b);
+});
+
+const volSlider = document.getElementById('volSlider');
+volSlider.oninput = () => {
+  document.getElementById('volLbl').textContent = `${volSlider.value}%`;
+  sfx.init();
+  sfx.setVolumeScale(+volSlider.value);
+};
 
 // ==========================================
 // 2. THREE.JS SCENE & DYNAMIC TRACK THEMES
@@ -1252,6 +1525,7 @@ function applyTournamentTheme(t) {
 
   document.getElementById('activeModeName').textContent = `${t.badge}: ${t.name}`;
   document.getElementById('modeTimerTag').textContent = t.hasTimer ? `${t.timerSec}s` : 'FREE';
+  setViewedLeaderboardTrack(t.id);
 }
 
 function launchTournament(tIdx) {
@@ -1280,7 +1554,6 @@ function launchTournament(tIdx) {
   showToast(`🏁 ${t.name} START!`, '#4ade80');
 }
 
-// Render Stylish Tournament Cards on Homepage
 const tournGrid = document.getElementById('tournamentGrid');
 TOURNAMENTS.forEach((t, idx) => {
   const card = document.createElement('button');
@@ -1289,8 +1562,8 @@ TOURNAMENTS.forEach((t, idx) => {
     <div class="style-avatar" style="background:${t.grad}">${t.icon}</div>
     <div class="style-info">
       <div class="style-meta">
-        <span class="style-tag">${t.badge}</span>
-        <span class="style-mult">${t.scoreMult}X PTS</span>
+        <span class="style-tag">${t.badge} • ${t.scoreMult}X</span>
+        <span class="style-stars" id="stars_${t.id}">${renderStarsString(tournamentStars[t.id] || 0)}</span>
       </div>
       <div class="style-title">${t.name}</div>
       <div class="style-sub">${t.desc}</div>
@@ -1300,6 +1573,8 @@ TOURNAMENTS.forEach((t, idx) => {
   card.onclick = () => launchTournament(idx);
   tournGrid.appendChild(card);
 });
+
+renderHomepageProgress();
 
 document.querySelectorAll('.car-pick-btn').forEach(btn => {
   btn.onclick = () => {
@@ -1311,11 +1586,13 @@ document.querySelectorAll('.car-pick-btn').forEach(btn => {
 
 document.getElementById('openHomeBtn').onclick = () => {
   homeNameInput.value = getActivePlayerLabel();
-  renderLeaderboard();
+  setViewedLeaderboardTrack(state.activeTournament.id);
+  renderHomepageProgress();
   document.getElementById('homepage').style.display = 'flex';
 };
 document.getElementById('bannerHomeBtn').onclick = () => {
-  renderLeaderboard();
+  setViewedLeaderboardTrack(state.activeTournament.id);
+  renderHomepageProgress();
   document.getElementById('banner').style.display = 'none';
   document.getElementById('homepage').style.display = 'flex';
 };
@@ -1538,9 +1815,12 @@ function animate() {
       document.getElementById('modeTimerTag').textContent = `${Math.ceil(state.timerLeft)}s`;
       if (state.timerLeft <= 0) {
         state.finished = true;
-        recordScore(state.score);
+        recordScoreForTournament(tMode.id, state.score);
+        const rewardMsg = awardTournamentProgress(tMode, state.score, false);
+        sfx.playServiceChime();
         document.getElementById('bannerTitle').textContent = `${tMode.name} TIME UP!`;
         document.getElementById('bannerText').textContent = `${getActivePlayerLabel()}, आपने ${state.distanceKm.toFixed(2)} KM तय किया और ${state.score} पॉइंट्स बनाए!`;
+        document.getElementById('bannerReward').textContent = rewardMsg;
         document.getElementById('banner').style.display = 'flex';
       }
     }
@@ -1570,272 +1850,3 @@ function animate() {
       state.speed = THREE.MathUtils.lerp(state.speed, 0, dt * 2.2);
     } else {
       if (state.speed > 0) state.speed = Math.max(0, state.speed - 48 * dt);
-      else if (state.speed < 0) state.speed = Math.min(0, state.speed + 55 * dt);
-    }
-    state.speed = THREE.MathUtils.clamp(state.speed, -95, effectiveMaxSpeed);
-
-    const nextGear = computeGear(state.speed);
-    if (nextGear !== state.gear && nextGear !== 0) {
-      sfx.playGearShift();
-    }
-    state.gear = nextGear;
-
-    const isReversing = state.speed < -2;
-    reverseLights.forEach(rl => rl.material.color.setHex(isReversing ? 0xffffff : 0xef4444));
-
-    if (nitroActive) {
-      state.nitro = Math.max(0, state.nitro - 25 * dt);
-      flames.forEach(f => { f.visible = true; f.scale.y = 0.85 + Math.random() * 0.6; });
-    } else {
-      state.nitro = Math.min(100, state.nitro + 11 * dt);
-      flames.forEach(f => { f.visible = false; });
-    }
-
-    sfx.updateEngine(state.speed, nitroActive, state.engineBlown, state.gear);
-
-    if (sfx.sirenOn && sirenRedLight && sirenBlueLight) {
-      const flash = Math.floor(performance.now() / 110) % 2 === 0;
-      sirenRedLight.material.color.setHex(flash ? 0xff1e1e : 0x550000);
-      sirenBlueLight.material.color.setHex(flash ? 0x001155 : 0x1e90ff);
-    }
-
-    const weatherGrip = weathers[state.weatherIndex].gripMult * tMode.gripMult;
-    const grip = state.tuning.grip * weatherGrip;
-    const revSign = state.speed < -2 ? -1 : 1;
-    const steerInput = ((rightActive ? 1 : 0) - (leftActive ? 1 : 0)) * revSign;
-    const targetVx = steerInput * (18 + Math.abs(state.speed) * 0.036) * (0.65 + grip * 0.45);
-    state.vx = THREE.MathUtils.lerp(state.vx, targetVx, Math.min(1, dt * (5 + grip * 9)));
-    state.carX += state.vx * dt;
-
-    const maxLateral = ROAD_WIDTH / 2 - 1.4;
-    if (Math.abs(state.carX) > maxLateral) {
-      const side = Math.sign(state.carX);
-      state.carX = side * maxLateral;
-      if (Math.abs(state.speed) > 45) {
-        const armor = CAR_SPECS[currentCarIdx].hpMult;
-        state.hp = Math.max(0, state.hp - (16 / armor) * dt);
-        state.speed *= 0.96;
-        state.shake = 0.25;
-        deformCarMesh(side, 0.3 * dt * 8);
-        spawnParticle(new THREE.Vector3(state.carX + side * 1.1, 0.6, -1.2), 0xfacc15, new THREE.Vector3(-side * 4, 3, 5));
-      }
-    }
-
-    const worldVel = (state.speed / 3.6) * dt;
-
-    sceneryItems.forEach(item => {
-      item.position.z += worldVel;
-      if (item.position.z > 70) item.position.z -= 748;
-      if (item.position.z < -680) item.position.z += 748;
-    });
-
-    petrolStations.forEach(station => {
-      station.position.z += worldVel;
-      station.userData.refuelCooldown = Math.max(0, station.userData.refuelCooldown - dt);
-      if (station.position.z > 35) station.position.z = -620;
-      if (station.position.z < -660) station.position.z += 690;
-
-      if (station.userData.refuelCooldown <= 0 && Math.abs(station.position.z) < 7.5 && Math.abs(state.carX - station.position.x) < 2.8) {
-        station.userData.refuelCooldown = 3.5;
-        refillPetrolAction();
-      }
-    });
-
-    potholes.forEach(hole => {
-      hole.position.z += worldVel;
-      hole.userData.hitCooldown = Math.max(0, hole.userData.hitCooldown - dt);
-      if (hole.position.z > 35) {
-        hole.position.z = -620 - Math.random() * 80;
-        hole.position.x = (Math.floor(Math.random() * 3) - 1) * 5.2;
-      }
-      if (hole.position.z < -660) hole.position.z += 690;
-
-      if (hole.userData.hitCooldown <= 0 && Math.abs(hole.position.z) < 1.8 && Math.abs(state.carX - hole.position.x) < 1.8 && state.carY < 0.2) {
-        hole.userData.hitCooldown = 1.2;
-        state.velY = 3.6 * (1.3 - state.tuning.suspension * 0.5);
-        state.shake = 0.38;
-        state.hp = Math.max(0, state.hp - 5);
-        sfx.playPotholeThud();
-        showToast('POTHOLE HIT!', '#fb923c');
-      }
-    });
-
-    serviceZones.forEach(pad => {
-      pad.position.z += worldVel;
-      if (pad.position.z > 35) pad.position.z = -620;
-      if (pad.position.z < -650) pad.position.z += 680;
-      if (Math.abs(pad.position.z) < 7 && Math.abs(state.carX - pad.position.x) < 2.6 && state.serviceCooldown <= 0) {
-        state.serviceCooldown = 3;
-        fullServiceCar(false);
-      }
-    });
-
-    ramps.forEach(ramp => {
-      ramp.position.z += worldVel;
-      if (ramp.position.z > 35) ramp.position.z = -600;
-      if (ramp.position.z < -630) ramp.position.z += 660;
-      if (Math.abs(ramp.position.z) < 2.6 && Math.abs(state.carX - ramp.position.x) < 2.1 && state.carY <= 0.1 && state.speed > 20) {
-        state.velY = 6.5 + (state.speed / 75) * (0.6 + state.tuning.suspension);
-      }
-    });
-
-    if (state.carY > 0 || state.velY > 0) {
-      state.carY += state.velY * dt;
-      state.velY -= 19.6 * dt;
-      if (state.carY <= 0) { state.carY = 0; state.velY = 0; }
-    }
-
-    laneMarkers.forEach(m => {
-      m.position.z += worldVel;
-      if (m.position.z > 60) m.position.z -= 780;
-      if (m.position.z < -720) m.position.z += 780;
-    });
-
-    const scoreMult = tMode.scoreMult;
-    traffic.forEach(t => {
-      if (!t.visible) return;
-      const relVel = ((state.speed - t.userData.speed) / 3.6) * dt;
-      t.position.z += relVel;
-      if (t.position.z > 40) {
-        t.position.z = -640 - Math.random() * 140;
-        t.position.x = (Math.floor(Math.random() * 3) - 1) * 5.2;
-        t.userData.nearMissed = false;
-      }
-      if (t.position.z < -780) t.position.z += 810;
-
-      if (!t.userData.nearMissed && t.position.z > 1.5 && t.position.z < 5 && Math.abs(state.carX - t.position.x) < 3.1 && state.speed > 150) {
-        t.userData.nearMissed = true;
-        const pts = Math.round(250 * scoreMult);
-        state.score += pts;
-        state.nitro = Math.min(100, state.nitro + 12);
-        showToast(`NEAR MISS! +${pts} PTS`, '#38bdf8');
-      }
-
-      if (Math.abs(t.position.z) < 3.9 && Math.abs(state.carX - t.position.x) < 1.95 && state.carY < 1.1) {
-        const impactDiff = Math.max(30, Math.abs(state.speed - t.userData.speed));
-        const severity = THREE.MathUtils.clamp(impactDiff / 140, 0.35, 1.4);
-        const armor = CAR_SPECS[currentCarIdx].hpMult;
-        const side = Math.sign(t.position.x - state.carX) || 1;
-
-        state.hp = Math.max(0, state.hp - (severity * 26) / armor);
-        state.speed *= 0.45;
-        state.shake = 0.6;
-        sfx.playCrash(severity);
-        deformCarMesh(side, severity);
-
-        for (let s = 0; s < 12; s++) {
-          spawnParticle(
-            new THREE.Vector3(state.carX, 0.9, -2.0),
-            0xf97316,
-            new THREE.Vector3((Math.random() - 0.5) * 12, 3 + Math.random() * 6, (Math.random() - 0.5) * 10)
-          );
-        }
-        t.position.z = -660;
-      }
-    });
-
-    if (state.hp <= 0 && !state.engineBlown) {
-      state.engineBlown = true;
-      sfx.playCrash(1.4);
-      showToast('ENGINE CRASHED! PRESS R FOR SERVICING', '#ef4444');
-    }
-
-    if (state.hp < 55 && Math.random() < (state.engineBlown ? 0.85 : 0.45)) {
-      spawnParticle(
-        new THREE.Vector3(state.carX, 1.35, -1.6),
-        state.engineBlown ? 0x111827 : 0x64748b,
-        new THREE.Vector3((Math.random() - 0.5) * 2, 2.8, 4)
-      );
-    }
-
-    if (state.speed > 0) {
-      state.distanceKm += (state.speed / 3600) * dt * 18;
-      state.score += Math.round((state.speed * dt) * 0.2 * scoreMult);
-    }
-
-    if (state.distanceKm >= 100 && tMode.id !== 't3') {
-      state.distanceKm = 100;
-      state.finished = true;
-      recordScore(state.score);
-      sfx.playServiceChime();
-      document.getElementById('bannerTitle').textContent = `🏆 ${tMode.name} CHAMPION!`;
-      document.getElementById('bannerText').textContent = `${getActivePlayerLabel()}, आपने ${CAR_SPECS[currentCarIdx].name} से 100 KM रेस ${state.score} पॉइंट्स के साथ पूरी की!`;
-      document.getElementById('banner').style.display = 'flex';
-    }
-  }
-
-  const suspRoll = -state.vx * 0.012 * (1.2 - state.tuning.suspension * 0.6);
-  const bump = Math.abs(state.speed) > 5 ? Math.sin(performance.now() * 0.03) * 0.025 * (1.2 - state.tuning.suspension) : 0;
-  carGroup.position.set(state.carX, state.carY + bump, 0);
-  carGroup.rotation.z = suspRoll;
-  carGroup.rotation.y = -state.vx * 0.015;
-  wheels.forEach(w => { w.rotation.x -= (state.speed / 12) * dt; });
-
-  for (let i = flyingDebris.length - 1; i >= 0; i--) {
-    const d = flyingDebris[i];
-    d.mesh.position.x += d.vx * dt;
-    d.mesh.position.y += d.vy * dt;
-    d.mesh.position.z += d.vz * dt;
-    d.vy -= 18 * dt;
-    d.mesh.rotation.x += d.rot * dt;
-    d.mesh.rotation.z += d.rot * dt;
-    if (d.mesh.position.y < -2) { scene.remove(d.mesh); flyingDebris.splice(i, 1); }
-  }
-
-  for (let i = particles.length - 1; i >= 0; i--) {
-    const p = particles[i];
-    p.position.addScaledVector(p.userData.vel, dt);
-    p.userData.life -= dt;
-    p.material.opacity = Math.max(0, p.userData.life * 1.4);
-    if (p.userData.life <= 0) { scene.remove(p); particles.splice(i, 1); }
-  }
-
-  state.shake = Math.max(0, state.shake - dt * 1.8);
-  const sx = (Math.random() - 0.5) * state.shake;
-  const sy = (Math.random() - 0.5) * state.shake;
-  if (state.cameraMode === 0) {
-    camera.position.lerp(new THREE.Vector3(state.carX * 0.65 + sx, 3.85 + state.carY + sy, 8.2), 0.16);
-    camera.lookAt(state.carX * 0.45, 1.3 + state.carY, -18);
-  } else {
-    camera.position.set(state.carX + sx, 1.85 + state.carY + sy, -0.4);
-    camera.lookAt(state.carX, 1.4 + state.carY, -30);
-  }
-
-  document.getElementById('distVal').textContent = state.distanceKm.toFixed(2);
-  document.getElementById('distBar').style.width = `${state.distanceKm}%`;
-  document.getElementById('speedVal').textContent = Math.round(Math.abs(state.speed));
-
-  const gearEl = document.getElementById('gearTag');
-  if (state.gear === -1) { gearEl.textContent = '[R]'; gearEl.style.color = '#f87171'; }
-  else if (state.gear === 0) { gearEl.textContent = '[N]'; gearEl.style.color = '#94a3b8'; }
-  else { gearEl.textContent = `[G${state.gear}]`; gearEl.style.color = '#4ade80'; }
-
-  document.getElementById('fuelVal').textContent = Math.round(state.fuel);
-  document.getElementById('fuelBar').style.width = `${state.fuel}%`;
-
-  document.getElementById('scoreVal').textContent = state.score;
-  document.getElementById('hpVal').textContent = Math.round(state.hp);
-  document.getElementById('hpBar').style.width = `${state.hp}%`;
-
-  const engEl = document.getElementById('engStatus');
-  if (state.engineBlown) { engEl.textContent = '[CRASHED - PRESS R]'; engEl.style.color = '#ef4444'; }
-  else if (state.fuel <= 0.2) { engEl.textContent = '[NO PETROL]'; engEl.style.color = '#fde047'; }
-  else if (state.hp < 50) { engEl.textContent = '[DAMAGED]'; engEl.style.color = '#facc15'; }
-  else { engEl.textContent = '[OK]'; engEl.style.color = '#4ade80'; }
-
-  document.getElementById('nosVal').textContent = Math.round(state.nitro);
-  document.getElementById('nosBar').style.width = `${state.nitro}%`;
-
-  renderer.render(scene, camera);
-}
-
-window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
-});
-
-animate();
-</script>
-</body>
-</html>
