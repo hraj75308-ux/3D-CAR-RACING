@@ -3,11 +3,54 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>3D Thar 100 KM — Petrol Pump Button & Custom Name Leaderboard</title>
+  <title>3D Thar Racing — Homepage, 7 Tournaments, Jungle, Lake & Pahar</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { overflow: hidden; background: #070b14; color: #fff; user-select: none; touch-action: none; }
 
+    /* HOMEPAGE OVERLAY */
+    #homepage {
+      position: fixed; inset: 0; z-index: 40;
+      background: radial-gradient(circle at top, rgba(14, 116, 144, 0.35), rgba(5, 10, 20, 0.96) 70%);
+      backdrop-filter: blur(10px);
+      display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto;
+    }
+    .home-panel {
+      width: 100%; max-width: 780px;
+      background: rgba(15, 23, 42, 0.92); border: 1.5px solid rgba(56, 189, 248, 0.35);
+      border-radius: 20px; padding: 20px 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.75);
+    }
+    .home-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .home-title h1 { font-size: 22px; color: #4ade80; letter-spacing: 0.4px; }
+    .home-title p { font-size: 12.5px; color: #cbd5e1; margin-top: 2px; }
+    .home-player { display: flex; gap: 6px; align-items: center; }
+    #homeNameInput {
+      padding: 7px 10px; border-radius: 9px; font-size: 12.5px;
+      background: #090d16; color: #fff; border: 1px solid #38bdf8; user-select: text; min-width: 165px;
+    }
+
+    .section-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.7px; color: #94a3b8; margin: 10px 0 6px; font-weight: 700; }
+    .home-car-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .home-car-btn {
+      flex: 1; min-width: 110px; padding: 8px 10px; border-radius: 10px; font-size: 12px; font-weight: 700;
+      background: #1e293b; border: 1.5px solid rgba(255,255,255,0.16); color: #f8fafc;
+    }
+    .home-car-btn.active { background: #0284c7; border-color: #7dd3fc; color: #fff; }
+
+    .tourn-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 9px; margin-top: 4px;
+    }
+    .tourn-card {
+      text-align: left; padding: 10px 12px; border-radius: 12px;
+      background: #0b1222; border: 1.5px solid rgba(255,255,255,0.14);
+      display: flex; flex-direction: column; gap: 3px; cursor: pointer; transition: transform 0.12s, border-color 0.15s;
+    }
+    .tourn-card:hover { transform: translateY(-2px); border-color: #facc15; background: #111c34; }
+    .tourn-card .t-badge { font-size: 10.5px; font-weight: 800; color: #facc15; }
+    .tourn-card .t-name { font-size: 14px; font-weight: 800; color: #fff; }
+    .tourn-card .t-desc { font-size: 11px; color: #94a3b8; line-height: 1.35; }
+
+    /* HUD & GARAGE */
     #hud {
       position: fixed; top: 10px; left: 10px; display: flex; flex-direction: column; gap: 5px;
       background: rgba(10, 15, 28, 0.86); backdrop-filter: blur(8px);
@@ -24,6 +67,12 @@
     .bar-fill.fuel { width: 100%; background: linear-gradient(90deg, #ef4444, #facc15, #22c55e); }
     .bar-fill.nos { width: 100%; background: linear-gradient(90deg, #f97316, #facc15); }
 
+    #mode-pill {
+      padding: 4px 8px; border-radius: 8px; background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.45); font-size: 11px; font-weight: 800; color: #7dd3fc;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
     #leaderboard-box {
       margin-top: 4px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.12);
       font-size: 11px;
@@ -39,12 +88,6 @@
       user-select: text;
     }
     #saveNameBtn { padding: 4px 8px; font-size: 10.5px; background: #0284c7; border-color: #38bdf8; }
-
-    #tourney-badge {
-      display: none; margin-top: 3px; padding: 5px 8px; border-radius: 8px;
-      background: rgba(234, 179, 8, 0.18); border: 1px solid #facc15;
-      font-size: 11px; font-weight: 700; color: #fef08a; justify-content: space-between;
-    }
 
     #garage {
       position: fixed; top: 10px; right: 10px; width: 250px;
@@ -74,8 +117,7 @@
     button:hover { background: #334155; }
     button.service { background: #15803d; border-color: #4ade80; }
     button.petrol-btn { background: #ca8a04; border-color: #fde047; color: #090d16; font-weight: 800; }
-    button.tourney { background: #b45309; border-color: #facc15; color: #fef08a; font-weight: 800; }
-    button.tourney.active { background: #eab308; color: #090d16; }
+    button.home-btn { background: #4338ca; border-color: #818cf8; color: #fff; font-weight: 700; }
     button.siren-on { background: #dc2626; border-color: #fca5a5; animation: pulseSiren 0.45s infinite alternate; }
     @keyframes pulseSiren { from { box-shadow: 0 0 8px #ef4444; } to { box-shadow: 0 0 14px #3b82f6; } }
 
@@ -132,19 +174,49 @@
 
     #banner {
       position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
-      background: rgba(5, 10, 20, 0.88); z-index: 30; text-align: center; padding: 24px;
+      background: rgba(5, 10, 20, 0.88); z-index: 35; text-align: center; padding: 24px;
     }
     .card {
       background: #0f172a; border: 1px solid #38bdf8; border-radius: 18px;
       padding: 26px 34px; max-width: 440px; box-shadow: 0 20px 50px rgba(0,0,0,0.7);
     }
-    .card h1 { font-size: 25px; margin-bottom: 10px; color: #4ade80; }
+    .card h1 { font-size: 24px; margin-bottom: 10px; color: #4ade80; }
     .card p { color: #cbd5e1; margin-bottom: 16px; line-height: 1.5; font-size: 14px; }
   </style>
 </head>
 <body>
 
+<!-- HOMEPAGE (7 TOURNAMENTS & TRACKS) -->
+<div id="homepage">
+  <div class="home-panel">
+    <div class="home-top">
+      <div class="home-title">
+        <h1>🏎️ 3D THAR RACING HOMEPAGE</h1>
+        <p>अपना नाम डालें, गाड़ी चुनें और 7 टूर्नामेंट / ट्रैक्स में से कोई भी शुरू करें</p>
+      </div>
+      <div class="home-player">
+        <input id="homeNameInput" type="text" maxlength="16" placeholder="Apna Name likhein..." />
+      </div>
+    </div>
+
+    <div class="section-label">गाड़ी चुनें (Vehicle Selection)</div>
+    <div class="home-car-row">
+      <button class="home-car-btn active" data-car="0">🚙 Thar 4x4 (Off-Road)</button>
+      <button class="home-car-btn" data-car="1">🏎️ Hyper GT (380 KM/H)</button>
+      <button class="home-car-btn" data-car="2">💪 Muscle V8 (Power)</button>
+    </div>
+
+    <div class="section-label">7 टूर्नामेंट और अलग-अलग ट्रैक्स चुनें (Tournaments & Tracks)</div>
+    <div class="tourn-grid" id="tournamentGrid"></div>
+  </div>
+</div>
+
 <div id="hud">
+  <div id="mode-pill">
+    <span id="activeModeName">T1: HIGHWAY 100 KM</span>
+    <span id="modeTimerTag">--</span>
+  </div>
+
   <div class="stat-row">
     <span class="label">100 KM Goal</span>
     <span class="val km"><span id="distVal">0.00</span> / 100 KM</span>
@@ -173,11 +245,6 @@
     <span class="val" style="font-size:12.5px;color:#facc15"><span id="nosVal">100</span>% | <span id="scoreVal">0</span> pts</span>
   </div>
   <div class="bar-bg"><div id="nosBar" class="bar-fill nos"></div></div>
-
-  <div id="tourney-badge">
-    <span>🏆 TOURNAMENT 596 GO</span>
-    <span id="tourneyTimer">596s</span>
-  </div>
 
   <div id="leaderboard-box">
     <div class="lb-title">🏅 LEADERBOARD (TOP SCORES)</div>
@@ -222,8 +289,8 @@
     <button id="petrolGarageBtn" class="petrol-btn">⛽ PETROL</button>
   </div>
   <div class="btn-row">
-    <button id="tourneyBtn" class="tourney">🏆 596 GO</button>
-    <button id="musicBtn">Music: OFF (M)</button>
+    <button id="openHomeBtn" class="home-btn">🏠 HOMEPAGE</button>
+    <button id="musicBtn">Music (M)</button>
     <button id="weatherBtn">Sky (N)</button>
   </div>
 </div>
@@ -250,7 +317,10 @@
   <div class="card">
     <h1 id="bannerTitle">100 KM COMPLETED!</h1>
     <p id="bannerText">शानदार ड्राइविंग! आपकी Thar ने 100 KM की रेस पूरी कर ली है।</p>
-    <button id="restartBtn" class="service" style="padding:11px 22px;font-size:15px;">Play Again / Restart</button>
+    <div style="display:flex;gap:8px;justify-content:center;">
+      <button id="restartBtn" class="service" style="padding:10px 18px;font-size:13.5px;">Play Again</button>
+      <button id="bannerHomeBtn" class="home-btn" style="padding:10px 18px;font-size:13.5px;">Homepage</button>
+    </div>
   </div>
 </div>
 
@@ -266,15 +336,80 @@
 import * as THREE from 'three';
 
 // ==========================================
-// 0. LEADERBOARD & CUSTOM PLAYER NAME
+// 0. 7 TOURNAMENTS & TRACK PRESETS + LEADERBOARD
 // ==========================================
-const LB_KEY = 'thar_100km_leaderboard_v2';
-const NAME_KEY = 'thar_100km_player_name_v1';
+const TOURNAMENTS = [
+  {
+    id: 't1', badge: 'TOURNAMENT 1', name: 'Highway 100 KM Cup',
+    desc: 'हाईवे, दुकानें और ट्रैफिक के बीच 100 KM रेस।',
+    groundColor: 0x15803d, roadColor: 0x1e293b, skyColor: 0x87ceeb, fogDensity: 0.0032,
+    trafficCount: 16, hasTimer: false, timerSec: 0, scoreMult: 1, gripMult: 1.0,
+    propTheme: 'highway'
+  },
+  {
+    id: 't2', badge: 'TOURNAMENT 2', name: '596 GO Sprint',
+    desc: '596 सेकंड का हाई-स्पीड टूर्नामेंट (2X पॉइंट्स)।',
+    groundColor: 0x166534, roadColor: 0x1e293b, skyColor: 0x38bdf8, fogDensity: 0.0028,
+    trafficCount: 18, hasTimer: true, timerSec: 596, scoreMult: 2, gripMult: 1.0,
+    propTheme: 'highway'
+  },
+  {
+    id: 't3', badge: 'TOURNAMENT 3', name: 'Practice Track',
+    desc: 'बिना ट्रैफिक और बिना टाइमर — गियर, ब्रेक व प्रैक्टिस।',
+    groundColor: 0x1f6f43, roadColor: 0x273449, skyColor: 0xbae6fd, fogDensity: 0.0022,
+    trafficCount: 0, hasTimer: false, timerSec: 0, scoreMult: 1, gripMult: 1.05,
+    propTheme: 'practice'
+  },
+  {
+    id: 't4', badge: 'TOURNAMENT 4', name: 'Jungle Racing',
+    desc: 'घने जंगल के पेड़ों और ऑफ-रोड जंगल ट्रैक पर रेस।',
+    groundColor: 0x0b3b1e, roadColor: 0x292524, skyColor: 0x14532d, fogDensity: 0.0055,
+    trafficCount: 12, hasTimer: true, timerSec: 240, scoreMult: 1.5, gripMult: 0.88,
+    propTheme: 'jungle'
+  },
+  {
+    id: 't5', badge: 'TOURNAMENT 5', name: 'Lake Racing',
+    desc: 'नीली झील (Lake) के किनारे चमकते ट्रैक पर रेस।',
+    groundColor: 0x0284c7, roadColor: 0x1e293b, skyColor: 0x7dd3fc, fogDensity: 0.003,
+    trafficCount: 14, hasTimer: true, timerSec: 240, scoreMult: 1.5, gripMult: 0.94,
+    propTheme: 'lake'
+  },
+  {
+    id: 't6', badge: 'TOURNAMENT 6', name: 'Pahar Racing',
+    desc: 'ऊँचे पहाड़ों (Pahar) के बीच पहाड़ी हाईवे टूर्नामेंट।',
+    groundColor: 0x57534e, roadColor: 0x1c1917, skyColor: 0x93c5fd, fogDensity: 0.0036,
+    trafficCount: 15, hasTimer: true, timerSec: 260, scoreMult: 1.75, gripMult: 0.9,
+    propTheme: 'pahar'
+  },
+  {
+    id: 't7', badge: 'TOURNAMENT 7', name: 'Midnight Storm Cup',
+    desc: 'रात के अंधेरे और तेज़ रफ़्तार का आखिरी चैलेंज।',
+    groundColor: 0x0f172a, roadColor: 0x111827, skyColor: 0x050811, fogDensity: 0.0075,
+    trafficCount: 20, hasTimer: true, timerSec: 210, scoreMult: 2, gripMult: 0.85,
+    propTheme: 'highway'
+  }
+];
+
+const LB_KEY = 'thar_7tourn_leaderboard_v1';
+const NAME_KEY = 'thar_7tourn_player_name_v1';
 
 let playerName = '';
 try { playerName = localStorage.getItem(NAME_KEY) || ''; } catch {}
 const nameInput = document.getElementById('playerNameInput');
+const homeNameInput = document.getElementById('homeNameInput');
 nameInput.value = playerName;
+homeNameInput.value = playerName;
+
+function syncPlayerName(val) {
+  playerName = (val || '').trim();
+  nameInput.value = playerName;
+  homeNameInput.value = playerName;
+  try { localStorage.setItem(NAME_KEY, playerName); } catch {}
+}
+
+function getActivePlayerLabel() {
+  return playerName || 'Thar_Champion';
+}
 
 function loadLeaderboard() {
   try {
@@ -282,9 +417,9 @@ function loadLeaderboard() {
     if (Array.isArray(raw) && raw.length) return raw.slice(0, 4);
   } catch {}
   return [
-    { name: 'TharKing_596', pts: 4200 },
-    { name: 'HighwayPro', pts: 2850 },
-    { name: 'RacerX', pts: 1500 }
+    { name: 'JungleKing_596', pts: 4800 },
+    { name: 'PaharRider', pts: 3400 },
+    { name: 'LakeRacer', pts: 2100 }
   ];
 }
 let leaderboard = loadLeaderboard();
@@ -297,20 +432,9 @@ function renderLeaderboard() {
     .join('');
 }
 
-function getActivePlayerLabel() {
-  const typed = (nameInput.value || '').trim();
-  if (typed) {
-    playerName = typed;
-    try { localStorage.setItem(NAME_KEY, playerName); } catch {}
-    return playerName;
-  }
-  return state.tourneyActive ? '596GO_Racer' : 'Thar4x4_Driver';
-}
-
 function recordScore(pts) {
   if (pts <= 0) return;
-  const label = getActivePlayerLabel();
-  leaderboard.push({ name: label, pts: Math.round(pts) });
+  leaderboard.push({ name: getActivePlayerLabel(), pts: Math.round(pts) });
   leaderboard.sort((a, b) => b.pts - a.pts);
   leaderboard = leaderboard.slice(0, 4);
   try { localStorage.setItem(LB_KEY, JSON.stringify(leaderboard)); } catch {}
@@ -318,17 +442,16 @@ function recordScore(pts) {
 }
 
 document.getElementById('saveNameBtn').onclick = () => {
-  const label = getActivePlayerLabel();
-  showToast(`NAME SAVED: ${label}`, '#38bdf8');
+  syncPlayerName(nameInput.value);
+  showToast(`NAME SAVED: ${getActivePlayerLabel()}`, '#38bdf8');
 };
-nameInput.addEventListener('keydown', e => {
-  e.stopPropagation();
-  if (e.key === 'Enter') document.getElementById('saveNameBtn').click();
-});
+nameInput.addEventListener('change', () => syncPlayerName(nameInput.value));
+homeNameInput.addEventListener('change', () => syncPlayerName(homeNameInput.value));
+[nameInput, homeNameInput].forEach(inp => inp.addEventListener('keydown', e => e.stopPropagation()));
 renderLeaderboard();
 
 // ==========================================
-// 1. WEB AUDIO: MUSIC, ENGINE, GEAR SHIFT, HORN, CITI & SIREN
+// 1. WEB AUDIO ENGINE
 // ==========================================
 class SoundEngine {
   constructor() {
@@ -532,7 +655,7 @@ class SoundEngine {
     this.init();
     if (this.ctx.state === 'suspended') this.ctx.resume();
     this.musicOn = !this.musicOn;
-    document.getElementById('musicBtn').textContent = `Music: ${this.musicOn ? 'ON' : 'OFF'} (M)`;
+    document.getElementById('musicBtn').textContent = `Music: ${this.musicOn ? 'ON' : 'OFF'}`;
 
     if (this.musicOn && !this.musicTimer) {
       const bassNotes = [55, 55, 65.41, 73.42, 55, 55, 82.41, 73.42];
@@ -573,7 +696,7 @@ class SoundEngine {
 const sfx = new SoundEngine();
 
 // ==========================================
-// 2. THREE.JS SCENE, DUKANA, PETROL PUMP, HOUSES & POTHOLES
+// 2. THREE.JS SCENE & DYNAMIC TRACK THEMES
 // ==========================================
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x87ceeb);
@@ -591,17 +714,13 @@ dirLight.position.set(45, 85, 30);
 scene.add(dirLight);
 
 const ROAD_WIDTH = 22;
-const road = new THREE.Mesh(
-  new THREE.PlaneGeometry(ROAD_WIDTH, 1400),
-  new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85 })
-);
+const roadMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85 });
+const road = new THREE.Mesh(new THREE.PlaneGeometry(ROAD_WIDTH, 1400), roadMat);
 road.rotation.x = -Math.PI / 2;
 scene.add(road);
 
-const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(950, 1400),
-  new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 1 })
-);
+const groundMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 1 });
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(950, 1400), groundMat);
 ground.rotation.x = -Math.PI / 2;
 ground.position.y = -0.05;
 scene.add(ground);
@@ -627,77 +746,115 @@ for (let z = -650; z < 150; z += 14) {
   scene.add(rail);
 });
 
-const roadsideProps = [];
-const wallColors = [0xfef08a, 0xfdba74, 0xfca5a5, 0x93c5fd, 0xf8fafc, 0xc4b5fd];
-const roofColors = [0xdc2626, 0x1d4ed8, 0x059669, 0x9a3412, 0x475569];
-const dukanaSignColors = [0xfacc15, 0x38bdf8, 0xf43f5e, 0x4ade80, 0xfb923c];
+// Track Scenery Pool (Switches between Highway/Dukana, Jungle Trees, Lake Water, and Pahar Peaks)
+const sceneryGroup = new THREE.Group();
+scene.add(sceneryGroup);
+let sceneryItems = [];
 
-function createRoadsideBuilding(sideSign, zPos, idx, isDukana) {
-  const group = new THREE.Group();
-  const w = 6.4;
-  const h = isDukana ? 4.3 : 4.8 + (idx % 2) * 1.4;
-  const d = 7.0;
+function clearScenery() {
+  while (sceneryGroup.children.length) sceneryGroup.remove(sceneryGroup.children[0]);
+  sceneryItems = [];
+}
 
-  const walls = new THREE.Mesh(
-    new THREE.BoxGeometry(w, h, d),
-    new THREE.MeshStandardMaterial({
-      color: isDukana ? 0xe2e8f0 : wallColors[idx % wallColors.length],
-      roughness: 0.7
-    })
-  );
-  walls.position.y = h / 2;
-  group.add(walls);
+function buildTrackScenery(theme) {
+  clearScenery();
+  const wallColors = [0xfef08a, 0xfdba74, 0xfca5a5, 0x93c5fd, 0xf8fafc, 0xc4b5fd];
+  const roofColors = [0xdc2626, 0x1d4ed8, 0x059669, 0x9a3412, 0x475569];
+  const dukanaSignColors = [0xfacc15, 0x38bdf8, 0xf43f5e, 0x4ade80, 0xfb923c];
 
-  const roof = new THREE.Mesh(
-    new THREE.BoxGeometry(w + 0.5, 0.45, d + 0.5),
-    new THREE.MeshStandardMaterial({ color: roofColors[idx % roofColors.length], roughness: 0.6 })
-  );
-  roof.position.y = h + 0.22;
-  group.add(roof);
+  for (let i = 0; i < 22; i++) {
+    const z = -660 + i * 34;
+    [-1, 1].forEach((sideSign, sIdx) => {
+      const item = new THREE.Group();
+      const idx = i + sIdx * 4;
 
-  const roadFacingX = -sideSign * (w / 2 + 0.08);
+      if (theme === 'jungle') {
+        // Dense Jungle Trees + Bushes
+        const trunk = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.45, 0.65, 3.6, 8),
+          new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.9 })
+        );
+        trunk.position.y = 1.8;
+        const foliage = new THREE.Mesh(
+          new THREE.ConeGeometry(2.8, 6.2, 8),
+          new THREE.MeshStandardMaterial({ color: idx % 2 === 0 ? 0x15803d : 0x166534, roughness: 0.8 })
+        );
+        foliage.position.y = 5.8;
+        item.add(trunk, foliage);
+        item.position.set(sideSign * (15 + (idx % 3) * 3.5), 0, z + sIdx * 14);
+      } else if (theme === 'lake') {
+        // Lake Shoreline Rocks, Piers & Water Strip
+        const shore = new THREE.Mesh(
+          new THREE.BoxGeometry(10, 0.2, 26),
+          new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.2, metalness: 0.3 })
+        );
+        shore.position.y = 0.04;
+        const rock = new THREE.Mesh(
+          new THREE.DodecahedronGeometry(1.5 + (idx % 2) * 0.7, 0),
+          new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.8 })
+        );
+        rock.position.set(sideSign * 1.5, 0.8, 0);
+        item.add(shore, rock);
+        item.position.set(sideSign * 18.5, 0, z + sIdx * 15);
+      } else if (theme === 'pahar') {
+        // Pahar / Mountain Peaks & Rocky Slopes
+        const peakH = 12 + (idx % 4) * 5.5;
+        const peak = new THREE.Mesh(
+          new THREE.ConeGeometry(8.5 + (idx % 3) * 2.2, peakH, 6),
+          new THREE.MeshStandardMaterial({ color: idx % 3 === 0 ? 0x78716c : 0x57534e, roughness: 0.9 })
+        );
+        peak.position.y = peakH / 2 - 0.5;
+        item.add(peak);
+        item.position.set(sideSign * (18.5 + (idx % 2) * 4), 0, z + sIdx * 16);
+      } else {
+        // Highway Houses & Dukana (Shops)
+        const isDukana = (sideSign === -1 && i % 3 === 1) || (sideSign === 1 && i % 3 === 0);
+        const w = 6.4, h = isDukana ? 4.3 : 4.8 + (idx % 2) * 1.4, d = 7.0;
+        const walls = new THREE.Mesh(
+          new THREE.BoxGeometry(w, h, d),
+          new THREE.MeshStandardMaterial({ color: isDukana ? 0xe2e8f0 : wallColors[idx % wallColors.length], roughness: 0.7 })
+        );
+        walls.position.y = h / 2;
+        const roof = new THREE.Mesh(
+          new THREE.BoxGeometry(w + 0.5, 0.45, d + 0.5),
+          new THREE.MeshStandardMaterial({ color: roofColors[idx % roofColors.length], roughness: 0.6 })
+        );
+        roof.position.y = h + 0.22;
+        item.add(walls, roof);
 
-  if (isDukana) {
-    const sign = new THREE.Mesh(
-      new THREE.BoxGeometry(0.2, 0.95, 5.2),
-      new THREE.MeshBasicMaterial({ color: dukanaSignColors[idx % dukanaSignColors.length] })
-    );
-    sign.position.set(roadFacingX, h - 0.55, 0);
-    group.add(sign);
+        const roadFacingX = -sideSign * (w / 2 + 0.08);
+        if (isDukana) {
+          const sign = new THREE.Mesh(
+            new THREE.BoxGeometry(0.2, 0.95, 5.2),
+            new THREE.MeshBasicMaterial({ color: dukanaSignColors[idx % dukanaSignColors.length] })
+          );
+          sign.position.set(roadFacingX, h - 0.55, 0);
+          const shutter = new THREE.Mesh(
+            new THREE.BoxGeometry(0.16, 2.5, 4.8),
+            new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.5, roughness: 0.4 })
+          );
+          shutter.position.set(roadFacingX, 1.25, 0);
+          item.add(sign, shutter);
+        } else {
+          const door = new THREE.Mesh(
+            new THREE.BoxGeometry(0.14, 2.1, 1.15),
+            new THREE.MeshStandardMaterial({ color: 0x451a03 })
+          );
+          door.position.set(roadFacingX, 1.05, 0);
+          item.add(door);
+        }
+        item.position.set(sideSign * 15.2, 0, z + sIdx * 17);
+      }
 
-    const shutter = new THREE.Mesh(
-      new THREE.BoxGeometry(0.16, 2.5, 4.8),
-      new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.5, roughness: 0.4 })
-    );
-    shutter.position.set(roadFacingX, 1.25, 0);
-    group.add(shutter);
-  } else {
-    const door = new THREE.Mesh(
-      new THREE.BoxGeometry(0.14, 2.1, 1.15),
-      new THREE.MeshStandardMaterial({ color: 0x451a03 })
-    );
-    door.position.set(roadFacingX, 1.05, 0);
-    group.add(door);
-
-    const winMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-    [-1.9, 1.9].forEach(wz => {
-      const win = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.2, 1.2), winMat);
-      win.position.set(roadFacingX, h * 0.62, wz);
-      group.add(win);
+      sceneryGroup.add(item);
+      sceneryItems.push(item);
     });
   }
-
-  group.position.set(sideSign * 15.2, 0, zPos);
-  scene.add(group);
-  return group;
 }
 
-for (let i = 0; i < 22; i++) {
-  const z = -660 + i * 34;
-  roadsideProps.push(createRoadsideBuilding(-1, z, i, i % 3 === 1));
-  roadsideProps.push(createRoadsideBuilding(1, z + 17, i + 4, i % 3 === 0));
-}
+buildTrackScenery('highway');
 
+// Petrol Stations, Potholes, Service Zones & Ramps
 const petrolStations = [];
 for (let i = 0; i < 2; i++) {
   const pGroup = new THREE.Group();
@@ -706,15 +863,12 @@ for (let i = 0; i < 2; i++) {
     new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.75 })
   );
   pad.position.set(0, 0.04, 0);
-  pGroup.add(pad);
-
   const canopy = new THREE.Mesh(
     new THREE.BoxGeometry(5.2, 0.55, 7.5),
     new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.4 })
   );
   canopy.position.set(0, 4.4, 0);
-  pGroup.add(canopy);
-
+  pGroup.add(pad, canopy);
   [-2.2, 2.2].forEach(px => {
     const pillar = new THREE.Mesh(
       new THREE.BoxGeometry(0.35, 4.4, 0.35),
@@ -723,7 +877,6 @@ for (let i = 0; i < 2; i++) {
     pillar.position.set(px, 2.2, 0);
     pGroup.add(pillar);
   });
-
   pGroup.position.set(i === 0 ? 5.2 : -5.2, 0, -210 - i * 360);
   pGroup.userData = { refuelCooldown: 0 };
   scene.add(pGroup);
@@ -753,8 +906,20 @@ for (let i = 0; i < 2; i++) {
   serviceZones.push(pad);
 }
 
+const ramps = [];
+for (let i = 0; i < 3; i++) {
+  const ramp = new THREE.Mesh(
+    new THREE.BoxGeometry(3.6, 0.5, 6),
+    new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.5 })
+  );
+  ramp.rotation.x = 0.22;
+  ramp.position.set((i - 1) * 5.2, 0.15, -190 - i * 220);
+  scene.add(ramp);
+  ramps.push(ramp);
+}
+
 // ==========================================
-// 3. THAR 4x4 & OTHER CARS + REVERSE & SIREN LIGHTS
+// 3. CARS & TRAFFIC
 // ==========================================
 const CAR_SPECS = [
   { id: 'thar', name: 'Thar 4x4', bw: 2.25, bh: 0.92, bl: 4.5, cw: 1.98, ch: 0.76, cl: 2.35, wheelR: 0.54, speed: 310, grip: 80, susp: 85, hpMult: 1.45 },
@@ -769,7 +934,7 @@ let currentPaint = 0x111827;
 const carGroup = new THREE.Group();
 scene.add(carGroup);
 
-let bodyGeo, origBodyPos, cabinGeo, origCabinPos, bodyMat;
+let bodyGeo, cabinGeo, bodyMat;
 let parts = null;
 let wheels = [];
 let flames = [];
@@ -785,7 +950,6 @@ function buildCarModel(carIdx, paintHex) {
 
   const s = CAR_SPECS[carIdx];
   bodyGeo = new THREE.BoxGeometry(s.bw, s.bh, s.bl, 8, 4, 14);
-  origBodyPos = Float32Array.from(bodyGeo.attributes.position.array);
   bodyMat = new THREE.MeshStandardMaterial({ color: paintHex, metalness: 0.5, roughness: 0.3 });
   const bodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
   bodyMesh.position.y = s.wheelR + s.bh / 2;
@@ -793,7 +957,6 @@ function buildCarModel(carIdx, paintHex) {
 
   const isThar = s.id === 'thar';
   cabinGeo = new THREE.BoxGeometry(s.cw, s.ch, s.cl, 6, 3, 6);
-  origCabinPos = Float32Array.from(cabinGeo.attributes.position.array);
   const cabinMesh = new THREE.Mesh(
     cabinGeo,
     new THREE.MeshStandardMaterial({
@@ -892,32 +1055,17 @@ function buildCarModel(carIdx, paintHex) {
   });
 }
 
-// ==========================================
-// 4. TRAFFIC, RAMPS & PARTICLES
-// ==========================================
 const traffic = [];
 const trafficColors = [0x3b82f6, 0xeab308, 0xa855f7, 0x10b981, 0xf97316, 0xe2e8f0];
-for (let i = 0; i < 16; i++) {
+for (let i = 0; i < 20; i++) {
   const tCar = new THREE.Mesh(
     new THREE.BoxGeometry(2.05, 1.18, 4.3),
     new THREE.MeshStandardMaterial({ color: trafficColors[i % trafficColors.length], metalness: 0.4, roughness: 0.35 })
   );
-  tCar.position.set((Math.floor(Math.random() * 3) - 1) * 5.2, 0.6, -75 - i * 44);
+  tCar.position.set((Math.floor(Math.random() * 3) - 1) * 5.2, 0.6, -75 - i * 38);
   tCar.userData = { speed: 75 + Math.random() * 60, nearMissed: false };
   scene.add(tCar);
   traffic.push(tCar);
-}
-
-const ramps = [];
-for (let i = 0; i < 3; i++) {
-  const ramp = new THREE.Mesh(
-    new THREE.BoxGeometry(3.6, 0.5, 6),
-    new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.5 })
-  );
-  ramp.rotation.x = 0.22;
-  ramp.position.set((i - 1) * 5.2, 0.15, -190 - i * 220);
-  scene.add(ramp);
-  ramps.push(ramp);
 }
 
 const particles = [];
@@ -931,9 +1079,10 @@ function spawnParticle(pos, color, vel) {
 }
 
 // ==========================================
-// 5. GAME STATE & PETROL REFILL
+// 4. GAME STATE & TOURNAMENT LAUNCHER
 // ==========================================
 const state = {
+  activeTournament: TOURNAMENTS[0],
   speed: 0,
   gear: 0,
   fuel: 100,
@@ -956,8 +1105,7 @@ const state = {
   holdGas: false,
   holdRev: false,
   holdNitro: false,
-  tourneyActive: false,
-  tourneyTimeLeft: 596,
+  timerLeft: 0,
   tuning: { maxSpeed: 310, grip: 0.8, suspension: 0.85, nitroMult: 1.5 }
 };
 
@@ -985,26 +1133,84 @@ function refillPetrolAction() {
   state.fuel = 100;
   state.score += 150;
   sfx.playServiceChime();
-  showToast('⛽ PETROL TANK FULL (100%)! +150 PTS', '#fde047');
+  showToast('⛽ PETROL PUMP FULL (100%)! +150 PTS', '#fde047');
 }
 
-function startTournament596() {
+function applyTournamentTheme(t) {
+  state.activeTournament = t;
+  groundMat.color.setHex(t.groundColor);
+  roadMat.color.setHex(t.roadColor);
+  scene.background.setHex(t.skyColor);
+  scene.fog.color.setHex(t.skyColor);
+  scene.fog.density = t.fogDensity;
+  buildTrackScenery(t.propTheme);
+
+  traffic.forEach((car, idx) => {
+    car.visible = idx < t.trafficCount;
+    car.position.z = -75 - idx * 40;
+    car.userData.nearMissed = false;
+  });
+
+  document.getElementById('activeModeName').textContent = `${t.badge}: ${t.name}`;
+  document.getElementById('modeTimerTag').textContent = t.hasTimer ? `${t.timerSec}s` : 'FREE';
+}
+
+function launchTournament(tIdx) {
+  syncPlayerName(homeNameInput.value);
   sfx.init();
   if (sfx.ctx && sfx.ctx.state === 'suspended') sfx.ctx.resume();
-  state.tourneyActive = true;
-  state.tourneyTimeLeft = 596;
+
+  const t = TOURNAMENTS[tIdx] || TOURNAMENTS[0];
+  applyTournamentTheme(t);
+
+  state.speed = 0;
+  state.gear = 0;
   state.distanceKm = 0;
   state.score = 0;
-  state.speed = 0;
-  state.fuel = 100;
+  state.carX = 0;
+  state.carY = 0;
+  state.velY = 0;
+  state.vx = 0;
   state.finished = false;
+  state.timerLeft = t.hasTimer ? t.timerSec : 0;
   fullServiceCar(true);
+
   document.getElementById('banner').style.display = 'none';
-  document.getElementById('tourney-badge').style.display = 'flex';
-  document.getElementById('tourneyBtn').classList.add('active');
+  document.getElementById('homepage').style.display = 'none';
   sfx.playServiceChime();
-  showToast('🏆 TOURNAMENT 596 GO STARTED! 2X SCORE & 596s TIMER', '#facc15');
+  showToast(`🏁 ${t.name} START!`, '#4ade80');
 }
+
+// Render 7 Tournament Cards on Homepage
+const tournGrid = document.getElementById('tournamentGrid');
+TOURNAMENTS.forEach((t, idx) => {
+  const card = document.createElement('button');
+  card.className = 'tourn-card';
+  card.innerHTML = `
+    <span class="t-badge">${t.badge} • ${t.scoreMult}X PTS</span>
+    <span class="t-name">${t.name}</span>
+    <span class="t-desc">${t.desc}</span>
+  `;
+  card.onclick = () => launchTournament(idx);
+  tournGrid.appendChild(card);
+});
+
+document.querySelectorAll('.home-car-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.home-car-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectCar(+btn.dataset.car);
+  };
+});
+
+document.getElementById('openHomeBtn').onclick = () => {
+  homeNameInput.value = getActivePlayerLabel();
+  document.getElementById('homepage').style.display = 'flex';
+};
+document.getElementById('bannerHomeBtn').onclick = () => {
+  document.getElementById('banner').style.display = 'none';
+  document.getElementById('homepage').style.display = 'flex';
+};
 
 function deformCarMesh(impactSide, severity) {
   const impactPoint = new THREE.Vector3(impactSide * 1.0, 0.1, -2.1);
@@ -1109,7 +1315,6 @@ citiBtn.addEventListener('touchstart', citiDown, { passive: false });
 citiBtn.addEventListener('touchend', citiUp, { passive: false });
 
 document.getElementById('btnSiren').onclick = () => sfx.toggleSiren();
-document.getElementById('tourneyBtn').onclick = startTournament596;
 
 const tSpeed = document.getElementById('tSpeed');
 const tGrip = document.getElementById('tGrip');
@@ -1171,15 +1376,13 @@ document.getElementById('serviceBtn').onclick = () => fullServiceCar(false);
 document.getElementById('musicBtn').onclick = () => sfx.toggleMusic();
 document.getElementById('weatherBtn').onclick = toggleWeather;
 document.getElementById('restartBtn').onclick = () => {
-  state.speed = 0; state.distanceKm = 0; state.score = 0; state.carX = 0; state.finished = false;
-  if (state.tourneyActive) state.tourneyTimeLeft = 596;
-  fullServiceCar(true);
-  document.getElementById('banner').style.display = 'none';
+  const idx = TOURNAMENTS.findIndex(item => item.id === state.activeTournament.id);
+  launchTournament(idx >= 0 ? idx : 0);
 };
 
 const keys = {};
 window.addEventListener('keydown', e => {
-  if (document.activeElement === nameInput) return;
+  if (document.activeElement === nameInput || document.activeElement === homeNameInput) return;
   sfx.init();
   if (sfx.ctx && sfx.ctx.state === 'suspended') sfx.ctx.resume();
   keys[e.code] = true;
@@ -1194,7 +1397,7 @@ window.addEventListener('keyup', e => { keys[e.code] = false; });
 selectCar(0);
 
 // ==========================================
-// 6. MAIN GAME LOOP
+// 5. MAIN LOOP
 // ==========================================
 const clock = new THREE.Clock();
 
@@ -1204,15 +1407,18 @@ function animate() {
   state.serviceCooldown = Math.max(0, state.serviceCooldown - dt);
   sfx.updateCitiModulation();
 
-  if (!state.finished) {
-    if (state.tourneyActive) {
-      state.tourneyTimeLeft = Math.max(0, state.tourneyTimeLeft - dt);
-      document.getElementById('tourneyTimer').textContent = `${Math.ceil(state.tourneyTimeLeft)}s`;
-      if (state.tourneyTimeLeft <= 0) {
+  const onHomepage = document.getElementById('homepage').style.display !== 'none';
+
+  if (!state.finished && !onHomepage) {
+    const tMode = state.activeTournament;
+    if (tMode.hasTimer) {
+      state.timerLeft = Math.max(0, state.timerLeft - dt);
+      document.getElementById('modeTimerTag').textContent = `${Math.ceil(state.timerLeft)}s`;
+      if (state.timerLeft <= 0) {
         state.finished = true;
         recordScore(state.score);
-        document.getElementById('bannerTitle').textContent = 'TOURNAMENT 596 TIME UP!';
-        document.getElementById('bannerText').textContent = `${getActivePlayerLabel()}, आपने ${state.distanceKm.toFixed(2)} KM तय किया और ${state.score} टूर्नामेंट पॉइंट्स बनाए!`;
+        document.getElementById('bannerTitle').textContent = `${tMode.name} TIME UP!`;
+        document.getElementById('bannerText').textContent = `${getActivePlayerLabel()}, आपने ${state.distanceKm.toFixed(2)} KM तय किया और ${state.score} पॉइंट्स बनाए!`;
         document.getElementById('banner').style.display = 'flex';
       }
     }
@@ -1271,7 +1477,7 @@ function animate() {
       sirenBlueLight.material.color.setHex(flash ? 0x001155 : 0x1e90ff);
     }
 
-    const weatherGrip = weathers[state.weatherIndex].gripMult;
+    const weatherGrip = weathers[state.weatherIndex].gripMult * tMode.gripMult;
     const grip = state.tuning.grip * weatherGrip;
     const revSign = state.speed < -2 ? -1 : 1;
     const steerInput = ((rightActive ? 1 : 0) - (leftActive ? 1 : 0)) * revSign;
@@ -1295,10 +1501,10 @@ function animate() {
 
     const worldVel = (state.speed / 3.6) * dt;
 
-    roadsideProps.forEach(p => {
-      p.position.z += worldVel;
-      if (p.position.z > 70) p.position.z -= 748;
-      if (p.position.z < -680) p.position.z += 748;
+    sceneryItems.forEach(item => {
+      item.position.z += worldVel;
+      if (item.position.z > 70) item.position.z -= 748;
+      if (item.position.z < -680) item.position.z += 748;
     });
 
     petrolStations.forEach(station => {
@@ -1328,7 +1534,7 @@ function animate() {
         state.shake = 0.38;
         state.hp = Math.max(0, state.hp - 5);
         sfx.playPotholeThud();
-        showToast('POTHOLE HIT! (गड्ढा)', '#fb923c');
+        showToast('POTHOLE HIT!', '#fb923c');
       }
     });
 
@@ -1363,8 +1569,9 @@ function animate() {
       if (m.position.z < -720) m.position.z += 780;
     });
 
-    const scoreMult = state.tourneyActive ? 2 : 1;
+    const scoreMult = tMode.scoreMult;
     traffic.forEach(t => {
+      if (!t.visible) return;
       const relVel = ((state.speed - t.userData.speed) / 3.6) * dt;
       t.position.z += relVel;
       if (t.position.z > 40) {
@@ -1376,9 +1583,10 @@ function animate() {
 
       if (!t.userData.nearMissed && t.position.z > 1.5 && t.position.z < 5 && Math.abs(state.carX - t.position.x) < 3.1 && state.speed > 150) {
         t.userData.nearMissed = true;
-        state.score += 250 * scoreMult;
+        const pts = Math.round(250 * scoreMult);
+        state.score += pts;
         state.nitro = Math.min(100, state.nitro + 12);
-        showToast(`NEAR MISS! +${250 * scoreMult} PTS`, '#38bdf8');
+        showToast(`NEAR MISS! +${pts} PTS`, '#38bdf8');
       }
 
       if (Math.abs(t.position.z) < 3.9 && Math.abs(state.carX - t.position.x) < 1.95 && state.carY < 1.1) {
@@ -1416,9 +1624,6 @@ function animate() {
         state.engineBlown ? 0x111827 : 0x64748b,
         new THREE.Vector3((Math.random() - 0.5) * 2, 2.8, 4)
       );
-      if (state.engineBlown && Math.random() < 0.45) {
-        spawnParticle(new THREE.Vector3(state.carX, 1.25, -1.6), 0xf97316, new THREE.Vector3((Math.random() - 0.5) * 2, 3.2, 2));
-      }
     }
 
     if (state.speed > 0) {
@@ -1426,13 +1631,13 @@ function animate() {
       state.score += Math.round((state.speed * dt) * 0.2 * scoreMult);
     }
 
-    if (state.distanceKm >= 100) {
+    if (state.distanceKm >= 100 && tMode.id !== 't3') {
       state.distanceKm = 100;
       state.finished = true;
       recordScore(state.score);
       sfx.playServiceChime();
-      document.getElementById('bannerTitle').textContent = state.tourneyActive ? '🏆 TOURNAMENT 596 CHAMPION!' : '100 KM COMPLETED!';
-      document.getElementById('bannerText').textContent = `${getActivePlayerLabel()}, आपने ${CAR_SPECS[currentCarIdx].name} से 100 KM की रेस ${state.score} पॉइंट्स के साथ जीत ली है!`;
+      document.getElementById('bannerTitle').textContent = `🏆 ${tMode.name} CHAMPION!`;
+      document.getElementById('bannerText').textContent = `${getActivePlayerLabel()}, आपने ${CAR_SPECS[currentCarIdx].name} से 100 KM रेस ${state.score} पॉइंट्स के साथ पूरी की!`;
       document.getElementById('banner').style.display = 'flex';
     }
   }
